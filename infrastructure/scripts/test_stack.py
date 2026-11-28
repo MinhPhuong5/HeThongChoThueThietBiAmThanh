@@ -1,0 +1,35 @@
+"""Run a single verification session against an isolated Docker project."""
+import argparse
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[2]
+secret_file = root / '.secrets' / 'test-gateway.env'
+secret_file.parent.mkdir(exist_ok=True)
+if not secret_file.exists():
+    secret_file.write_text('TEST_GATEWAY_SECRET=' + secrets.token_hex(32) + '\n', encoding='utf-8')
+parser = argparse.ArgumentParser()
+parser.add_argument('session', choices=['up', 'infra', 'equipment', 'equipment-db', 'rental-db', 'sagas', 'gateway', 'recovery', 'migration'])
+args = parser.parse_args()
+compose = ['docker', 'compose', '-p', 'audio-rental-tests', '--env-file', '.env', '--env-file', '.secrets/test-gateway.env', '-f', 'docker-compose.yml', '-f', 'docker-compose.test.yml']
+sessions = {
+    'up': ('Isolated test stack build and health', '1', ['up', '-d', '--build', '--wait']),
+    'infra': ('Isolated real service infrastructure and authentication', '1', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/integration/test_infrastructure.py', '-v', '--tb=short']),
+    'equipment': ('Isolated equipment REST concurrency and lifecycle', '2', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/integration/test_equipment.py', '/tests/integration/test_categories.py', '-v', '--tb=short']),
+    'equipment-db': ('PostgreSQL exclusion constraint and hold expiration', '2', ['exec', '-T', 'equipment', 'python', '-m', 'pytest', '/tests/equipment', '-v', '--tb=short']),
+    'rental-db': ('Immutable receipts and operation target idempotency', '6', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/rental', '-v', '--tb=short']),
+    'sagas': ('Real REST Saga workflows with simulated signed IPN - NOT real Sandbox', '3-6', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/integration/test_sagas.py', '-v', '--tb=short']),
+    'gateway': ('Isolated VNPAY IPN signature and refund simulations - NOT real Sandbox', '4', ['exec', '-T', 'payment', 'python', '-m', 'pytest', '/tests/payment', '-v', '--tb=short']),
+    'recovery': ('Container restart and network failure Saga recovery - simulated IPN', '8', []),
+    'migration': ('Alembic schema drift and database independence', '8', []),
+}
+title, stage, command = sessions[args.session]
+if args.session == 'recovery':
+    compose, command = [], [sys.executable, 'tests/recovery_host.py']
+elif args.session == 'migration':
+    compose, command = [], [sys.executable, 'tests/migration_host.py']
+print(title, flush=True)
+raise SystemExit(subprocess.call([*compose, *command], cwd=root))

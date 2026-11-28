@@ -1,0 +1,20 @@
+# Separate project/volumes. Signed IPNs are simulated; no gateway network calls.
+services:
+  rental:
+    environment:
+      VNPAY_TMN_CODE: TESTONLY
+      VNPAY_HASH_SECRET: ${TEST_GATEWAY_SECRET:?Run test bootstrap}
+    volumes:
+      - ./tests:/tests:ro
+  equipment:
+    volumes:
+      - ./tests:/tests:ro
+  payment:
+    environment:
+      VNPAY_TMN_CODE: TESTONLY
+      VNPAY_HASH_SECRET: ${TEST_GATEWAY_SECRET:?Run test bootstrap}
+      GATEWAY_NETWORK_ENABLED: "false"
+    volumes:
+      - ./tests:/tests:ro
+  nginx:
+    ports: !override ["18090:80"]

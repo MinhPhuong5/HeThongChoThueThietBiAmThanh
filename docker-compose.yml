@@ -1,0 +1,146 @@
+name: audio-rental
+services:
+  rental-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rental_db
+      POSTGRES_USER: rental
+      POSTGRES_PASSWORD: ${RENTAL_DB_PASSWORD:?Run bootstrap first}
+    volumes:
+      - rental-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rental -d rental_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [backend]
+  rental:
+    build:
+      context: .
+      dockerfile: services/rental-service/Dockerfile
+    environment:
+      SERVICE_NAME: rental
+      DATABASE_URL: postgresql+psycopg://rental:${RENTAL_DB_PASSWORD}@rental-db:5432/rental_db
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run bootstrap first}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost/payment-return}
+    volumes:
+      - ./.secrets/public.pem:/keys/public.pem:ro
+      - ./.secrets/private.pem:/keys/private.pem:ro
+      - evidence:/data/evidence
+    depends_on:
+      rental-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks: [backend]
+  equipment-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: equipment_db
+      POSTGRES_USER: equipment
+      POSTGRES_PASSWORD: ${EQUIPMENT_DB_PASSWORD:?Run bootstrap first}
+    volumes:
+      - equipment-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U equipment -d equipment_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [backend]
+  equipment:
+    build:
+      context: .
+      dockerfile: services/equipment-service/Dockerfile
+    environment:
+      SERVICE_NAME: equipment
+      DATABASE_URL: postgresql+psycopg://equipment:${EQUIPMENT_DB_PASSWORD}@equipment-db:5432/equipment_db
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run bootstrap first}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost/payment-return}
+    volumes:
+      - ./.secrets/public.pem:/keys/public.pem:ro
+    depends_on:
+      equipment-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks: [backend]
+  payment-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: payment
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:?Run bootstrap first}
+    volumes:
+      - payment-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment -d payment_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    networks: [backend]
+  payment:
+    build:
+      context: .
+      dockerfile: services/payment-service/Dockerfile
+    environment:
+      SERVICE_NAME: payment
+      DATABASE_URL: postgresql+psycopg://payment:${PAYMENT_DB_PASSWORD}@payment-db:5432/payment_db
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run bootstrap first}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost/payment-return}
+    volumes:
+      - ./.secrets/public.pem:/keys/public.pem:ro
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks: [backend]
+  frontend:
+    build: ./frontend
+    networks: [backend]
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.28-alpine
+    ports: ["${APP_PORT:-80}:80"]
+    volumes:
+      - ./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      rental: {condition: service_healthy}
+      equipment: {condition: service_healthy}
+      payment: {condition: service_healthy}
+      frontend: {condition: service_started}
+    networks: [backend]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/rental/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  rental-db:
+  equipment-db:
+  payment-db:
+  evidence:
+networks:
+  backend:

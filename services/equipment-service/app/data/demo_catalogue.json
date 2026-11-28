@@ -1,0 +1,632 @@
+[
+  {
+    "key": "SPEAKER-01",
+    "name": "Loa kéo Echo Move 12",
+    "category_code": "SPEAKER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Loa kéo Echo Move 12, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Công suất mô phỏng": "300 W",
+      "Kết nối": "XLR / 6.35 mm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/speaker-01.svg",
+    "daily_rate": 250000,
+    "damaged_rate": 1250000,
+    "lost_rate": 6250000,
+    "unit_count": 3,
+    "unit_prefix": "ER101"
+  },
+  {
+    "key": "SPEAKER-02",
+    "name": "Loa Bluetooth Echo Portable 8",
+    "category_code": "SPEAKER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Loa Bluetooth Echo Portable 8, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Công suất mô phỏng": "300 W",
+      "Kết nối": "XLR / 6.35 mm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/speaker-02.svg",
+    "daily_rate": 260000,
+    "damaged_rate": 1300000,
+    "lost_rate": 6500000,
+    "unit_count": 3,
+    "unit_prefix": "ER102"
+  },
+  {
+    "key": "SPEAKER-03",
+    "name": "Loa sân khấu Echo Stage 15",
+    "category_code": "SPEAKER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Loa sân khấu Echo Stage 15, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Công suất mô phỏng": "300 W",
+      "Kết nối": "XLR / 6.35 mm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/speaker-03.svg",
+    "daily_rate": 270000,
+    "damaged_rate": 1350000,
+    "lost_rate": 6750000,
+    "unit_count": 3,
+    "unit_prefix": "ER103"
+  },
+  {
+    "key": "SPEAKER-04",
+    "name": "Loa sub Echo Bass 18",
+    "category_code": "SPEAKER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Loa sub Echo Bass 18, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Công suất mô phỏng": "300 W",
+      "Kết nối": "XLR / 6.35 mm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/speaker-04.svg",
+    "daily_rate": 280000,
+    "damaged_rate": 1400000,
+    "lost_rate": 7000000,
+    "unit_count": 3,
+    "unit_prefix": "ER104"
+  },
+  {
+    "key": "SPEAKER-05",
+    "name": "Loa monitor Echo Monitor 12",
+    "category_code": "SPEAKER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Loa monitor Echo Monitor 12, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Công suất mô phỏng": "300 W",
+      "Kết nối": "XLR / 6.35 mm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/speaker-05.svg",
+    "daily_rate": 290000,
+    "damaged_rate": 1450000,
+    "lost_rate": 7250000,
+    "unit_count": 3,
+    "unit_prefix": "ER105"
+  },
+  {
+    "key": "SPEAKER-06",
+    "name": "Loa karaoke Echo Home 10",
+    "category_code": "SPEAKER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Loa karaoke Echo Home 10, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Công suất mô phỏng": "300 W",
+      "Kết nối": "XLR / 6.35 mm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/speaker-06.svg",
+    "daily_rate": 300000,
+    "damaged_rate": 1500000,
+    "lost_rate": 7500000,
+    "unit_count": 3,
+    "unit_prefix": "ER106"
+  },
+  {
+    "key": "MICROPHONE-01",
+    "name": "Micro có dây Echo Vocal 58",
+    "category_code": "MICROPHONE",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Micro có dây Echo Vocal 58, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Dải tần mô phỏng": "80 Hz – 16 kHz",
+      "Hướng thu": "Cardioid",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/microphone-01.svg",
+    "daily_rate": 120000,
+    "damaged_rate": 600000,
+    "lost_rate": 3000000,
+    "unit_count": 4,
+    "unit_prefix": "ER201"
+  },
+  {
+    "key": "MICROPHONE-02",
+    "name": "Micro không dây Echo Air Duo",
+    "category_code": "MICROPHONE",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Micro không dây Echo Air Duo, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Dải tần mô phỏng": "80 Hz – 16 kHz",
+      "Hướng thu": "Cardioid",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/microphone-02.svg",
+    "daily_rate": 130000,
+    "damaged_rate": 650000,
+    "lost_rate": 3250000,
+    "unit_count": 4,
+    "unit_prefix": "ER202"
+  },
+  {
+    "key": "MICROPHONE-03",
+    "name": "Micro cài áo Echo Clip U2",
+    "category_code": "MICROPHONE",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Micro cài áo Echo Clip U2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Dải tần mô phỏng": "80 Hz – 16 kHz",
+      "Hướng thu": "Cardioid",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/microphone-03.svg",
+    "daily_rate": 140000,
+    "damaged_rate": 700000,
+    "lost_rate": 3500000,
+    "unit_count": 4,
+    "unit_prefix": "ER203"
+  },
+  {
+    "key": "MICROPHONE-04",
+    "name": "Micro đeo đầu Echo Head U4",
+    "category_code": "MICROPHONE",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Micro đeo đầu Echo Head U4, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Dải tần mô phỏng": "80 Hz – 16 kHz",
+      "Hướng thu": "Cardioid",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/microphone-04.svg",
+    "daily_rate": 150000,
+    "damaged_rate": 750000,
+    "lost_rate": 3750000,
+    "unit_count": 4,
+    "unit_prefix": "ER204"
+  },
+  {
+    "key": "MICROPHONE-05",
+    "name": "Micro hội nghị Echo Conference",
+    "category_code": "MICROPHONE",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Micro hội nghị Echo Conference, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Dải tần mô phỏng": "80 Hz – 16 kHz",
+      "Hướng thu": "Cardioid",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/microphone-05.svg",
+    "daily_rate": 160000,
+    "damaged_rate": 800000,
+    "lost_rate": 4000000,
+    "unit_count": 4,
+    "unit_prefix": "ER205"
+  },
+  {
+    "key": "AMPLIFIER-01",
+    "name": "Amply karaoke Echo Sing 200",
+    "category_code": "AMPLIFIER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Amply karaoke Echo Sing 200, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "2",
+      "Nguồn điện": "220 V",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/amplifier-01.svg",
+    "daily_rate": 200000,
+    "damaged_rate": 1000000,
+    "lost_rate": 5000000,
+    "unit_count": 2,
+    "unit_prefix": "ER301"
+  },
+  {
+    "key": "AMPLIFIER-02",
+    "name": "Amply nghe nhạc Echo HiFi 100",
+    "category_code": "AMPLIFIER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Amply nghe nhạc Echo HiFi 100, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "2",
+      "Nguồn điện": "220 V",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/amplifier-02.svg",
+    "daily_rate": 210000,
+    "damaged_rate": 1050000,
+    "lost_rate": 5250000,
+    "unit_count": 2,
+    "unit_prefix": "ER302"
+  },
+  {
+    "key": "AMPLIFIER-03",
+    "name": "Cục đẩy Echo Power 600",
+    "category_code": "AMPLIFIER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Cục đẩy Echo Power 600, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "2",
+      "Nguồn điện": "220 V",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/amplifier-03.svg",
+    "daily_rate": 220000,
+    "damaged_rate": 1100000,
+    "lost_rate": 5500000,
+    "unit_count": 2,
+    "unit_prefix": "ER303"
+  },
+  {
+    "key": "AMPLIFIER-04",
+    "name": "Preamp Echo Pre 2",
+    "category_code": "AMPLIFIER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Preamp Echo Pre 2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "2",
+      "Nguồn điện": "220 V",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/amplifier-04.svg",
+    "daily_rate": 230000,
+    "damaged_rate": 1150000,
+    "lost_rate": 5750000,
+    "unit_count": 2,
+    "unit_prefix": "ER304"
+  },
+  {
+    "key": "MIXER-01",
+    "name": "Mixer analog Echo Mix 8",
+    "category_code": "MIXER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Mixer analog Echo Mix 8, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "4–16 tùy mẫu",
+      "Kết nối": "XLR / TRS",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/mixer-01.svg",
+    "daily_rate": 180000,
+    "damaged_rate": 900000,
+    "lost_rate": 4500000,
+    "unit_count": 2,
+    "unit_prefix": "ER401"
+  },
+  {
+    "key": "MIXER-02",
+    "name": "Mixer kỹ thuật số Echo Digital 16",
+    "category_code": "MIXER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Mixer kỹ thuật số Echo Digital 16, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "4–16 tùy mẫu",
+      "Kết nối": "XLR / TRS",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/mixer-02.svg",
+    "daily_rate": 190000,
+    "damaged_rate": 950000,
+    "lost_rate": 4750000,
+    "unit_count": 2,
+    "unit_prefix": "ER402"
+  },
+  {
+    "key": "MIXER-03",
+    "name": "Mixer mini Echo Mini 4",
+    "category_code": "MIXER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Mixer mini Echo Mini 4, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "4–16 tùy mẫu",
+      "Kết nối": "XLR / TRS",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/mixer-03.svg",
+    "daily_rate": 200000,
+    "damaged_rate": 1000000,
+    "lost_rate": 5000000,
+    "unit_count": 2,
+    "unit_prefix": "ER403"
+  },
+  {
+    "key": "MIXER-04",
+    "name": "Mixer DJ Echo Deck 2",
+    "category_code": "MIXER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Mixer DJ Echo Deck 2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Số kênh": "4–16 tùy mẫu",
+      "Kết nối": "XLR / TRS",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/mixer-04.svg",
+    "daily_rate": 210000,
+    "damaged_rate": 1050000,
+    "lost_rate": 5250000,
+    "unit_count": 2,
+    "unit_prefix": "ER404"
+  },
+  {
+    "key": "PROCESSOR-01",
+    "name": "Vang số Echo DSP 6",
+    "category_code": "PROCESSOR",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Vang số Echo DSP 6, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Nguồn điện": "220 V",
+      "Ngõ vào/ra": "XLR cân bằng",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/processor-01.svg",
+    "daily_rate": 150000,
+    "damaged_rate": 750000,
+    "lost_rate": 3750000,
+    "unit_count": 2,
+    "unit_prefix": "ER501"
+  },
+  {
+    "key": "PROCESSOR-02",
+    "name": "Vang cơ Echo FX 2",
+    "category_code": "PROCESSOR",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Vang cơ Echo FX 2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Nguồn điện": "220 V",
+      "Ngõ vào/ra": "XLR cân bằng",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/processor-02.svg",
+    "daily_rate": 160000,
+    "damaged_rate": 800000,
+    "lost_rate": 4000000,
+    "unit_count": 2,
+    "unit_prefix": "ER502"
+  },
+  {
+    "key": "PROCESSOR-03",
+    "name": "Equalizer Echo EQ 31",
+    "category_code": "PROCESSOR",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Equalizer Echo EQ 31, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Nguồn điện": "220 V",
+      "Ngõ vào/ra": "XLR cân bằng",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/processor-03.svg",
+    "daily_rate": 170000,
+    "damaged_rate": 850000,
+    "lost_rate": 4250000,
+    "unit_count": 2,
+    "unit_prefix": "ER503"
+  },
+  {
+    "key": "PROCESSOR-04",
+    "name": "Bộ chống hú Echo Guard",
+    "category_code": "PROCESSOR",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Bộ chống hú Echo Guard, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Nguồn điện": "220 V",
+      "Ngõ vào/ra": "XLR cân bằng",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/processor-04.svg",
+    "daily_rate": 180000,
+    "damaged_rate": 900000,
+    "lost_rate": 4500000,
+    "unit_count": 2,
+    "unit_prefix": "ER504"
+  },
+  {
+    "key": "PLAYER-01",
+    "name": "Đài radio Echo Radio R1",
+    "category_code": "PLAYER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Đài radio Echo Radio R1, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ngõ ra": "RCA / 3.5 mm",
+      "Nguồn điện": "220 V hoặc adapter",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/player-01.svg",
+    "daily_rate": 100000,
+    "damaged_rate": 500000,
+    "lost_rate": 2500000,
+    "unit_count": 2,
+    "unit_prefix": "ER601"
+  },
+  {
+    "key": "PLAYER-02",
+    "name": "Đầu CD Echo Disc C1",
+    "category_code": "PLAYER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Đầu CD Echo Disc C1, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ngõ ra": "RCA / 3.5 mm",
+      "Nguồn điện": "220 V hoặc adapter",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/player-02.svg",
+    "daily_rate": 110000,
+    "damaged_rate": 550000,
+    "lost_rate": 2750000,
+    "unit_count": 2,
+    "unit_prefix": "ER602"
+  },
+  {
+    "key": "PLAYER-03",
+    "name": "Đầu phát Bluetooth Echo Stream B1",
+    "category_code": "PLAYER",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Đầu phát Bluetooth Echo Stream B1, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ngõ ra": "RCA / 3.5 mm",
+      "Nguồn điện": "220 V hoặc adapter",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/player-03.svg",
+    "daily_rate": 120000,
+    "damaged_rate": 600000,
+    "lost_rate": 3000000,
+    "unit_count": 2,
+    "unit_prefix": "ER603"
+  },
+  {
+    "key": "RECORDING-01",
+    "name": "Sound card Echo Studio S2",
+    "category_code": "RECORDING",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Sound card Echo Studio S2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Kết nối": "USB / 3.5 mm tùy mẫu",
+      "Ứng dụng": "Thu âm và kiểm âm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/recording-01.svg",
+    "daily_rate": 160000,
+    "damaged_rate": 800000,
+    "lost_rate": 4000000,
+    "unit_count": 2,
+    "unit_prefix": "ER701"
+  },
+  {
+    "key": "RECORDING-02",
+    "name": "Audio interface Echo Record U2",
+    "category_code": "RECORDING",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Audio interface Echo Record U2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Kết nối": "USB / 3.5 mm tùy mẫu",
+      "Ứng dụng": "Thu âm và kiểm âm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/recording-02.svg",
+    "daily_rate": 170000,
+    "damaged_rate": 850000,
+    "lost_rate": 4250000,
+    "unit_count": 2,
+    "unit_prefix": "ER702"
+  },
+  {
+    "key": "RECORDING-03",
+    "name": "Máy ghi âm Echo Field R2",
+    "category_code": "RECORDING",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Máy ghi âm Echo Field R2, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Kết nối": "USB / 3.5 mm tùy mẫu",
+      "Ứng dụng": "Thu âm và kiểm âm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/recording-03.svg",
+    "daily_rate": 180000,
+    "damaged_rate": 900000,
+    "lost_rate": 4500000,
+    "unit_count": 2,
+    "unit_prefix": "ER703"
+  },
+  {
+    "key": "RECORDING-04",
+    "name": "Tai nghe kiểm âm Echo Listen M1",
+    "category_code": "RECORDING",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Tai nghe kiểm âm Echo Listen M1, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Kết nối": "USB / 3.5 mm tùy mẫu",
+      "Ứng dụng": "Thu âm và kiểm âm",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/recording-04.svg",
+    "daily_rate": 190000,
+    "damaged_rate": 950000,
+    "lost_rate": 4750000,
+    "unit_count": 2,
+    "unit_prefix": "ER704"
+  },
+  {
+    "key": "ACCESSORY-01",
+    "name": "Chân loa Echo Stand S1",
+    "category_code": "ACCESSORY",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Chân loa Echo Stand S1, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ứng dụng": "Lắp đặt âm thanh",
+      "Phụ kiện kèm theo": "Túi bảo quản",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/accessory-01.svg",
+    "daily_rate": 40000,
+    "damaged_rate": 200000,
+    "lost_rate": 1000000,
+    "unit_count": 4,
+    "unit_prefix": "ER801"
+  },
+  {
+    "key": "ACCESSORY-02",
+    "name": "Chân micro Echo Boom M1",
+    "category_code": "ACCESSORY",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Chân micro Echo Boom M1, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ứng dụng": "Lắp đặt âm thanh",
+      "Phụ kiện kèm theo": "Túi bảo quản",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/accessory-02.svg",
+    "daily_rate": 50000,
+    "damaged_rate": 250000,
+    "lost_rate": 1250000,
+    "unit_count": 4,
+    "unit_prefix": "ER802"
+  },
+  {
+    "key": "ACCESSORY-03",
+    "name": "Dây XLR Echo Cable X5",
+    "category_code": "ACCESSORY",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Dây XLR Echo Cable X5, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ứng dụng": "Lắp đặt âm thanh",
+      "Phụ kiện kèm theo": "Túi bảo quản",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/accessory-03.svg",
+    "daily_rate": 60000,
+    "damaged_rate": 300000,
+    "lost_rate": 1500000,
+    "unit_count": 4,
+    "unit_prefix": "ER803"
+  },
+  {
+    "key": "ACCESSORY-04",
+    "name": "Dây loa Echo Cable S10",
+    "category_code": "ACCESSORY",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Dây loa Echo Cable S10, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ứng dụng": "Lắp đặt âm thanh",
+      "Phụ kiện kèm theo": "Túi bảo quản",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/accessory-04.svg",
+    "daily_rate": 70000,
+    "damaged_rate": 350000,
+    "lost_rate": 1750000,
+    "unit_count": 4,
+    "unit_prefix": "ER804"
+  },
+  {
+    "key": "ACCESSORY-05",
+    "name": "Bộ chia tín hiệu Echo Split 4",
+    "category_code": "ACCESSORY",
+    "brand": "Echo Audio (mẫu đồ án)",
+    "description": "Bộ chia tín hiệu Echo Split 4, thiết bị minh họa phục vụ trình diễn quy trình thuê. Thông số và giá là dữ liệu mô phỏng.",
+    "specifications": {
+      "Ứng dụng": "Lắp đặt âm thanh",
+      "Phụ kiện kèm theo": "Túi bảo quản",
+      "Dữ liệu": "Mô phỏng phục vụ đồ án"
+    },
+    "image_url": "/demo/products/accessory-05.svg",
+    "daily_rate": 80000,
+    "damaged_rate": 400000,
+    "lost_rate": 2000000,
+    "unit_count": 4,
+    "unit_prefix": "ER805"
+  }
+]

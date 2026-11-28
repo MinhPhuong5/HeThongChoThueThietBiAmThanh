@@ -1,0 +1,60 @@
+[
+  {
+    "code": "SPEAKER",
+    "name": "Loa",
+    "description": "Danh mục loa",
+    "legacy_names": [
+      "Loa"
+    ]
+  },
+  {
+    "code": "MICROPHONE",
+    "name": "Micro",
+    "description": "Danh mục micro",
+    "legacy_names": [
+      "Micro"
+    ]
+  },
+  {
+    "code": "AMPLIFIER",
+    "name": "Thiết bị khuếch đại",
+    "description": "Danh mục thiết bị khuếch đại",
+    "legacy_names": []
+  },
+  {
+    "code": "MIXER",
+    "name": "Bàn trộn âm thanh",
+    "description": "Danh mục bàn trộn âm thanh",
+    "legacy_names": [
+      "Bàn trộn"
+    ]
+  },
+  {
+    "code": "PROCESSOR",
+    "name": "Thiết bị xử lý âm thanh",
+    "description": "Danh mục thiết bị xử lý âm thanh",
+    "legacy_names": []
+  },
+  {
+    "code": "PLAYER",
+    "name": "Thiết bị phát âm thanh",
+    "description": "Danh mục thiết bị phát âm thanh",
+    "legacy_names": []
+  },
+  {
+    "code": "RECORDING",
+    "name": "Thiết bị thu âm",
+    "description": "Danh mục thiết bị thu âm",
+    "legacy_names": [
+      "Tai nghe"
+    ]
+  },
+  {
+    "code": "ACCESSORY",
+    "name": "Phụ kiện âm thanh",
+    "description": "Danh mục phụ kiện âm thanh",
+    "legacy_names": [
+      "Khác"
+    ]
+  }
+]
