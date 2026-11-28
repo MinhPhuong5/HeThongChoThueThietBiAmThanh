@@ -66,6 +66,8 @@ else:
         type_id=sys.argv[3]
         start=(now().astimezone(ZoneInfo('Asia/Ho_Chi_Minh'))+timedelta(days=6)).replace(hour=10,minute=0,second=0,microsecond=0)
         data=dict(operation_id=key,start_at=start.isoformat(),end_at=(start+timedelta(days=1)).isoformat(),items=[dict(type_id=type_id,quantity=1)])
+        from common.quotes import sign_quote,cart_terms
+        data['quote_token']=sign_quote({**cart_terms(start,start+timedelta(days=1),data['items']),'rates':{type_id:100000},'expires_at':(now()+timedelta(minutes=2)).timestamp()},settings.internal_token)
         response=httpx.post(settings.rental_url+'/rentals',headers=headers,json=data)
         assert response.status_code==202,response.text
         with Session.begin() as session:

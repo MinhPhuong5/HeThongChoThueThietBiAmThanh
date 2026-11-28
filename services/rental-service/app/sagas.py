@@ -14,6 +14,8 @@ stop = threading.Event()
 def patch(operation_id, **fields):
     with Session.begin() as session:
         op = session.get(Saga, operation_id, with_for_update=True)
+        if op.kind not in ('PAYMENT','DEBT') and any(k in fields for k in ('step','state')):
+            op.step_history=[*op.step_history,dict(step=op.step,state=op.state,at=now().isoformat())][-100:]
         for key, value in fields.items():
             setattr(op, key, value)
 
@@ -47,7 +49,7 @@ def booking(op):
         return
     if op.step == 'START':
         result = call('equipment', 'POST', '/internal/holds', dict(operation_id=op.id + '-hold', order_id=op.order_id,
-                      start_at=p['start_at'], end_at=p['end_at'], items=p['items']))
+                      start_at=p['start_at'], end_at=p['end_at'], items=p['items'], expected_rates=p.get('expected_rates')))
         with Session.begin() as session:
             order = session.get(Order, op.order_id, with_for_update=True)
             if not order.group_id:
@@ -57,6 +59,7 @@ def booking(op):
                 for item in result['items']:
                     session.add(Item(order_id=order.id, **item, allocations=[u for u in result['allocations'] if u['type_id'] == item['type_id']]))
             saved = session.get(Saga, op.id)
+            saved.step_history=[*saved.step_history,dict(step='START',state='COMPLETED',at=now().isoformat())]
             saved.step, saved.result = 'ALLOCATED', result
         op = get(op.id)
     if op.step == 'ALLOCATED':
@@ -89,6 +92,7 @@ def extension(op):
             e = session.get(Extension, op.payload['extension_id'], with_for_update=True)
             e.group_id = result['group_id']
             saved = session.get(Saga, op.id)
+            saved.step_history=[*saved.step_history,dict(step='START',state='COMPLETED',at=now().isoformat())]
             saved.step, saved.result = 'ALLOCATED', result
         op = get(op.id)
     with Session() as session:
@@ -184,7 +188,9 @@ def cancel(op):
         call('equipment', 'POST', f'/internal/orders/{op.order_id}/release', {'operation_id': op.id + '-release'})
         with Session.begin() as session:
             session.get(Order, op.order_id, with_for_update=True).status = 'CANCELLED'
-            session.get(Saga, op.id).step = 'RELEASED'
+            saved=session.get(Saga,op.id)
+            saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())]
+            saved.step='RELEASED'
         op = get(op.id)
     refunds = []
     for payment_id in op.payload['payment_ids']:
@@ -211,7 +217,9 @@ def handover(op):
             order.end_at = datetime.fromisoformat(payload['end_at'])
         order.status = 'HANDED_OVER'
         session.add(Record(order_id=order.id, kind='HANDOVER', actor=payload['actor'], detail={**payload, 'actual_at': now().isoformat()}))
-        session.get(Saga, op.id).state = 'COMPLETED'
+        saved=session.get(Saga,op.id)
+        saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())]
+        saved.state='COMPLETED'
 
 
 def replacement(op):
@@ -222,7 +230,9 @@ def replacement(op):
             item.allocations = [dict(unit_id=result['new_unit_id'], type_id=result['type_id'], code=result['code']) if a['unit_id'] == result['old_unit_id'] else a for a in item.allocations]
         order.status = 'CONFIRMED'
         session.add(Record(order_id=order.id, kind='REPLACEMENT', actor=op.payload['actor'], detail={**op.payload, **result}))
-        session.get(Saga, op.id).state = 'COMPLETED'
+        saved=session.get(Saga,op.id)
+        saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())]
+        saved.state='COMPLETED'
 
 
 def return_order(op):
@@ -239,7 +249,9 @@ def return_order(op):
                 session.add(Obligation(user_id=order.user_id, order_id=order.id, kind=charge['condition'], amount=charge['amount'], detail={**charge, 'evidence_ids': op.payload.get('evidence', {}).get(charge['unit_id'], [])}))
         order.status = 'RETURNED'
         session.add(Record(order_id=order.id, kind='RETURN', actor=op.payload['actor'], detail={**op.payload, 'charges': result['charges'], 'late_fee': fee}))
-        session.get(Saga, op.id).state = 'COMPLETED'
+        saved=session.get(Saga,op.id)
+        saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())]
+        saved.state='COMPLETED'
 
 
 def debt(op):
@@ -259,6 +271,8 @@ def run(operation_id):
             op = get(operation_id)
             if op.state in ('COMPLETED', 'FAILED'):
                 return
+            if op.kind not in ('PAYMENT','DEBT'):
+                patch(op.id,last_attempt_at=now())
             if op.order_id:
                 order_key = 'order:' + op.order_id
                 order_acquired = lock.scalar(text('SELECT pg_try_advisory_lock(hashtextextended(:id, 0))'), {'id': order_key})

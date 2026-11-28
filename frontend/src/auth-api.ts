@@ -10,7 +10,7 @@ async function authRequest<T>(request:()=>Promise<{data:T}>):Promise<T>{
   catch(error){
     if(axios.isAxiosError(error)){
       const detail=error.response?.data?.detail;
-      const message=typeof detail==='string'?detail:Array.isArray(detail)?detail.map((item:{msg:string})=>item.msg).join('; '):'Không thể kết nối. Vui lòng thử lại.';
+      const message=typeof detail==='string'?detail:Array.isArray(detail)?detail.map((item:{msg:string})=>item.msg).join('; '):error.response?.status===403?'Bạn không có quyền truy cập chức năng này.':'Không thể kết nối. Vui lòng thử lại.';
       throw new AuthError(message,error.response?.status);
     }
     throw error;

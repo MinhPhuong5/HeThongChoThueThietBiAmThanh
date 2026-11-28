@@ -1,3 +1,4 @@
+import {quoteFixture} from './test-quote-fixture';
 import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
@@ -50,7 +51,7 @@ it('keeps date selection out of the catalogue and allows choosing product quanti
 });
 
 it('checks availability in the rental cart and prevents booking unavailable quantities',async()=>{
- vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({available:0})}));
+ vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>url.endsWith('/cart/quote')?quoteFixture(options,0):{available:0}})));
  const product={id:'item',category_id:'cat-id',name:'Sản phẩm thử',description:'',image_url:'',daily_rate:120000,active:true};
  render(<AppContext.Provider value={{user:null,setUser:vi.fn(),cart:[{type:product,quantity:1}],setCart:vi.fn()}}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
  fireEvent.change(screen.getByLabelText('Ngày nhận'),{target:{value:'2027-01-10'}});
@@ -58,15 +59,15 @@ it('checks availability in the rental cart and prevents booking unavailable quan
  fireEvent.change(screen.getByLabelText('Ngày trả'),{target:{value:'2027-01-11'}});
  fireEvent.change(screen.getByLabelText('Giờ trả'),{target:{value:'10:00'}});
  expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
- expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
+ expect(await screen.findByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
 });
 
 it('requires correcting old unsupported minutes without showing a warning by the booking button',async()=>{
- vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({available:4})}));
+ vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>url.endsWith('/cart/quote')?quoteFixture(options):{available:4}})));
  const product={id:'item',name:'Sản phẩm thử',description:'',image_url:'',daily_rate:120000,active:true};
  render(<AppContext.Provider value={{user:null,setUser:vi.fn(),cart:[{type:product,quantity:1}],setCart:vi.fn(),rentalWindow:{start:'2027-01-10T15:34',end:'2027-01-11T10:00'}}}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
  expect(screen.getByLabelText('Giờ nhận')).toHaveValue('');
- expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
+ expect(await screen.findByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
  fireEvent.change(screen.getByLabelText('Giờ nhận'),{target:{value:'16:00'}});
  await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
@@ -83,7 +84,7 @@ it('shows remaining quantities only in the product catalogue for the saved renta
 
 it('uses category IDs from the API when editing a product and preserves its specifications',async()=>{
  const product={id:'item',category_id:'cat-id',name:'Sản phẩm quản lý',brand:'Demo',description:'Mô tả',specifications:{Kênh:'2'},image_url:'',daily_rate:120000,damaged_rate:200000,lost_rate:500000,active:true};
- const fetcher=vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>options.method==='PUT'?{}:url.endsWith('/admin/categories')?[category,{...category,id:'another',code:'OTHER',name:'Danh mục khác'}]:url.endsWith('/admin/types')?[product]:[]}));
+ const fetcher=vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>options.method==='PUT'?{}:url.endsWith('/admin/categories')?[category,{...category,id:'another',code:'OTHER',name:'Danh mục khác'}]:url.split('?')[0].endsWith('/admin/types')?{items:[product],page:1,page_size:20,total:1,total_pages:1}:[]}));
  vi.stubGlobal('fetch',fetcher);
  render(<Inventory/>);
  fireEvent.click(await screen.findByRole('button',{name:'Chỉnh sửa'}));

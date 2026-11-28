@@ -1,8 +1,9 @@
+import {businessInstant} from './business-time';
 import {useEffect,useRef,useState} from 'react';
 
 const times=Array.from({length:28},(_,index)=>`${String(8+Math.floor(index/2)).padStart(2,'0')}:${index%2?'30':'00'}`);
 export function isRentalSlot(value:string){
- return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)&&times.includes(value.slice(11))&&Number.isFinite(new Date(value).getTime());
+ return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)&&times.includes(value.slice(11))&&(()=>{try{return Number.isFinite(businessInstant(value).getTime());}catch{return false;}})();
 }
 function parts(value:string){return {day:value.slice(0,10),time:times.includes(value.slice(11,16))?value.slice(11,16):''};}
 

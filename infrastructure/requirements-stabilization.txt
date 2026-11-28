@@ -1,0 +1,1479 @@
+# RÀ SOÁT, SỬA LỖI VÀ HOÀN THIỆN HỆ THỐNG ECHO RENT — CHƯA TRIỂN KHAI PHẦN THANH TOÁN
+
+Đọc toàn bộ file `KE_HOACH_HOAN_THIEN.md`, kiểm tra mã nguồn, database, cấu hình Docker, Nginx, frontend, backend và các bài kiểm thử hiện có.
+
+Trực tiếp sửa lỗi và hoàn thiện các hạng mục còn thiếu trong phạm vi quy định dưới đây.
+
+Không chỉ phân tích, đề xuất hoặc lập kế hoạch. Phải trực tiếp triển khai, kiểm thử, sửa lỗi và cập nhật checklist.
+
+## 1. Phạm vi và nguyên tắc thực hiện
+
+- Giữ nguyên kiến trúc SOA với ba business service: Rental Service, Equipment Service và Payment Service.
+- Giữ nguyên ba database độc lập.
+- Không tạo thêm business service hoặc database nghiệp vụ.
+- Không xây dựng lại toàn bộ dự án.
+- Không tự ý thay đổi các quy tắc nghiệp vụ đã thống nhất.
+- Không thay đổi giao diện hiện tại nếu không cần thiết.
+- Giữ nguyên thương hiệu Echo Rent.
+- Không xóa hoặc reset database.
+- Không ghi đè dữ liệu sản phẩm, giá thuê, mức bồi thường, mô tả và ảnh đã được chỉnh sửa.
+- Giữ nguyên bộ dữ liệu 8 danh mục, 35 sản phẩm và 96 thiết bị vật lý hiện có.
+- Không tự động tìm, tải hoặc tạo thêm ảnh sản phẩm.
+- Không làm lộ mã hoặc UUID thiết bị vật lý cho CUSTOMER.
+- Không viết lại các chức năng đã hoạt động chỉ vì checkbox trong checklist chưa được cập nhật.
+- Không tạo thêm file báo cáo kiểm thử Markdown riêng biệt.
+- Kết quả kiểm thử chỉ in trong terminal và cập nhật tóm tắt vào checklist hiện có.
+
+### Các công việc tạm hoãn
+
+Không triển khai hoặc hoàn thiện các hạng mục sau trong đợt này:
+
+- Tích hợp VNPAY.
+- Cấu hình VNPAY Sandbox.
+- VNPAY credentials.
+- VNPAY IPN và Return URL.
+- Tạo hoặc cải tiến cổng thanh toán.
+- Đối soát giao dịch thanh toán.
+- Đối soát hoàn tiền.
+- Xử lý thanh toán trùng ở cấp gateway.
+- Xử lý hoàn tiền trùng ở cấp gateway.
+- Nghiệm thu giao dịch thanh toán thực tế.
+- Kiểm thử giao dịch VNPAY thực tế.
+- Hoàn thiện Payment Service.
+- Hoàn thiện các phiên thanh toán công nợ.
+- Thay đổi thuật toán xử lý thanh toán và hoàn tiền hiện tại.
+
+Các công việc này sẽ được thực hiện trong một đợt riêng sau khi những phần còn lại đã hoàn thiện.
+
+Không xóa Payment Service, không xóa payment_db, không loại bỏ các API hoặc nghiệp vụ thanh toán hiện có.
+
+Không vô hiệu hóa quy tắc thanh toán trước khi xác nhận đơn thuê.
+
+Có thể sử dụng cơ chế kiểm thử thanh toán mô phỏng đã tồn tại để đưa đơn thuê đến trạng thái cần thiết cho việc kiểm thử các nghiệp vụ khác. Chỉ sử dụng trong môi trường kiểm thử, không đưa cơ chế bỏ qua thanh toán vào production.
+
+Không để việc chưa hoàn thiện VNPAY làm cản trở các công việc độc lập.
+
+# PHẦN A — SỬA LỖI NGHIỆP VỤ
+
+## 2. Ưu tiên 1: Chống tạo trùng khi thử lại thao tác
+
+### Vấn đề hiện tại
+
+Frontend đang tạo `operation_id` mới mỗi lần người dùng nhấn nút thực hiện thao tác.
+
+Nếu backend đã nhận và xử lý request nhưng frontend không nhận được response do lỗi mạng, việc nhấn thử lại có thể tạo thêm một thao tác nghiệp vụ.
+
+Backend chỉ nhận diện trùng khi sử dụng cùng `operation_id`.
+
+Kiểm tra đặc biệt các đoạn xử lý trong `catalog.tsx`, `rentals.tsx` và các module liên quan.
+
+### Yêu cầu sửa
+
+Rà soát cơ chế tạo, lưu, truyền và tái sử dụng `operation_id` trên frontend và backend.
+
+Một ý định nghiệp vụ phải có một `operation_id` ổn định.
+
+Tạo ID khi bắt đầu ý định nghiệp vụ mới, không tạo lại mỗi lần gửi HTTP request.
+
+Lưu thông tin cần thiết để phục hồi thao tác:
+
+- Operation ID.
+- Loại thao tác.
+- ID tài khoản.
+- Đối tượng nghiệp vụ liên quan.
+- Payload gốc hoặc dữ liệu đủ để tái tạo chính xác payload.
+- Trạng thái thao tác.
+- Thời điểm bắt đầu.
+
+Phân tách dữ liệu phục hồi theo tài khoản.
+
+Không lưu mật khẩu, secret hoặc dữ liệu nhạy cảm không cần thiết.
+
+Áp dụng cho:
+
+- Tạo đơn thuê.
+- Gia hạn.
+- Hủy đơn.
+- Bàn giao.
+- Điều chỉnh hạn trả khi bàn giao.
+- Thay thế thiết bị.
+- Trả thiết bị.
+- Ghi nhận hỏng/mất.
+- Ghi nhận công nợ phát sinh.
+- Các thao tác nghiệp vụ khác có nguy cơ tạo dữ liệu trùng.
+
+Không mở rộng sang việc sửa cơ chế thanh toán và hoàn tiền trong Payment Service ở đợt này.
+
+### Quy tắc thử lại
+
+Khi gặp timeout, mất mạng, HTTP 5xx hoặc không nhận được response:
+
+- Không tự kết luận thao tác thất bại.
+- Không tự tạo `operation_id` mới.
+- Truy vấn trạng thái thao tác cũ nếu backend hỗ trợ.
+- Nếu gửi lại request, sử dụng đúng ID và payload ban đầu.
+- Hiển thị trạng thái đang xử lý hoặc đang xác minh.
+- Cho phép tiếp tục theo dõi sau khi tải lại trang hoặc đăng nhập lại.
+
+Chỉ tạo ID mới khi xác định đây là một ý định nghiệp vụ mới.
+
+Nếu payload thay đổi trong khi thao tác cũ chưa có kết quả cuối cùng, phải xác minh thao tác cũ trước khi cho phép thực hiện thao tác mới có khả năng xung đột.
+
+### Backend
+
+- Lưu `operation_id` bền vững.
+- Bổ sung UNIQUE constraint phù hợp nếu chưa có.
+- Kiểm tra quyền sở hữu thao tác.
+- Sử dụng request hash để phát hiện cùng ID nhưng payload khác nhau.
+- Cùng ID và payload phải trả về kết quả hoặc trạng thái đã tồn tại.
+- Cùng ID nhưng payload khác phải bị từ chối, ví dụ HTTP 409.
+- Xử lý an toàn khi nhiều request cùng ID đến đồng thời.
+- Không chỉ dựa vào việc vô hiệu hóa nút trên frontend.
+- Không mất dữ liệu idempotency khi restart container.
+- Bổ sung hoặc tận dụng API truy vấn trạng thái thao tác.
+
+CUSTOMER chỉ được truy vấn thao tác của chính mình.
+
+### Kiểm thử
+
+- Nhấn nút tạo đơn nhiều lần.
+- Nhiều request cùng ID đến đồng thời.
+- Backend đã tạo đơn nhưng response bị mất.
+- Tải lại trang trong lúc tạo đơn.
+- Đăng nhập lại khi thao tác chưa hoàn thành.
+- Thử lại gia hạn sau timeout.
+- Thử lại bàn giao.
+- Thử lại trả thiết bị.
+- Thử lại ghi nhận hỏng/mất.
+- Hủy đơn khi thao tác liên quan chưa có kết quả.
+- Restart service giữa Saga.
+- Cùng ID nhưng payload khác.
+- Hai tài khoản sử dụng cùng ID.
+- Không tạo trùng đơn, biên bản, công nợ hoặc reservation.
+
+Điều kiện hoàn thành: mỗi ý định nghiệp vụ chỉ tạo một kết quả hợp lệ, kể cả khi request được gửi lại nhiều lần.
+
+## 3. Ưu tiên 2: Làm mới giỏ thuê đã lưu
+
+### Vấn đề hiện tại
+
+Giỏ thuê sử dụng `daily_rate` từ snapshot được lưu trong localStorage.
+
+Khi ADMIN thay đổi giá, trạng thái sản phẩm hoặc danh mục, giỏ thuê có thể tiếp tục hiển thị dữ liệu cũ.
+
+### Yêu cầu sửa
+
+Giỏ thuê trên frontend chỉ là dữ liệu nháp, không phải nguồn dữ liệu nghiệp vụ chính thức.
+
+Tiếp tục cho phép lưu:
+
+- ID sản phẩm.
+- Số lượng.
+- Ngày giờ nhận.
+- Ngày giờ trả.
+- Dữ liệu cần thiết để khôi phục giao diện.
+
+Giá thuê, trạng thái sản phẩm và khả dụng phải được xác minh từ backend.
+
+Làm mới giỏ khi:
+
+- Mở trang giỏ thuê.
+- Khôi phục giỏ từ localStorage.
+- Đăng nhập lại.
+- Thay đổi lịch thuê.
+- Thay đổi số lượng.
+- Quay lại giỏ sau một khoảng thời gian.
+- Ngay trước khi xác nhận đặt thuê.
+
+Lấy lại:
+
+- Tên sản phẩm.
+- Ảnh đại diện.
+- Giá thuê hiện tại.
+- Trạng thái sản phẩm.
+- Trạng thái danh mục.
+- Khả dụng theo lịch.
+- Điều kiện thuê liên quan.
+
+Ưu tiên kiểm tra nhiều sản phẩm trong một request nếu phù hợp.
+
+### Khi giá thay đổi
+
+Hiển thị thông báo rõ ràng về:
+
+- Giá cũ.
+- Giá mới.
+- Tổng tiền đã cập nhật.
+
+Yêu cầu khách xác nhận lại nếu giá thay đổi ngay trước khi đặt thuê.
+
+Không âm thầm tạo đơn với mức giá khác mức khách đã xác nhận.
+
+Backend cần kiểm tra phiên bản báo giá hoặc điều kiện tương đương để ngăn thay đổi giá giữa bước xác nhận và bước tạo đơn.
+
+Giá chính thức vẫn do backend tính.
+
+Không thay đổi giá của đơn thuê đã được xác nhận trước đó.
+
+### Khi sản phẩm không còn khả dụng
+
+Xử lý:
+
+- Sản phẩm ngừng hoạt động.
+- Danh mục ngừng hoạt động.
+- Không đủ thiết bị.
+- Thiết bị hỏng/mất.
+- Lịch thuê không còn hợp lệ.
+
+Thông báo sản phẩm gặp vấn đề.
+
+Không tự động xóa sản phẩm hoặc giảm số lượng trong giỏ.
+
+Cho phép người dùng chỉnh sửa giỏ.
+
+Không cho xác nhận nếu chưa xác minh được giá và khả dụng hiện tại.
+
+Giữ nguyên thiết kế giỏ đã được thống nhất. Không đưa lại thông tin số lượng tồn kho vào giỏ nếu trước đó đã được yêu cầu loại bỏ.
+
+### Kiểm thử
+
+- ADMIN đổi giá khi khách đang giữ giỏ.
+- ADMIN ngừng hoạt động sản phẩm.
+- ADMIN ngừng hoạt động danh mục.
+- Khách khác thuê hết thiết bị.
+- Giỏ được khôi phục sau nhiều ngày.
+- Giá thay đổi ngay trước khi xác nhận.
+- API làm mới giỏ bị timeout.
+- Thay đổi lịch thuê.
+- Thay đổi số lượng.
+- Tổng tiền frontend khớp báo giá backend.
+- Giỏ của các tài khoản không bị ghi đè lẫn nhau.
+
+## 4. Ưu tiên 3: Chuẩn hóa múi giờ
+
+### Vấn đề hiện tại
+
+Backend sử dụng giờ Việt Nam nhưng frontend có thể diễn giải thời gian dựa trên múi giờ của máy người dùng.
+
+Rà soát các đoạn sử dụng `new Date(value)` với chuỗi không chứa thông tin timezone.
+
+### Quy tắc thời gian
+
+Múi giờ nghiệp vụ duy nhất:
+
+`Asia/Ho_Chi_Minh`
+
+Giữ nguyên:
+
+- Giờ hoạt động từ 08:00 đến trước 22:00.
+- Khung giờ nhận/trả theo lịch từ 08:00 đến 21:30.
+- Bước chọn giờ 30 phút.
+- Đặt trước tối thiểu 60 phút.
+- Giữ chỗ 10 phút.
+- Miễn phí quá hạn hai giờ đầu.
+- Lưu thời gian UTC trong database.
+- Hiển thị thời gian nghiệp vụ theo giờ Việt Nam.
+
+Không thay đổi quy tắc tính thời gian thuê hiện có.
+
+Tạo module xử lý thời gian dùng chung trong frontend.
+
+Rà soát:
+
+- Chọn lịch thuê.
+- Giỏ thuê.
+- Danh sách đơn.
+- Chi tiết đơn.
+- Gia hạn.
+- Bàn giao.
+- Điều chỉnh hạn trả.
+- Trả thiết bị.
+- Phí quá hạn.
+- Công nợ.
+- Chứng từ hiện có.
+- Lịch quản lý kho.
+- Saga và retry.
+
+Ví dụ khách chọn 28/11/2026 lúc 18:00.
+
+Request phải biểu diễn đúng:
+
+`2026-11-28T18:00:00+07:00`
+
+Hoặc UTC tương đương:
+
+`2026-11-28T11:00:00Z`
+
+Kết quả phải giống nhau bất kể timezone của máy người dùng.
+
+Backend sử dụng datetime có timezone.
+
+Đồng hồ backend là nguồn xác định thời gian nghiệp vụ chính thức.
+
+Không tự ý thay đổi timezone của dữ liệu lịch sử trong database.
+
+Nếu phát hiện dữ liệu cũ không nhất quán, phân tích trước khi thực hiện migration hoặc chuyển đổi.
+
+### Kiểm thử
+
+Chạy kiểm thử với:
+
+- Asia/Ho_Chi_Minh.
+- UTC.
+- Asia/Tokyo.
+- America/New_York.
+- Europe/London.
+
+Xác minh:
+
+- Giờ nhận/trả không thay đổi.
+- Không sai ngày khi chuyển UTC.
+- Đúng thời gian giữ chỗ.
+- Đúng hạn gia hạn.
+- Đúng phí quá hạn.
+- Đúng mốc đặt trước 60 phút.
+- Đúng khung giờ 08:00–21:30.
+- Không bị ảnh hưởng bởi daylight saving time của máy người dùng.
+
+# PHẦN B — HOÀN THIỆN FRONTEND VÀ ADMIN
+
+## 5. Xử lý hết phiên đăng nhập giữa thao tác
+
+Rà soát lớp HTTP client hiện tại, bao gồm Axios interceptor hoặc fetch wrapper.
+
+Tập trung xử lý xác thực tại một lớp dùng chung.
+
+### HTTP 401
+
+Khi phiên đăng nhập hết hạn:
+
+- Thông báo phiên đã hết hạn.
+- Lưu đường dẫn đang truy cập nếu hợp lệ.
+- Giữ giỏ thuê và dữ liệu nháp theo tài khoản.
+- Giữ `operation_id` của thao tác chưa hoàn thành.
+- Chuyển đến trang đăng nhập.
+- Sau khi đăng nhập lại, xác minh đúng tài khoản và vai trò.
+- Khôi phục trang và dữ liệu phù hợp.
+- Kiểm tra trạng thái thao tác cũ trước khi cho phép tiếp tục.
+
+Không tự động gửi lại thao tác nghiệp vụ chỉ vì người dùng đăng nhập lại.
+
+Không tạo vòng lặp chuyển hướng.
+
+Nếu nhiều request cùng trả về 401, chỉ kích hoạt một luồng xử lý hết phiên.
+
+### HTTP 403
+
+Phân biệt lỗi không đủ quyền với lỗi hết phiên.
+
+Không đăng xuất người dùng chỉ vì không có quyền truy cập một chức năng.
+
+Hiển thị thông báo phù hợp.
+
+### Lỗi mạng và HTTP 5xx
+
+Không xóa token hoặc đăng xuất khi:
+
+- Mất mạng.
+- Gateway timeout.
+- Backend tạm ngừng hoạt động.
+- HTTP 500, 502, 503 hoặc 504.
+
+Giữ nguyên cơ chế JWT trong sessionStorage đã được người dùng chấp thuận.
+
+Không chuyển JWT sang localStorage.
+
+Không tự ý thay đổi toàn bộ kiến trúc xác thực.
+
+### Kiểm thử
+
+- Hết phiên khi mở giỏ.
+- Hết phiên khi tạo đơn.
+- Hết phiên khi gia hạn.
+- Hết phiên khi ADMIN bàn giao.
+- Hết phiên khi tải ảnh bằng chứng.
+- Đăng nhập lại đúng tài khoản.
+- Đăng nhập lại bằng tài khoản khác.
+- Nhiều request cùng trả 401.
+- HTTP 403 không làm mất phiên.
+- Lỗi mạng không làm mất phiên.
+- Không điều hướng đến URL bên ngoài hoặc trang sai vai trò.
+
+## 6. Bổ sung quản lý khách hàng
+
+Triển khai trong Rental Service và giao diện ADMIN.
+
+Không tạo Customer Service mới.
+
+### Danh sách khách hàng
+
+Hiển thị:
+
+- Họ tên.
+- Email.
+- Số điện thoại nếu đã được quản lý.
+- Ngày đăng ký.
+- Trạng thái tài khoản.
+- Tổng số đơn thuê.
+- Số đơn đang thuê.
+- Tổng công nợ chưa thanh toán.
+
+Hỗ trợ:
+
+- Tìm kiếm theo tên.
+- Tìm kiếm theo email.
+- Tìm kiếm theo số điện thoại nếu có.
+- Lọc theo trạng thái.
+- Lọc khách có hoặc không có công nợ.
+- Phân trang.
+- Sắp xếp.
+
+### Chi tiết khách hàng
+
+ADMIN có thể xem:
+
+- Thông tin tài khoản cơ bản.
+- Danh sách đơn thuê.
+- Lịch sử thuê.
+- Các đơn đang thực hiện.
+- Công nợ.
+- Phí quá hạn.
+- Bồi thường hỏng/mất.
+- Chứng từ hiện có theo quyền được cấp.
+
+Chỉ sử dụng dữ liệu tài chính hiện có để hiển thị, không triển khai thêm nghiệp vụ thanh toán.
+
+Không hiển thị password hash, JWT hoặc thông tin xác thực.
+
+Không bổ sung chức năng xóa tài khoản, tự sửa công nợ, khóa tài khoản hoặc đổi mật khẩu khách hàng nếu chưa thuộc phạm vi đã thống nhất.
+
+Không mở rộng thành hệ thống CRM.
+
+### Kiểm thử
+
+- ADMIN xem danh sách.
+- Tìm kiếm và lọc.
+- Xem đơn theo khách.
+- Xem công nợ theo khách.
+- Số liệu tổng hợp chính xác.
+- CUSTOMER không truy cập được API quản trị.
+- Không lộ dữ liệu nhạy cảm.
+- Phân trang với dữ liệu lớn.
+
+## 7. Phân trang, tìm kiếm và lọc
+
+Loại bỏ giới hạn cố định 200 bản ghi khiến người dùng không thể xem dữ liệu cũ.
+
+Không giải quyết bằng cách tăng giới hạn rồi tải toàn bộ dữ liệu.
+
+Triển khai phân trang tại backend cho các danh sách phù hợp:
+
+- Đơn thuê CUSTOMER.
+- Đơn thuê ADMIN.
+- Khách hàng.
+- Thiết bị vật lý.
+- Sản phẩm.
+- Công nợ.
+- Chứng từ hiện có.
+- Saga operations.
+- Lịch sử thao tác.
+- Hồ sơ hỏng/mất.
+
+Không cần hoàn thiện riêng danh sách giao dịch thanh toán và hoàn tiền trong đợt này.
+
+Tận dụng các chức năng tìm kiếm, lọc và phân trang đã có.
+
+### API
+
+Chuẩn hóa tham số, ví dụ:
+
+- `page`
+- `page_size`
+- `search`
+- `status`
+- `sort_by`
+- `sort_order`
+
+Response cung cấp:
+
+- Danh sách bản ghi.
+- Trang hiện tại.
+- Kích thước trang.
+- Tổng số bản ghi.
+- Tổng số trang.
+
+Có thể sử dụng cursor pagination nếu phù hợp hơn.
+
+Mặc định đề xuất 20 bản ghi/trang, hỗ trợ 20, 50 hoặc 100.
+
+Giới hạn page size ở backend.
+
+Sắp xếp ổn định, có ID làm tiêu chí phụ khi giá trị sắp xếp trùng nhau.
+
+Bổ sung index phù hợp.
+
+Tránh N+1 query.
+
+### Frontend
+
+- Nút chuyển trang.
+- Tổng số bản ghi.
+- Trạng thái loading.
+- Trạng thái không có dữ liệu.
+- Khôi phục bộ lọc khi tải lại.
+- Trở về trang đầu khi thay đổi bộ lọc.
+- Không tải toàn bộ database để lọc ở frontend.
+- Không để response cũ ghi đè kết quả tìm kiếm mới.
+- Giữ thiết kế giao diện nhất quán.
+
+### Kiểm thử
+
+Tạo dữ liệu riêng có hơn 200 bản ghi.
+
+Kiểm tra:
+
+- Xem được dữ liệu cũ hơn giới hạn 200.
+- Không mất hoặc lặp bản ghi trên tập dữ liệu ổn định.
+- Tìm kiếm trên toàn bộ dữ liệu.
+- Lọc kết hợp phân trang.
+- Sắp xếp chính xác.
+- Giới hạn page size.
+- Phân quyền và quyền sở hữu.
+- Hiệu năng truy vấn.
+
+## 8. Chi tiết thao tác đang xử lý hoặc gặp lỗi
+
+Hoàn thiện màn hình quản lý Saga và operations cho ADMIN.
+
+Bổ sung trang hoặc hộp thoại chi tiết thao tác.
+
+Hiển thị:
+
+- Operation ID.
+- Loại thao tác.
+- Tên nghiệp vụ dễ hiểu bằng tiếng Việt.
+- Đơn thuê hoặc đối tượng liên quan.
+- Trạng thái hiện tại.
+- Bước Saga đang thực hiện.
+- Các bước đã hoàn thành.
+- Bước đang chờ.
+- Bước gặp lỗi.
+- Service liên quan.
+- Số lần retry.
+- Thời điểm retry gần nhất.
+- Thời điểm retry tiếp theo.
+- Thời điểm bắt đầu.
+- Thời điểm cập nhật gần nhất.
+- Lý do lỗi đã loại bỏ thông tin nhạy cảm.
+- Trạng thái compensation hiện có.
+
+Phân biệt:
+
+- Đang xử lý.
+- Đang chờ service khác.
+- Đang chờ retry.
+- Đã hoàn thành.
+- Thất bại đã xác định.
+- Cần can thiệp kỹ thuật.
+
+Hỗ trợ tìm kiếm theo Operation ID, mã đơn, loại thao tác và trạng thái.
+
+Hỗ trợ phân trang.
+
+Không đưa stack trace, token, private key, secret hoặc payload nhạy cảm ra giao diện.
+
+CUSTOMER chỉ được xem trạng thái dễ hiểu của thao tác thuộc tài khoản mình.
+
+Nếu bổ sung nút yêu cầu xử lý lại, phải sử dụng cơ chế retry an toàn của backend, không tạo Saga mới hoặc bỏ qua bước xác minh.
+
+Không bổ sung chức năng can thiệp thủ công vào giao dịch thanh toán hoặc hoàn tiền.
+
+## 9. Hoàn thiện các thao tác nghiệp vụ còn thiếu
+
+Đối chiếu toàn bộ giao diện CUSTOMER và ADMIN với phạm vi yêu cầu ban đầu.
+
+Đảm bảo các nghiệp vụ thuộc phạm vi hiện tại có thể thực hiện qua giao diện, không cần gọi Swagger hoặc API thủ công.
+
+Kiểm tra:
+
+- Quản lý danh mục.
+- Quản lý sản phẩm.
+- Quản lý hình ảnh.
+- Quản lý thiết bị vật lý.
+- Kiểm tra lịch thuê.
+- Giỏ thuê.
+- Tạo đơn.
+- Theo dõi đơn.
+- Gia hạn toàn bộ thiết bị.
+- Hủy trước bàn giao.
+- Bàn giao.
+- Thay thế thiết bị cùng loại.
+- Điều chỉnh hạn trả khi bàn giao.
+- Trả toàn bộ thiết bị.
+- Trả sớm.
+- Trả quá hạn.
+- Ghi nhận hỏng/mất.
+- Tải ảnh bằng chứng.
+- Xem công nợ.
+- Tra cứu chứng từ hiện có.
+- Theo dõi Saga.
+
+Không hoàn thiện giao diện hoặc nghiệp vụ thanh toán mới trong đợt này.
+
+Không bổ sung chat, mã giảm giá, đánh giá, CRM hoặc các chức năng ngoài phạm vi.
+
+# PHẦN C — KIỂM THỬ HỆ THỐNG
+
+## 10. Browser End-to-End Testing
+
+Sử dụng Playwright hoặc công cụ browser E2E phù hợp.
+
+Không coi unit test, component test, API test hoặc build thành công là bằng chứng browser E2E đã đạt.
+
+Chạy kiểm thử với frontend, Nginx, backend và database thực tế trong môi trường kiểm thử riêng.
+
+Không sử dụng database chứa dữ liệu quan trọng cho các test có khả năng thay đổi hoặc xóa dữ liệu.
+
+### Luồng CUSTOMER
+
+Kiểm thử:
+
+1. Đăng ký.
+2. Đăng nhập.
+3. Xem danh mục.
+4. Tìm kiếm sản phẩm.
+5. Xem chi tiết sản phẩm và hình ảnh.
+6. Thêm sản phẩm vào giỏ.
+7. Thay đổi số lượng.
+8. Chọn lịch thuê.
+9. Khôi phục giỏ sau khi tải lại.
+10. Làm mới giá và khả dụng.
+11. Tạo đơn thuê.
+12. Xem chi tiết đơn.
+13. Gia hạn.
+14. Hủy đơn.
+15. Xem công nợ.
+16. Tra cứu và tải chứng từ đã tồn tại.
+17. Đăng xuất.
+
+### Luồng ADMIN
+
+Kiểm thử:
+
+1. Đăng nhập.
+2. Quản lý danh mục.
+3. Quản lý sản phẩm.
+4. Quản lý thiết bị vật lý.
+5. Quản lý giá thuê.
+6. Quản lý ảnh sản phẩm.
+7. Xem lịch thuê.
+8. Tìm kiếm khách hàng.
+9. Xem đơn và công nợ theo khách.
+10. Bàn giao thiết bị.
+11. Thay thế thiết bị cùng loại.
+12. Điều chỉnh hạn trả khi bàn giao.
+13. Trả thiết bị bình thường.
+14. Trả sớm.
+15. Trả quá hạn.
+16. Trả có thiết bị hỏng.
+17. Trả có thiết bị mất.
+18. Tải ảnh bằng chứng.
+19. Xem hồ sơ bồi thường.
+20. Xem chi tiết Saga lỗi.
+21. Phân trang và tìm kiếm.
+
+### Kiểm thử lỗi
+
+- Mất mạng trước khi backend nhận request.
+- Mất response sau khi backend xử lý.
+- Bấm nút nhiều lần.
+- Tải lại trang giữa thao tác.
+- Hết phiên giữa thao tác.
+- Giá thay đổi khi giữ giỏ.
+- Thiết bị hết khả dụng.
+- Danh mục ngừng hoạt động.
+- Không đủ quyền.
+- Dữ liệu nhập sai.
+- API timeout.
+- Service restart.
+- Truy cập ảnh bằng chứng trái phép.
+
+### Desktop và mobile
+
+Kiểm thử với các viewport đề xuất:
+
+- Desktop: 1920 × 1080.
+- Laptop: 1366 × 768.
+- Tablet: 768 × 1024.
+- Mobile: 390 × 844.
+
+Kiểm tra:
+
+- Không tràn giao diện.
+- Không có thanh cuộn ngang không cần thiết.
+- Form sử dụng được.
+- Nút thao tác không bị che.
+- Menu và hộp thoại hoạt động.
+- Bảng dữ liệu hiển thị phù hợp.
+- Lịch thuê dễ sử dụng.
+- Ảnh sản phẩm không bị méo.
+- Các luồng chính hoạt động trên mobile.
+
+### Giới hạn liên quan đến thanh toán
+
+Nếu một nghiệp vụ cần đơn đã thanh toán để kiểm thử, sử dụng fixture, dữ liệu kiểm thử hoặc cơ chế mô phỏng hiện có trong môi trường test.
+
+Không gọi VNPAY thật.
+
+Không sửa Payment Service chỉ để hoàn thành browser E2E.
+
+Không đưa cơ chế mô phỏng vào production.
+
+Ghi rõ bước nào sử dụng dữ liệu chuẩn bị trước hoặc thanh toán mô phỏng.
+
+Không coi các kết quả này là nghiệm thu thanh toán thực tế.
+
+# PHẦN D — BACKUP, GIÁM SÁT VÀ HIỆU NĂNG
+
+## 11. Backup và khôi phục
+
+Docker Volume và Docker Bind Mount không thay thế backup.
+
+Tạo script backup và restore trong thư mục phù hợp, ưu tiên:
+
+`infrastructure/scripts/backup/`
+
+### Phạm vi backup
+
+- rental_db.
+- equipment_db.
+- payment_db.
+- Thư mục `storage/product-images/`.
+- Private volume chứa ảnh bằng chứng hỏng/mất.
+- Các dữ liệu bền vững cần thiết để khôi phục hệ thống.
+
+Backup payment_db chỉ nhằm bảo toàn dữ liệu hiện có, không phải triển khai nghiệp vụ thanh toán.
+
+Sử dụng pg_dump và công cụ PostgreSQL phù hợp.
+
+Đảm bảo tính nhất quán giữa ba database và kho ảnh.
+
+Không giả định ba lần pg_dump riêng lẻ tự động tạo thành snapshot nhất quán xuyên service.
+
+Có thể sử dụng chế độ bảo trì ngắn, tạm dừng ghi dữ liệu và worker một cách an toàn trong quá trình backup.
+
+### Yêu cầu
+
+- Tên bản backup có timestamp.
+- Có manifest.
+- Có checksum.
+- Kiểm tra kết quả backup.
+- Chính sách lưu giữ.
+- Hỗ trợ sao chép backup ra ngoài server.
+- Không đưa backup chứa dữ liệu khách hàng lên Git.
+- Bảo vệ quyền truy cập.
+- Hỗ trợ mã hóa phù hợp.
+- Quản lý secrets phục hồi riêng.
+- Hướng dẫn lập lịch tự động.
+
+Mặc định đề xuất, có thể cấu hình:
+
+- Backup hằng ngày.
+- Giữ 7 bản hằng ngày.
+- Giữ 4 bản hằng tuần.
+- RPO mục tiêu: 24 giờ.
+- RTO mục tiêu: 60 phút.
+
+Không coi các mục tiêu trên là kết quả đã được kiểm chứng.
+
+Không xóa backup cũ nếu bản mới chưa được xác minh hợp lệ.
+
+### Restore
+
+Tạo script restore sang môi trường riêng.
+
+Không ghi đè database đang vận hành.
+
+Không sử dụng lệnh phá hủy dữ liệu mặc định.
+
+Yêu cầu xác nhận trước khi restore vào môi trường có dữ liệu quan trọng.
+
+### Kiểm thử
+
+- Tạo backup.
+- Kiểm tra checksum.
+- Khôi phục ba database.
+- Khôi phục ảnh sản phẩm.
+- Khôi phục ảnh bằng chứng.
+- Đối chiếu đơn thuê.
+- Đối chiếu lịch thuê.
+- Đối chiếu công nợ.
+- Đối chiếu chứng từ và dữ liệu tài chính hiện có.
+- Đối chiếu metadata và file ảnh.
+- Khởi động hệ thống từ dữ liệu đã khôi phục.
+- Kiểm tra Saga nghiệp vụ có thể phục hồi an toàn.
+- Đo thời gian restore thực tế.
+
+Cô lập môi trường restore test, không cho gửi giao dịch hoặc yêu cầu hoàn tiền ra bên ngoài.
+
+Chỉ tích hoàn thành khi đã khôi phục thử thành công.
+
+## 12. Giám sát hệ thống và log
+
+Bổ sung cơ chế theo dõi vận hành phù hợp với quy mô đồ án.
+
+Không tạo thêm business service.
+
+Không triển khai hạ tầng giám sát quá phức tạp nếu chưa cần thiết.
+
+### Structured logging
+
+Chuẩn hóa log:
+
+- Timestamp.
+- Service.
+- Log level.
+- Request ID.
+- Operation ID.
+- Loại nghiệp vụ.
+- Mã lỗi.
+- Thời gian xử lý.
+- Kết quả.
+
+Truyền correlation ID giữa các service để truy vết nghiệp vụ.
+
+Không ghi:
+
+- Password.
+- JWT.
+- Private key.
+- Secret.
+- Header xác thực.
+- Dữ liệu nhạy cảm của khách hàng.
+- Nội dung ảnh bằng chứng.
+
+### Log rotation
+
+Cấu hình giới hạn dung lượng log Docker.
+
+Mặc định đề xuất:
+
+- `max-size: 10m`
+- `max-file: 3`
+
+Cho phép điều chỉnh qua cấu hình.
+
+### Theo dõi sức khỏe
+
+Theo dõi:
+
+- Trạng thái các service.
+- PostgreSQL.
+- Gateway.
+- Worker.
+- CPU.
+- RAM.
+- Dung lượng ổ đĩa.
+- Số kết nối database.
+- Saga đang chờ.
+- Saga bị treo.
+- Số lần retry.
+- Tuổi của công việc đang chờ lâu nhất.
+
+Theo dõi sức khỏe hạ tầng của Payment Service nếu đã có, nhưng không phát triển cơ chế giám sát giao dịch thanh toán hoặc hoàn tiền mới.
+
+### Cảnh báo
+
+Phát hiện:
+
+- Service không phản hồi.
+- Database mất kết nối.
+- Worker ngừng xử lý.
+- Saga bị treo.
+- Retry kéo dài.
+- Dung lượng ổ đĩa gần đầy.
+- Backup thất bại.
+- Tỷ lệ lỗi API tăng bất thường.
+
+Ngưỡng cảnh báo phải có thể cấu hình.
+
+Có thể sử dụng ngưỡng dung lượng ổ đĩa 80% để cảnh báo và 90% để cảnh báo nghiêm trọng.
+
+Hiển thị thông tin cần thiết trong giao diện ADMIN hiện có.
+
+Không công khai metrics hoặc thông tin nội bộ cho CUSTOMER.
+
+Bổ sung hướng dẫn xử lý sự cố.
+
+## 13. Đo tải và tối ưu tài nguyên
+
+Sử dụng Locust, k6 hoặc công cụ phù hợp.
+
+Không tuyên bố hệ thống hỗ trợ một số lượng người dùng cụ thể khi chưa đo.
+
+### Kịch bản đo tải
+
+- Đăng nhập.
+- Xem danh mục.
+- Tìm kiếm sản phẩm.
+- Xem chi tiết sản phẩm.
+- Tải ảnh sản phẩm.
+- Kiểm tra khả dụng.
+- Làm mới giỏ.
+- Tạo đơn thuê.
+- Xem danh sách đơn.
+- Tranh chấp thiết bị đồng thời.
+- Nhiều khách giữ chỗ.
+- Worker xử lý nhiều Saga.
+- Truy vấn danh sách ADMIN có nhiều dữ liệu.
+
+Chỉ chạy trong môi trường kiểm thử được phép.
+
+Không gửi tải đến VNPAY hoặc các hệ thống bên ngoài.
+
+### Mức tải đề xuất
+
+Tăng dần nếu tài nguyên cho phép:
+
+- 10 người dùng đồng thời.
+- 25 người dùng đồng thời.
+- 50 người dùng đồng thời.
+- 100 người dùng đồng thời.
+
+Dừng hoặc giảm tải nếu môi trường không đủ tài nguyên.
+
+### Chỉ số đo
+
+- Request/giây.
+- Response time trung bình.
+- P50.
+- P95.
+- P99.
+- Tỷ lệ lỗi.
+- Timeout.
+- CPU.
+- RAM.
+- Số kết nối PostgreSQL.
+- Thời gian truy vấn.
+- Số công việc Saga đang chờ.
+- Tốc độ xử lý worker.
+
+Phân biệt lỗi nghiệp vụ hợp lệ, ví dụ hết thiết bị, với lỗi hệ thống.
+
+### Kiểm tra tính đúng dưới tải
+
+Xác minh:
+
+- Không phân bổ trùng thiết bị.
+- Không tạo đơn trùng.
+- Không tạo reservation trùng.
+- Không tạo biên bản trùng.
+- Không tạo công nợ trùng.
+- Không làm sai trạng thái Saga.
+- Không làm mất dữ liệu.
+
+Tối ưu index, query, connection pool, worker và tài nguyên dựa trên số liệu thực tế.
+
+Không tăng số worker hoặc số kết nối database một cách tùy tiện.
+
+Chạy lại cùng kịch bản sau tối ưu để so sánh.
+
+In kết quả trong terminal và cập nhật checklist.
+
+# PHẦN E — PRODUCTION, CI VÀ QUẢN LÝ PHIÊN BẢN
+
+## 14. Cấu hình production
+
+Tạo cấu hình production riêng, giữ nguyên khả năng chạy local.
+
+Có thể sử dụng:
+
+- `docker-compose.yml`
+- `docker-compose.prod.yml`
+- `.env.example`
+- `.env.production.example`
+
+Tận dụng cấu trúc hiện có nếu phù hợp.
+
+### Yêu cầu
+
+- Frontend được build cho production.
+- Không chạy Vite development server công khai.
+- Không bật debug mode.
+- Không bật hot reload backend.
+- Nginx reverse proxy.
+- Hỗ trợ HTTPS.
+- Hỗ trợ domain.
+- Quản lý secrets riêng.
+- RSA key riêng cho môi trường.
+- Restart policy.
+- Healthcheck.
+- Log rotation.
+- Giới hạn request body.
+- Rate limiting phù hợp.
+- Security headers.
+- Kiểm soát CORS.
+- Bảo vệ ảnh bằng chứng.
+- Không công khai API nội bộ.
+- Không công khai PostgreSQL.
+
+Chỉ công khai các cổng cần thiết cho web, thông thường là 80 và 443 trên production.
+
+Không triển khai cấu hình callback VNPAY hoặc nghiệm thu cổng thanh toán trong đợt này.
+
+### Giữ nguyên các cổng nội bộ
+
+- Rental Service: 8001.
+- Equipment Service: 8002.
+- Payment Service: 8003.
+- PostgreSQL: 5432.
+- Nginx container: 80.
+- Vite development: 5173.
+
+### Xử lý xung đột cổng local
+
+Máy hiện tại đã sử dụng `APP_PORT=8001` do host port 80 bị chiếm.
+
+Kiểm tra lại cấu hình thực tế.
+
+Phân biệt host port và container port.
+
+Không coi Gateway host port 8001 và Rental Service container port 8001 là xung đột nếu Rental Service không publish cổng đó ra host.
+
+Không tự ý dừng tiến trình khác đang sử dụng cổng 80.
+
+Không tự ý đổi cổng local đang hoạt động.
+
+Giữ host port có thể cấu hình qua biến môi trường.
+
+Cập nhật tài liệu chứa cổng 8090 hoặc thông tin cổng cũ không còn phù hợp.
+
+## 15. Chuẩn bị triển khai server
+
+Chuẩn bị cấu hình, script và tài liệu triển khai trên Linux với Docker Engine và Docker Compose.
+
+Quy trình gồm:
+
+1. Chuẩn bị server.
+2. Cài Docker.
+3. Chuẩn bị thư mục triển khai.
+4. Cấu hình domain.
+5. Cấu hình firewall.
+6. Cấu hình secrets.
+7. Đưa source code hoặc image lên server.
+8. Chuẩn bị database.
+9. Chuẩn bị thư mục ảnh sản phẩm.
+10. Chạy migration.
+11. Khởi động các service.
+12. Cấu hình HTTPS.
+13. Kiểm tra healthcheck.
+14. Kiểm tra truy cập từ mạng khác.
+15. Kiểm tra phục hồi sau reboot.
+16. Kiểm tra backup.
+
+Không tự ý mua server, domain hoặc sử dụng dịch vụ trả phí.
+
+Không tự ý chuyển dữ liệu local lên server.
+
+Không đưa hệ thống chưa hoàn thiện thanh toán vào vận hành thương mại thực tế.
+
+Nếu chưa có server hoặc domain:
+
+- Hoàn thiện cấu hình có thể thực hiện trước.
+- Kiểm thử cấu hình production tại local nếu phù hợp.
+- Ghi rõ phần chưa thể triển khai thực tế.
+- Không tích hoàn thành mục triển khai server.
+- Tiếp tục các công việc độc lập.
+
+Việc triển khai server thực tế không phải điều kiện để hoàn thành các phần sửa lỗi ứng dụng local.
+
+## 16. CI và kiểm thử tự động
+
+Nếu repository sử dụng GitHub, triển khai GitHub Actions.
+
+Nếu sử dụng nền tảng khác, sử dụng CI tương ứng.
+
+CI cần chạy:
+
+- Kiểm tra backend dependencies.
+- Backend unit tests.
+- Policy/security tests.
+- Integration tests phù hợp.
+- Frontend unit/component tests.
+- TypeScript type checking.
+- Frontend build.
+- Kiểm tra migration.
+- Docker build.
+- Kiểm tra Docker Compose.
+- Browser E2E trong phạm vi môi trường cho phép.
+
+Sử dụng database kiểm thử riêng.
+
+Không kết nối database production.
+
+Không yêu cầu VNPAY credentials để chạy CI.
+
+Có thể chạy lại các test thanh toán đã tồn tại nhằm phát hiện hồi quy, nhưng không mở rộng phạm vi phát triển Payment Service.
+
+Không bỏ qua test thất bại để CI hiển thị thành công.
+
+Các test cần VNPAY thực tế phải được ghi rõ là chưa chạy hoặc bị hoãn.
+
+Không lưu secrets trong workflow.
+
+## 17. Quản lý phiên bản và rollback
+
+### Quản lý phiên bản
+
+- Docker image có version tag hoặc commit SHA.
+- Không chỉ sử dụng tag latest.
+- Lưu thông tin phiên bản đang triển khai.
+- Lưu cấu hình cần thiết để tái lập bản chạy.
+- Kiểm tra tương thích frontend/backend.
+
+### Migration
+
+- Chạy migration theo bước được kiểm soát.
+- Không để nhiều replica chạy migration đồng thời.
+- Backup trước migration có nguy cơ ảnh hưởng dữ liệu.
+- Ưu tiên migration tương thích ngược.
+- Không xóa bảng hoặc cột đang được phiên bản cũ sử dụng khi chưa có kế hoạch chuyển đổi.
+- Kiểm tra dữ liệu sau migration.
+
+### Rollback
+
+Tạo quy trình quay lại phiên bản ứng dụng trước khi bản mới gặp lỗi.
+
+Kiểm tra tương thích schema trước khi rollback.
+
+Không tự động downgrade database hoặc xóa dữ liệu.
+
+Nếu schema không tương thích, xây dựng phương án phục hồi riêng và ghi rõ tác động.
+
+### Worker và replica
+
+Rà soát:
+
+- Saga worker.
+- Outbox worker.
+- Hold expiration worker.
+- Các worker nghiệp vụ không thuộc phạm vi thanh toán.
+
+Đảm bảo khi tăng replica:
+
+- Không xử lý trùng công việc.
+- Không tạo dữ liệu trùng.
+- Không giải phóng reservation sai.
+- Không mất công việc khi restart.
+- Có cơ chế claim, lease hoặc khóa database phù hợp.
+- Công việc bị bỏ dở có thể được nhận lại an toàn.
+
+Kiểm thử với ít nhất hai worker đồng thời nếu tài nguyên cho phép.
+
+Không sửa payment reconciliation worker hoặc refund reconciliation worker trong đợt này.
+
+Không tăng replica Payment Service hoặc các worker tài chính nếu chưa xác minh tính an toàn của chúng.
+
+Rà soát cảnh báo deprecation của thư viện.
+
+Chỉ sửa hoặc nâng cấp trong phạm vi cần thiết.
+
+# PHẦN F — TÀI LIỆU VÀ NGHIỆM THU
+
+## 18. Đồng bộ tài liệu dự án
+
+Rà soát và cập nhật:
+
+- README.
+- Tài liệu kiến trúc.
+- Sơ đồ ba business service.
+- Sơ đồ database.
+- Danh sách bảng.
+- Quan hệ giữa các bảng.
+- API.
+- Saga workflows.
+- Authentication.
+- Authorization.
+- Cấu hình cổng.
+- Docker Compose.
+- Quản lý hình ảnh.
+- Backup và restore.
+- Giám sát.
+- CI.
+- Release và rollback.
+- Hướng dẫn chạy local.
+- Hướng dẫn production.
+- Hướng dẫn xử lý sự cố.
+- Kịch bản demo CUSTOMER và ADMIN.
+
+Đối chiếu các bảng đang hợp nhất hoặc thay đổi so với thiết kế ban đầu.
+
+Không tạo bảng dư thừa chỉ để khớp tài liệu cũ nếu thiết kế hiện tại đã đáp ứng nghiệp vụ.
+
+Cập nhật các thông tin cổng, số lượng test và trạng thái triển khai đã lỗi thời.
+
+Giữ nguyên tài liệu thanh toán hiện có, chỉ ghi chú rằng phần thanh toán sẽ được hoàn thiện trong giai đoạn cuối.
+
+## 19. Quy tắc kiểm thử và ghi nhận kết quả
+
+Tuân thủ yêu cầu mới nhất:
+
+**Không tạo thêm file báo cáo kiểm thử Markdown riêng biệt.**
+
+Không tạo lại:
+
+- `test-reports/1.md`
+- `test-reports/2.md`
+- `test-reports/3.md`
+- Các báo cáo đánh số khác.
+- Mục lục báo cáo đã bị xóa.
+
+Sau mỗi phiên kiểm thử, in trong terminal:
+
+- Tên kiểm thử.
+- Thành phần kiểm thử.
+- Lệnh thực hiện.
+- Kết quả mong đợi.
+- Kết quả thực tế.
+- Tổng số test.
+- Passed.
+- Failed.
+- Skipped.
+- Errors.
+- Thời gian chạy.
+- Lỗi phát hiện.
+- Giới hạn môi trường.
+
+Nếu thất bại:
+
+1. Phân tích nguyên nhân.
+2. Sửa lỗi trong phạm vi hiện tại.
+3. Chạy lại kiểm thử.
+4. In kết quả mới.
+5. Cập nhật checklist.
+
+Nếu lỗi thuộc phạm vi Payment Service hoặc VNPAY đang tạm hoãn, ghi nhận rõ để xử lý ở giai đoạn cuối, không tự mở rộng phạm vi triển khai.
+
+Có thể sử dụng artifact kỹ thuật mặc định của test runner hoặc CI khi cần, nhưng không tạo thêm hệ thống báo cáo Markdown riêng.
+
+Không làm giả kết quả.
+
+Không tính test chưa chạy là PASSED.
+
+Không sử dụng kết quả 44 test frontend và 20 test policy/security trước đây để chứng minh chức năng mới đã hoạt động.
+
+## 20. Cập nhật KE_HOACH_HOAN_THIEN.md
+
+Sử dụng file `KE_HOACH_HOAN_THIEN.md` làm nguồn theo dõi tiến độ chính.
+
+Không tạo checklist trùng lặp.
+
+Quy tắc:
+
+- `[ ]`: chưa hoàn thành hoặc chưa đủ bằng chứng.
+- `[x]`: đã thực hiện và kiểm thử đạt đúng phạm vi.
+- Công việc bị chặn vẫn giữ `[ ]`.
+- Công việc thanh toán tạm hoãn vẫn giữ `[ ]` và ghi chú thực hiện ở giai đoạn cuối.
+- Chỉ tích mục tổng khi toàn bộ điều kiện hoàn thành của mục đó đã đạt.
+- Không xóa lịch sử cập nhật.
+- Không tự sửa kết quả lịch sử.
+- Nếu phát hiện hồi quy, bỏ tích mục bị ảnh hưởng và ghi lý do.
+- Ghi ngày thực hiện.
+- Ghi lệnh kiểm thử và tóm tắt kết quả.
+- Phân biệt kiểm thử mô phỏng với kiểm thử thực tế.
+
+Đặc biệt:
+
+- Giữ nguyên mục 2 về đối soát thanh toán và hoàn tiền ở trạng thái tạm hoãn.
+- Giữ nguyên mục 5 về nghiệm thu VNPAY Sandbox thật ở trạng thái tạm hoãn.
+- Các công việc con liên quan thanh toán trong những mục khác cũng phải được ghi chú tạm hoãn.
+- Không xóa các yêu cầu thanh toán khỏi checklist vì chúng vẫn thuộc phạm vi dự án cuối cùng.
+- Không tích hoàn thành toàn bộ hệ thống khi phần thanh toán chưa được nghiệm thu.
+
+Cập nhật các yêu cầu lưu báo cáo cũ để thống nhất với quy định không tạo báo cáo Markdown riêng.
+
+Các tham chiếu báo cáo đã bị xóa chỉ được giữ như ghi chú lịch sử.
+
+## 21. Kiểm thử hồi quy cuối cùng
+
+Chạy lại các test hiện có và các test mới thuộc phạm vi triển khai.
+
+Xác minh các quy tắc nghiệp vụ:
+
+- Ba business service độc lập.
+- Ba database độc lập.
+- Phân bổ thiết bị theo mã tăng dần.
+- Khách chỉ chọn sản phẩm và số lượng.
+- Giữ chỗ 10 phút.
+- Đặt trước tối thiểu 60 phút.
+- Giờ hoạt động 08:00 đến trước 22:00.
+- Bước chọn giờ 30 phút.
+- Giá thuê theo loại sản phẩm.
+- Tính tiền theo chu kỳ 24 giờ làm tròn lên.
+- Gia hạn toàn bộ thiết bị.
+- Không tạo yêu cầu gia hạn mới sau hạn.
+- Hủy đơn trước bàn giao theo quy tắc hiện có.
+- Trả sớm không hoàn tiền.
+- Bàn giao muộn không tự dời hạn.
+- Điều chỉnh hạn trả miễn phí chỉ trong thao tác bàn giao.
+- Thay thế thiết bị cùng loại.
+- Miễn phí quá hạn hai giờ đầu.
+- Tính phí quá hạn theo giờ làm tròn lên.
+- Trả toàn bộ thiết bị.
+- Hỏng/mất có tối thiểu hai ảnh bằng chứng mỗi thiết bị.
+- Tối đa 5 MB mỗi ảnh bằng chứng.
+- Công nợ chưa trả chặn tạo đơn mới.
+- Không tạo trùng công nợ.
+- Chứng từ hiện có không bị sửa sai.
+- Không làm lộ mã thiết bị vật lý.
+- Không công khai ảnh bằng chứng.
+- Không xóa vật lý dữ liệu nghiệp vụ.
+- Saga phục hồi sau restart.
+
+Giữ nguyên các điều kiện thanh toán và hoàn tiền đã thống nhất.
+
+Không bỏ qua điều kiện thanh toán để làm cho test nghiệp vụ thành công trong môi trường production.
+
+Không đánh đổi tính đúng đắn của nghiệp vụ để đạt kết quả giao diện hoặc hiệu năng.
+
+## 22. Thứ tự triển khai bắt buộc
+
+### Giai đoạn 1 — Sửa lỗi quan trọng
+
+- Rà soát hiện trạng.
+- Chạy regression baseline.
+- Sửa idempotency.
+- Phục hồi lỗi mạng.
+- Làm mới giỏ thuê.
+- Chuẩn hóa timezone.
+
+### Giai đoạn 2 — Phiên đăng nhập và phục hồi
+
+- Xử lý hết phiên giữa thao tác.
+- Khôi phục trạng thái sau đăng nhập.
+- Kiểm thử lỗi mạng.
+- Kiểm thử request trùng.
+- Kiểm thử restart service.
+
+### Giai đoạn 3 — Hoàn thiện chức năng
+
+- Quản lý khách hàng.
+- Phân trang.
+- Tìm kiếm.
+- Lọc.
+- Chi tiết Saga operations.
+- Hoàn thiện các thao tác CUSTOMER/ADMIN còn thiếu.
+
+### Giai đoạn 4 — Kiểm thử giao diện
+
+- Browser E2E.
+- Desktop.
+- Mobile.
+- Kiểm thử tình huống lỗi.
+- Kiểm thử hồi quy.
+
+### Giai đoạn 5 — An toàn dữ liệu
+
+- Backup.
+- Restore.
+- Kiểm chứng dữ liệu sau khôi phục.
+
+### Giai đoạn 6 — Vận hành và hiệu năng
+
+- Giám sát.
+- Log rotation.
+- Cảnh báo.
+- Đo tải.
+- Tối ưu tài nguyên.
+- Kiểm thử nhiều worker nghiệp vụ.
+
+### Giai đoạn 7 — Production và bảo trì
+
+- Cấu hình production.
+- Chuẩn bị triển khai server.
+- CI.
+- Release.
+- Migration.
+- Rollback.
+
+### Giai đoạn 8 — Tổng kết
+
+- Đồng bộ tài liệu.
+- Regression cuối.
+- Cập nhật checklist.
+- Nghiệm thu các chức năng không thuộc phần thanh toán.
+- Liệt kê các công việc còn tồn tại.
+
+Dừng phạm vi triển khai tại đây.
+
+Không tự động chuyển sang hoàn thiện VNPAY, Payment Service, đối soát hoặc hoàn tiền sau khi hoàn thành giai đoạn 8.
+
+Phần thanh toán sẽ được triển khai bằng yêu cầu riêng của người dùng.
+
+## 23. Quy tắc tự động tiếp tục
+
+Sau mỗi hạng mục:
+
+- Chạy kiểm thử.
+- Đọc kết quả.
+- Sửa lỗi nếu có.
+- Chạy lại.
+- Cập nhật checklist.
+- Tự động chuyển sang hạng mục tiếp theo.
+
+Không hỏi xác nhận sau từng bước.
+
+Chỉ yêu cầu người dùng can thiệp khi:
+
+- Thiếu thông tin server hoặc domain.
+- Cần quyền truy cập bên ngoài.
+- Có nguy cơ mất dữ liệu.
+- Cần thay đổi nghiệp vụ đã thống nhất.
+- Cần sử dụng dịch vụ trả phí.
+- Không thể thực hiện an toàn nếu thiếu thông tin.
+
+Không yêu cầu VNPAY credentials trong đợt này.
+
+Khi gặp trở ngại, tiếp tục các công việc độc lập.
+
+Không dừng toàn bộ quá trình chỉ vì một hạng mục chưa thể kiểm chứng.
+
+## 24. Kết quả cuối cùng
+
+Sau khi hoàn thành, cung cấp bản tổng kết gồm:
+
+- Các lỗi thực tế đã phát hiện.
+- Nguyên nhân.
+- Các lỗi đã sửa.
+- Các chức năng đã bổ sung.
+- Các file quan trọng đã thay đổi.
+- Migration đã thực hiện.
+- Tổng số test thực sự đã chạy.
+- Kết quả frontend tests.
+- Kết quả backend tests.
+- Kết quả policy/security tests.
+- Kết quả integration tests.
+- Kết quả browser E2E.
+- Kết quả backup/restore.
+- Kết quả đo tải.
+- Kết quả kiểm thử CI và rollback.
+- Trạng thái cấu hình production.
+- Trạng thái triển khai server nếu có.
+- Các mục checklist đã hoàn thành.
+- Các mục chưa hoàn thành.
+- Các công việc bị chặn.
+- Các công việc thanh toán được tạm hoãn.
+
+Phân biệt rõ:
+
+1. Đã triển khai và kiểm thử đạt.
+2. Đã triển khai nhưng chưa đủ điều kiện nghiệm thu.
+3. Chưa triển khai.
+4. Bị chặn bởi môi trường.
+5. Tạm hoãn theo yêu cầu người dùng.
+
+Không tuyên bố hệ thống đã hoàn thành toàn bộ.
+
+Mục tiêu của đợt này là hoàn thiện và ổn định tất cả các chức năng không thuộc phần thanh toán, để khi triển khai VNPAY ở giai đoạn cuối không còn phải xử lý đồng thời các lỗi giao diện, nghiệp vụ, database, Saga và hạ tầng khác.
+
+Bắt đầu ngay bằng việc kiểm tra repository, đọc KE_HOACH_HOAN_THIEN.md, chạy regression baseline và sửa ba vấn đề ưu tiên cao nhất: idempotency, làm mới giỏ thuê và chuẩn hóa múi giờ.

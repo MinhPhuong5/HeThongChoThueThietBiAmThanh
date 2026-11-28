@@ -1,3 +1,4 @@
+import {quoteFixture} from './test-quote-fixture';
 import {setToken,token} from './session';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {useState} from 'react';
@@ -49,7 +50,7 @@ describe('Route authorization',()=>{
    const type={id:'item',name:'Giỏ đã lưu',description:'',image_url:'',daily_rate:120000,active:true};
    localStorage.setItem('echo-rent:draft:navigation-user',JSON.stringify({cart:[{type,quantity:2}],rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00'}}));
    vi.mocked(axios.get).mockResolvedValue({data:account});
-   vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.includes('/availability?')?{available:4}:[]})));
+   vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>url.endsWith('/cart/quote')?quoteFixture(options):url.includes('/availability?')?{available:4}:[]})));
    window.history.replaceState(null,'','/cart');
    const first=render(<App/>);
    expect(await screen.findByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
@@ -93,7 +94,7 @@ describe('Route authorization',()=>{
    setToken('expired-resume-token');
    vi.mocked(axios.get).mockRejectedValue({isAxiosError:true,response:{status:401}});
    vi.mocked(axios.post).mockResolvedValue({data:{access_token:'resumed-token',user:account}});
-   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({available:4})}));
+   vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>url.endsWith('/cart/quote')?quoteFixture(options):{available:4}})));
    window.history.replaceState(null,'','/cart');
    render(<App/>);
    expect(await screen.findByRole('heading',{name:'Đăng nhập'})).toBeInTheDocument();
@@ -195,7 +196,7 @@ describe('Authentication forms',()=>{
 });
 describe('API and payment display',()=>{
  it('updates datetime values from native input events and loads availability',async()=>{
-   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({available:4})}));
+   vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>url.endsWith('/cart/quote')?quoteFixture(options):{available:4}})));
    const value={...context(),cart:[{type:{id:'type-test',name:'Micro test',description:'',image_url:'',daily_rate:150000,active:true},quantity:2}]};
    render(<AppContext.Provider value={value}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
    const start=screen.getByLabelText('Ngày nhận') as HTMLInputElement;

@@ -5,9 +5,10 @@ from datetime import datetime, timedelta
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import exists, select, text
+from sqlalchemy import exists, select, text, or_
 from sqlalchemy.exc import IntegrityError
 from common.runtime import Session, admin, db, fingerprint, internal, now
+from common.pagination import paginate,search_pattern,sorted_query
 from app.models import EquipmentCategory, EquipmentType, Group, History, Operation, Reservation, Unit
 
 
@@ -34,6 +35,8 @@ def worker():
 
 @asynccontextmanager
 async def lifespan(app):
+    from app.images import initialize_images
+    initialize_images()
     stop.clear()
     thread = threading.Thread(target=worker, daemon=True)
     thread.start()
@@ -45,6 +48,10 @@ async def lifespan(app):
 app = FastAPI(title='Equipment Service', lifespan=lifespan, root_path='/api/equipment')
 from app.categories import router as categories_router
 app.include_router(categories_router)
+from app.cart_quotes import router as cart_quote_router
+app.include_router(cart_quote_router)
+from app.images import router as images_router
+app.include_router(images_router)
 
 
 @app.get('/health')
@@ -82,8 +89,9 @@ def product_query(category_id, q, public=True):
 
 
 @app.get('/catalog')
-def catalog(category_id: str | None = None, q: str = Query(default='', max_length=150), session=Depends(db)):
-    return [public_type(t) for t in session.scalars(product_query(category_id, q))]
+def catalog(category_id:str|None=None,q:str=Query(default='',max_length=150),search:str=Query(default='',max_length=150),page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),sort_by:str='name',sort_order:str='asc',session=Depends(db)):
+    query=sorted_query(product_query(category_id,search or q),{'name':EquipmentType.name,'daily_rate':EquipmentType.daily_rate,'brand':EquipmentType.brand},sort_by,sort_order,EquipmentType.id)
+    return paginate(session,query,page,page_size,lambda row:public_type(row[0]))
 
 
 @app.get('/catalog/{type_id}')
@@ -95,8 +103,11 @@ def type_detail(type_id: str, session=Depends(db)):
 
 
 @app.get('/admin/types', dependencies=[Depends(admin)])
-def admin_types(category_id: str | None = None, q: str = Query(default='', max_length=150), session=Depends(db)):
-    return [{**public_type(t), 'damaged_rate': t.damaged_rate, 'lost_rate': t.lost_rate} for t in session.scalars(product_query(category_id, q, False))]
+def admin_types(category_id:str|None=None,q:str=Query(default='',max_length=150),search:str=Query(default='',max_length=150),status:str|None=None,page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),sort_by:str='name',sort_order:str='asc',session=Depends(db)):
+    query=product_query(category_id,search or q,False)
+    if status:query=query.where(EquipmentType.active==(status=='ACTIVE'))
+    query=sorted_query(query,{'name':EquipmentType.name,'daily_rate':EquipmentType.daily_rate,'brand':EquipmentType.brand},sort_by,sort_order,EquipmentType.id)
+    return paginate(session,query,page,page_size,lambda row:{**public_type(row[0]),'damaged_rate':row[0].damaged_rate,'lost_rate':row[0].lost_rate})
 
 
 def require_category(session, category_id):
@@ -141,8 +152,15 @@ class UnitInput(BaseModel):
 
 
 @app.get('/admin/units', dependencies=[Depends(admin)])
-def units(session=Depends(db)):
-    return [dict(id=u.id, type_id=u.type_id, code=u.code, condition=u.condition, active=u.active, custody_order=u.custody_order) for u in session.scalars(select(Unit).order_by(Unit.code))]
+def units(page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),search:str=Query(default='',max_length=150),category_id:str|None=None,type_id:str|None=None,status:str|None=None,condition:str|None=None,sort_by:str='code',sort_order:str='asc',session=Depends(db)):
+    query=select(Unit,EquipmentType.name,EquipmentType.category_id).join(EquipmentType)
+    if search:query=query.where(or_(Unit.code.ilike(search_pattern(search)),EquipmentType.name.ilike(search_pattern(search))))
+    if category_id:query=query.where(EquipmentType.category_id==category_id)
+    if type_id:query=query.where(Unit.type_id==type_id)
+    if status:query=query.where(Unit.active==(status=='ACTIVE'))
+    if condition:query=query.where(Unit.condition==condition)
+    query=sorted_query(query,{'code':Unit.code,'condition':Unit.condition,'type_name':EquipmentType.name},sort_by,sort_order,Unit.id)
+    return paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,type_id=row[0].type_id,type_name=row[1],category_id=row[2],code=row[0].code,condition=row[0].condition,active=row[0].active,custody_order=row[0].custody_order))
 
 
 @app.post('/admin/units', dependencies=[Depends(admin)], status_code=201)
@@ -204,6 +222,7 @@ class Selection(BaseModel):
 
 
 class HoldInput(BaseModel):
+    expected_rates: dict[str, int] | None = None
     operation_id: str = Field(min_length=8, max_length=100)
     order_id: str
     start_at: datetime
@@ -238,6 +257,7 @@ def save_result(session, operation_id, body, result):
 @app.post('/internal/holds', dependencies=[Depends(internal)])
 def hold(data: HoldInput, session=Depends(db)):
     body = data.model_dump(mode='json')
+    if body.get('expected_rates') is None: body.pop('expected_rates', None)
     old = cached(session, data.operation_id, body)
     if old is not None:
         return old
@@ -247,6 +267,8 @@ def hold(data: HoldInput, session=Depends(db)):
         t = session.get(EquipmentType, item.type_id, with_for_update=True)
         if not t or not t.active:
             raise HTTPException(409, 'Loại không khả dụng')
+        if data.expected_rates is not None and data.expected_rates.get(t.id) != t.daily_rate:
+            raise HTTPException(409, 'Giá thuê đã thay đổi. Cần xác nhận lại báo giá.')
         category = require_category(session, t.category_id)
         if category.status != 'ACTIVE':
             raise HTTPException(409, 'Danh mục đã ngừng hoạt động')
@@ -308,13 +330,16 @@ def release(order_id: str, data: Action, session=Depends(db)):
 
 
 @app.get('/admin/schedule', dependencies=[Depends(admin)])
-def schedule(session=Depends(db)):
-    return [dict(unit_id=r.unit_id, group_id=r.group_id, start_at=r.start_at, end_at=r.end_at) for r in session.scalars(select(Reservation).where(Reservation.active).order_by(Reservation.start_at))]
+def schedule(page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),search:str=Query(default='',max_length=150),session=Depends(db)):
+    query=select(Reservation,Unit.code,EquipmentType.name).join(Unit).join(EquipmentType).where(Reservation.active)
+    if search:query=query.where(or_(Unit.code.ilike(search_pattern(search)),EquipmentType.name.ilike(search_pattern(search))))
+    query=query.order_by(Reservation.start_at,Reservation.id)
+    return paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,unit_id=row[0].unit_id,unit_code=row[1],type_name=row[2],group_id=row[0].group_id,start_at=row[0].start_at,end_at=row[0].end_at))
 
 
 @app.get('/admin/units/{unit_id}/history', dependencies=[Depends(admin)])
-def history(unit_id: str, session=Depends(db)):
-    return [dict(actor=h.actor, action=h.action, detail=h.detail, created_at=h.created_at) for h in session.scalars(select(History).where(History.unit_id == unit_id).order_by(History.created_at))]
+def history(unit_id:str,page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),session=Depends(db)):
+    return paginate(session,select(History).where(History.unit_id==unit_id).order_by(History.created_at.desc(),History.id),page,page_size,lambda row:dict(id=row[0].id,actor=row[0].actor,action=row[0].action,detail=row[0].detail,created_at=row[0].created_at))
 
 
 def order_reservations(session, order_id):

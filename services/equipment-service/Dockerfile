@@ -4,5 +4,6 @@ COPY services/equipment-service/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY services/common /code/common
 COPY services/equipment-service /code
+COPY frontend/public/demo/products /seed/products
 ENV PYTHONUNBUFFERED=1
 CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8002 --no-access-log"]

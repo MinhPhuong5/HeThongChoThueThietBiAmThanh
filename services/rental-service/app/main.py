@@ -20,6 +20,8 @@ async def lifespan(app):
 app = FastAPI(title='Rental Service', lifespan=lifespan, root_path='/api/rental')
 app.include_router(router)
 app.include_router(workflows)
+from app.customers import router as customer_router
+app.include_router(customer_router)
 
 
 @app.get('/health')

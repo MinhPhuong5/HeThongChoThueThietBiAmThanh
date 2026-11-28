@@ -1,0 +1,20 @@
+import {useCallback,useEffect,useState} from 'react';
+import {api} from './api';
+import {useApp} from './context';
+export type Page<T>={items:T[];page:number;page_size:number;total:number;total_pages:number;outstanding?:number};
+export function pageData<T>(data:Page<T>|T[]):Page<T>{return Array.isArray(data)?{items:data,page:1,page_size:20,total:data.length,total_pages:1}:data;}
+export function usePage<T>(service:string,path:string,initial:Record<string,string>={},poll=0,enabled=true){
+ const {user}=useApp();const key=`echo-rent:list:${user?.id}:${service}:${path}:${initial.customer_id||''}`;
+ const [params,setParams]=useState<Record<string,string>>(()=>{try{return {...initial,...JSON.parse(localStorage.getItem(key)||'{}')};}catch{return initial;}});
+ const [data,setData]=useState<Page<T>>({items:[],page:1,page_size:20,total:0,total_pages:0}),[error,setError]=useState(''),[loading,setLoading]=useState(true),[revision,setRevision]=useState(0);
+ const serialized=JSON.stringify(params);
+ const reload=useCallback(()=>setRevision(n=>n+1),[]);
+ useEffect(()=>{try{localStorage.setItem(key,serialized);}catch{/* Keep filters in memory. */}},[key,serialized]);
+ useEffect(()=>{if(!enabled)return;let active=true;const controller=new AbortController();setLoading(true);const query=new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([,v])=>v!=='')));if(initial.customer_id)query.set('customer_id',initial.customer_id);if(!query.has('page'))query.set('page','1');if(!query.has('page_size'))query.set('page_size','20');
+ api<Page<T>|T[]>(service,`${path}?${query}`,{signal:controller.signal}).then(value=>{if(active){const result=pageData(value);if(result.total_pages&&result.page>result.total_pages){setParams(p=>({...p,page:String(result.total_pages)}));return;}setData(result);setError('');}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;controller.abort();};},[service,path,serialized,revision,enabled]);
+ useEffect(()=>{if(!poll)return;const timer=setInterval(reload,poll);return()=>clearInterval(timer);},[poll,reload]);
+ const change=(name:string,value:string)=>setParams(p=>({...p,[name]:value,page:'1'}));
+ return {data,rows:data.items,error,loading,params,change,reload,setPage:(page:number)=>setParams(p=>({...p,page:String(page)}))};
+}
+export function Pagination({data,onPage,loading=false}:{data:Page<unknown>;onPage:(n:number)=>void;loading?:boolean}){return <div className="pagination" aria-label="Phân trang"><span>{data.total} kết quả · Trang {data.page}/{Math.max(1,data.total_pages)}</span><button disabled={loading||data.page<=1} onClick={()=>onPage(data.page-1)}>Trước</button><button disabled={loading||data.page>=data.total_pages} onClick={()=>onPage(data.page+1)}>Sau</button></div>;}
+export function ListSearch({value,onChange}:{value:string;onChange:(v:string)=>void}){return <label className="list-search">Tìm kiếm<input type="search" value={value} onChange={e=>onChange(e.target.value)} placeholder="Tìm kiếm…"/></label>;}

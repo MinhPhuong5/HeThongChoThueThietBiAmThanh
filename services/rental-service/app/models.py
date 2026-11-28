@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Index, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 from common.runtime import Base, now
@@ -15,9 +15,10 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     name: Mapped[str] = mapped_column(String(150))
     password_hash: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), default='ACTIVE', server_default='ACTIVE')
     role: Mapped[str] = mapped_column(String(16), default='CUSTOMER')
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
-    __table_args__ = (CheckConstraint("role IN ('CUSTOMER','ADMIN')"),)
+    __table_args__ = (CheckConstraint("role IN ('CUSTOMER','ADMIN')"),CheckConstraint("status IN ('ACTIVE','INACTIVE')",name='user_status_valid'),Index('ix_users_name_id','name','id'))
 
 
 class Order(Base):
@@ -34,7 +35,7 @@ class Order(Base):
     payment_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     refund_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
-    __table_args__ = (CheckConstraint('end_at > start_at'), CheckConstraint('total >= 0 AND daily_total >= 0'))
+    __table_args__ = (CheckConstraint('end_at > start_at'), CheckConstraint('total >= 0 AND daily_total >= 0'),Index('ix_rental_orders_created_id','created_at','id'),Index('ix_rental_orders_user_status','user_id','status','created_at'))
 
 
 class Item(Base):
@@ -72,7 +73,7 @@ class Obligation(Base):
     status: Mapped[str] = mapped_column(String(20), default='UNPAID')
     batch_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     detail: Mapped[dict] = mapped_column(JSONB, default=dict)
-    __table_args__ = (CheckConstraint('amount > 0'),)
+    __table_args__ = (CheckConstraint('amount > 0'),Index('ix_obligations_user_status','user_id','status'))
 
 
 class Receipt(Base):
@@ -82,6 +83,9 @@ class Receipt(Base):
     payment_id: Mapped[str] = mapped_column(String(100), unique=True)
     snapshot: Mapped[dict] = mapped_column(JSONB)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
+
+
+    __table_args__ = (Index('ix_receipts_user_created','user_id','created_at'),)
 
 
 class Record(Base):
@@ -121,6 +125,12 @@ class Saga(Base):
     next_attempt: Mapped[object] = mapped_column(DateTime(timezone=True), default=now, index=True)
     error: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
+
+
+    updated_at: Mapped[object] = mapped_column(DateTime(timezone=True),default=now,onupdate=now,server_default=text('now()'))
+    last_attempt_at: Mapped[object | None] = mapped_column(DateTime(timezone=True),nullable=True)
+    step_history: Mapped[list] = mapped_column(JSONB,default=list,server_default=text("'[]'::jsonb"))
+    __table_args__ = (Index('ix_saga_kind_state_created','kind','state','created_at'),)
 
 
 class Outbox(Base):

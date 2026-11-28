@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy import Index, BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from common.runtime import Base, now
@@ -34,7 +34,7 @@ class EquipmentType(Base):
     damaged_rate: Mapped[int] = mapped_column(BigInteger)
     lost_rate: Mapped[int] = mapped_column(BigInteger)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
-    __table_args__ = (CheckConstraint('daily_rate > 0 AND damaged_rate >= 0 AND lost_rate >= 0'),)
+    __table_args__ = (CheckConstraint('daily_rate > 0 AND damaged_rate >= 0 AND lost_rate >= 0'),Index('ix_types_active_name_id','active','name','id'))
 
 
 class Unit(Base):
@@ -45,7 +45,7 @@ class Unit(Base):
     condition: Mapped[str] = mapped_column(String(20), default='NORMAL')
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     custody_order: Mapped[str | None] = mapped_column(String(36), nullable=True)
-    __table_args__ = (CheckConstraint("condition IN ('NORMAL','DAMAGED','LOST','MAINTENANCE')"),)
+    __table_args__ = (CheckConstraint("condition IN ('NORMAL','DAMAGED','LOST','MAINTENANCE')"),Index('ix_units_type_condition_code','type_id','condition','code'))
 
 
 class Group(Base):
@@ -66,6 +66,7 @@ class Reservation(Base):
     end_at: Mapped[object] = mapped_column(DateTime(timezone=True))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     __table_args__ = (
+        Index('ix_reservations_active_start_id','active','start_at','id'),
         CheckConstraint('end_at > start_at'),
         ExcludeConstraint(('unit_id', '='), (text("tstzrange(start_at, end_at, '[)')"), '&&'),
                           where=text('active'), using='gist', name='no_unit_overlap'),
@@ -74,6 +75,7 @@ class Reservation(Base):
 
 class History(Base):
     __tablename__ = 'equipment_condition_history'
+    __table_args__=(Index('ix_history_unit_created_id','unit_id','created_at','id'),)
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     unit_id: Mapped[str] = mapped_column(ForeignKey('equipment_units.id'), index=True)
     actor: Mapped[str] = mapped_column(String(100))

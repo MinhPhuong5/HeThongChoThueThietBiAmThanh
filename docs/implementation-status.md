@@ -1,5 +1,7 @@
 # Tiến độ triển khai và bàn giao
 
+> Đây là bản tổng kết lịch sử từ 2026-11-23, chưa phản ánh các cập nhật giao diện/danh mục/phiên làm việc mới. Hiện trạng và các việc còn lại được rà ngày 2026-11-28 trong KE_HOACH_HOAN_THIEN.md; không dùng cổng hoặc số test bên dưới làm trạng thái hiện tại.
+
 Cập nhật 2026-11-23. Repository bắt đầu chỉ có Git; hiện có ba business service và frontend chạy ở **http://localhost:8090**. Đã lưu **43 báo cáo** riêng trong test-reports, gồm cả FAILED và NOT VERIFIED. Các lỗi cũ không bị sửa thành PASSED.
 
 Regression gần nhất: **75 test pytest/Vitest đạt, 0 test thất bại sau các lần sửa**, cùng **4 tình huống recovery và 9 kiểm tra migration đạt**. Con số này không cộng các lần chạy lặp hoặc case thủ công. Báo cáo 30.md vẫn FAILED trong lịch sử; 38.md là phiên chạy lại sau sửa test isolation.

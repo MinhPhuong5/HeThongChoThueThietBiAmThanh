@@ -1,3 +1,4 @@
+from page_helpers import all_rows
 """Real services and PostgreSQL; payment provider callbacks are signed simulations."""
 import hashlib
 import hmac
@@ -51,6 +52,9 @@ def simulated_ipn(payment_id):
 def book(rental, headers, type_id, paid=True):
     start = (datetime.now(VN)+timedelta(days=4)).replace(hour=10, minute=0, second=0, microsecond=0)
     body = dict(operation_id=uuid.uuid4().hex, start_at=start.isoformat(), end_at=(start+timedelta(days=1)).isoformat(), items=[dict(type_id=type_id, quantity=1)])
+    preview=httpx.post(settings.equipment_url+'/cart/quote',json={k:body[k] for k in ('start_at','end_at','items')})
+    assert preview.status_code==200 and preview.json()['valid'],preview.text
+    body['quote_token']=preview.json()['quote_token']
     response = rental.post('/rentals', headers=headers, json=body)
     assert response.status_code == 202, response.text
     op = response.json()
@@ -100,12 +104,12 @@ def test_booking_snapshot_and_customer_redaction(stock, rental, equipment, heade
     assert response.json()['total'] == 240000
     assert units[0]['id'] not in response.text and units[0]['code'] not in response.text
     assert 'allocations' not in response.text
-    receipts = rental.get('/receipts', headers=customer_headers).json()
+    receipts = all_rows(rental, '/receipts', headers=customer_headers)
     current = next(r for r in receipts if r['snapshot']['amount']==240000)
     before = current['snapshot']
     pdf = rental.get('/receipts/' + current['id'] + '/pdf', headers=customer_headers)
     assert pdf.status_code == 200 and pdf.content.startswith(b'%PDF')
-    assert next(r for r in rental.get('/receipts', headers=customer_headers).json() if r['id']==current['id'])['snapshot'] == before
+    assert next(r for r in all_rows(rental, '/receipts', headers=customer_headers) if r['id']==current['id'])['snapshot'] == before
     with Session.begin() as session:
         from app.models import User
         session.get(User, actor['user']['id']).role = 'ADMIN'
@@ -155,7 +159,7 @@ def test_return_evidence_debt_block_and_payment_batch_race(stock,rental,headers,
     assert httpx.get(settings.rental_url+'/evidence/'+item['evidence_ids'][0]).status_code==401
     action(rental,headers,order_id,'return',{'items':[item]})
     # Unit condition snapshot and compensation are saved; current catalogue edits cannot change debt.
-    debts=rental.get('/debts',headers=headers).json()
+    debts=all_rows(rental, '/debts', headers=headers,params={'customer_id':actor['user']['id']})
     assert any(d['order_id']==order_id and d['amount']==500000 and d['status']=='UNPAID' for d in debts)
     start=(datetime.now(VN)+timedelta(days=5)).replace(hour=10,minute=0,second=0,microsecond=0)
     rejected=rental.post('/rentals',headers=headers,json={'operation_id':uuid.uuid4().hex,'start_at':start.isoformat(),'end_at':(start+timedelta(days=1)).isoformat(),'items':[{'type_id':t,'quantity':1}]})
@@ -167,7 +171,7 @@ def test_return_evidence_debt_block_and_payment_batch_race(stock,rental,headers,
     op=next(r.json() for r in responses if r.status_code==202)
     completed=wait(rental,headers,op['operation_id'])
     simulated_ipn(completed['result']['id'])
-    eventually(lambda:all(d['status']=='PAID' for d in rental.get('/debts',headers=headers).json()))
+    eventually(lambda:all(d['status']=='PAID' for d in all_rows(rental, '/debts', headers=headers,params={'customer_id':actor['user']['id']})))
 
 
 def test_extension_requested_before_due_can_finish_after_due(stock,rental,headers):
@@ -195,7 +199,7 @@ def test_extension_requested_before_due_can_finish_after_due(stock,rental,header
 def test_inactive_category_rejects_new_booking_preserves_paid_order_lifecycle(stock, equipment, rental, headers):
     category = equipment.post('/admin/categories', headers=headers, json={'code': 'SAGA_' + uuid.uuid4().hex.upper(), 'name': 'Saga category'}).json()
     t, units = stock(2)
-    data = next(row for row in equipment.get('/admin/types', headers=headers).json() if row['id'] == t)
+    data = next(row for row in all_rows(equipment, '/admin/types', headers=headers) if row['id'] == t)
     update = {key: data[key] for key in ('name', 'category_id', 'brand', 'description', 'specifications', 'image_url', 'daily_rate', 'damaged_rate', 'lost_rate', 'active')}
     update['category_id'] = category['id']
     assert equipment.put('/admin/types/' + t, headers=headers, json=update).status_code == 200

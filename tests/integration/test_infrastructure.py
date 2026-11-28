@@ -16,7 +16,7 @@ def test_real_service_database_health(service):
 def test_rental_migration_and_database_identity():
     with Session() as session:
         assert session.scalar(text('select current_database()')) == 'rental_db'
-        assert session.scalar(text('select version_num from alembic_version')) == '0002'
+        assert session.scalar(text('select version_num from alembic_version')) == '0003'
         assert session.scalar(text("select count(*) from information_schema.tables where table_schema='public'")) >= 10
 
 

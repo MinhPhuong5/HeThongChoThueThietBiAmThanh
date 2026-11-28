@@ -2,9 +2,56 @@
 
 > Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
-Cập nhật: 2026-11-27.
+Cập nhật: 2026-11-28.
 
 File này theo dõi các công việc còn lại, dựa trên danh sách đã thống nhất trong chat. Tại thời điểm lập danh sách, hệ thống đã có bản chạy local, 75 test tự động đạt và 44 báo cáo kiểm thử. Những kết quả đó là nền tảng; không tự động chứng minh các hạng mục bên dưới đã hoàn thành.
+
+## Đợt ổn định ứng dụng 2026-11-28 — đang thực hiện
+
+- [x] Baseline: `.venv\Scripts\python infrastructure/scripts/verify_regression.py` — 12 phiên, 0 phiên lỗi; 74 test backend/policy/security + 44 frontend = 118 test đạt, 4 recovery và 9 migration checks đạt; build đạt. Chỉ dùng làm mốc trước sửa, không dùng để chứng minh tính năng mới.
+
+Yêu cầu đầy đủ: infrastructure/requirements-stabilization.txt. Đây là phần theo dõi chính của đợt mới, giữ nguyên lịch sử phía dưới. Không tạo báo cáo Markdown riêng; kết quả chạy in terminal. Không sửa thuật toán Payment Service; các mục 2 và 5 cùng công việc liên quan giữ tạm hoãn đến đợt cuối.
+
+- [x] Nhóm sửa lỗi A/B đầu tiên: lưu ID/payload phục hồi theo tài khoản, chống đổi payload khi chưa rõ kết quả; HTTP 401 tập trung/403 giữ phiên/late-401 không làm mất phiên mới; báo giá batch có chữ ký và kiểm tra giá dưới khóa trước phân bổ; lịch được gửi với +07:00. Lệnh: `npm --prefix frontend test` 55/55 đạt (có kiểm thử mới), `npm --prefix frontend run build` đạt; pytest integration test_equipment + test_categories + test_cart_quotes 21/21 đạt. Test cũ đã đổi mock HTTP theo hợp đồng báo giá mới, không giảm yêu cầu nghiệp vụ. 2 test UI lỗi do chờ nhãn nút trước khi refresh xong đã sửa sang chờ trạng thái ổn định và chạy lại đạt.
+- [x] Test business-time chạy riêng ở Asia/Ho_Chi_Minh, UTC, Asia/Tokyo, America/New_York, Europe/London: 1/1 mỗi môi trường, gồm mốc DST và chuyển ngày UTC. Đây là 1 case chạy 5 môi trường, không cộng thành 5 case khác nhau.
+- [ ] Phần nghiệm thu mở rộng của A/B: browser với mất response/hết phiên giữa thao tác; hồi quy cuối toàn bộ/restart/handover-return sau các thay đổi mới. Chưa dùng baseline cũ để tích mục này.
+- [ ] Giai đoạn 1: baseline; ID thao tác ổn định/phục hồi; giỏ cập nhật từ backend và bảo vệ báo giá; giờ Việt Nam thống nhất.
+- [ ] Giai đoạn 2: HTTP 401 tập trung, 403 không đăng xuất, phục hồi thao tác theo tài khoản không tự gửi lại.
+- [ ] Giai đoạn 3: khách hàng; phân trang/tìm/lọc; chi tiết Saga; ảnh và các thao tác quản trị thuộc phạm vi.
+- [ ] Giai đoạn 4: browser E2E thực trên môi trường riêng, desktop/laptop/tablet/mobile và tình huống lỗi.
+- [ ] Giai đoạn 5: backup nhất quán DB/ảnh, checksum/retention/mã hóa; restore riêng và đối chiếu dữ liệu.
+- [ ] Giai đoạn 6: log/correlation/rotation, health/worker/cảnh báo, đo tải và kiểm thử hai worker.
+- [ ] Giai đoạn 7: production riêng, chuẩn bị Linux/server, CI, version/release/migration/rollback.
+- [ ] Giai đoạn 8: đồng bộ tài liệu, hồi quy cuối, phân loại đã đạt/chưa nghiệm thu/chưa làm/bị chặn/tạm hoãn.
+- [ ] Triển khai server thực: chưa có thông tin server/domain, không mua hay chuyển dữ liệu tự động; tiếp tục các việc độc lập.
+
+## Rà soát hiện trạng ngày 2026-11-28
+
+Phạm vi: rà mã nguồn và các phần cần hoàn thiện trước bàn giao; không triển khai tính năng mới trong lượt rà này. Kết quả mới: 44 test frontend, 20 test policy/security đạt; kiểm tra Gateway danh mục/tìm kiếm, bộ seed 35/96 và 35 ảnh SVG đạt. Không tạo báo cáo file. Các dòng số báo cáo cũ chỉ là lịch sử, không phải tài liệu đang còn lưu.
+
+### Cần sửa hoặc hoàn thiện ở ứng dụng
+
+- [ ] Ưu tiên 1 — Giữ operation_id và payload cho cùng một ý định thao tác khi mất phản hồi/nhấn thử lại. Hiện catalog.tsx book và rentals.tsx submit tạo ID mới mỗi lần bấm. Backend chỉ nhận diện trùng theo cùng operation_id; vì vậy còn nguy cơ tạo đơn mới nếu request đầu đã được nhận nhưng response bị mất. Đây là phát hiện từ mã, chưa tái hiện lỗi mất response trong lượt rà này.
+- [ ] Ưu tiên 2 — Làm mới giá/thông tin/trạng thái sản phẩm từ API khi mở giỏ đã lưu và trước khi xác nhận. Hiện tổng tạm tính dùng daily_rate trong snapshot localStorage, chỉ khả dụng được đọc lại; thay đổi giá trên admin có thể chưa phản ánh ở giỏ. Backend vẫn tính giá chính thức từ dữ liệu của mình.
+- [ ] Ưu tiên 3 — Chuẩn hóa thời gian chọn theo Asia/Ho_Chi_Minh thay vì dựa vào new Date(value) của trình duyệt. Hiện backend dùng giờ Việt Nam nhưng FE chuyển chuỗi không múi giờ bằng múi giờ máy, cần kiểm tra/sửa trường hợp khách ở múi giờ khác.
+- [ ] Hoàn thiện xử lý 401/403 trong lúc đang thao tác. Bản hiện tại đã sửa khôi phục phiên khi mở trang; API fetch chung vẫn chỉ ném lỗi, chưa có luồng thống nhất đưa về đăng nhập rồi trở lại thao tác.
+- [ ] Bổ sung quản lý khách hàng trong Rental Service và ADMIN: danh sách, tìm kiếm, xem đơn/công nợ theo khách. Có trong yêu cầu gốc, hiện chưa thấy API/màn hình riêng.
+- [ ] Phân trang và tìm/lọc danh sách đơn, thiết bị vật lý, công nợ. Danh mục/sản phẩm có tìm/lọc; GET rentals hiện giới hạn 200 đơn, admin operations giới hạn 200 dòng, chưa có phân trang để xem phần cũ hơn.
+- [ ] Màn hình chi tiết thao tác đang xử lý/lỗi: số lần retry, thời điểm thử tiếp, bước đang chạy, lý do và tên thao tác dễ hiểu. Backend có một phần thông tin, dashboard hiện mới là bảng gần đây.
+
+### Cần kiểm chứng thêm
+
+- [ ] Browser E2E toàn bộ luồng thực tế sau thay đổi giao diện: giỏ/lịch, tạo đơn, gia hạn, hủy, quản lý kho, thay thiết bị, bàn giao, trả hỏng/mất và ảnh bằng chứng; desktop lẫn điện thoại. Unit/component tests và các API/Saga tests trước đó không thay thế việc này.
+- [ ] Bấm lặp, mất phản hồi sau khi backend đã nhận, tải lại giữa thao tác, hết phiên giữa chừng và thay đổi kho/giá/danh mục khi giỏ đang được giữ.
+- [ ] Đo tải định lượng (response time, tỷ lệ lỗi, CPU/RAM/kết nối DB). Các kiểm tra tranh chấp nghiệp vụ nhỏ trước đây chưa cho biết sức tải thực tế.
+
+### Còn thiếu cho vận hành và bàn giao
+
+- [ ] Script backup tự động các database và kho ảnh bằng chứng; khôi phục thử sang môi trường riêng. Hiện chủ yếu có volume và hướng dẫn, chưa thấy script/quy trình restore được nghiệm thu.
+- [ ] Cấu hình production/server/tên miền/HTTPS, kiểm tra truy cập từ mạng khác và reboot; môi trường hiện tại vẫn là local.
+- [ ] Giám sát và log vận hành: mã thao tác để tra lỗi, log rotation, dung lượng đĩa, công việc treo và cảnh báo. Healthcheck đã có nhưng chưa đủ.
+- [ ] CI và quy trình release/rollback tương thích schema; chưa thấy cấu hình CI trong repo.
+- [ ] Đồng bộ tài liệu/checklist với phiên bản hiện tại; tài liệu implementation-status còn mang cổng 8090 và số test của bản cũ. Không dùng các checkbox lịch sử để suy ra chưa có tính năng đã triển khai.
 
 ## Cách cập nhật
 

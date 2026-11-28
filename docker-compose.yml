@@ -67,6 +67,7 @@ services:
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost/payment-return}
     volumes:
+      - products:/data/products
       - ./.secrets/public.pem:/keys/public.pem:ro
     depends_on:
       equipment-db:
@@ -118,6 +119,8 @@ services:
     networks: [backend]
   frontend:
     build: ./frontend
+    volumes:
+      - products:/usr/share/nginx/html/demo/products:ro
     networks: [backend]
     restart: unless-stopped
   nginx:
@@ -142,5 +145,6 @@ volumes:
   equipment-db:
   payment-db:
   evidence:
+  products:
 networks:
   backend:

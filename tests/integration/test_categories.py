@@ -1,3 +1,4 @@
+from page_helpers import all_rows
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -60,13 +61,13 @@ def test_filter_search_and_combination(category, equipment, headers):
     product(equipment, headers, category['id'], 'Other-' + key)
     other = equipment.post('/admin/categories', headers=headers, json={'code': 'OTHER_' + uuid.uuid4().hex.upper(), 'name': 'Another'}).json()
     product(equipment, headers, other['id'], 'Find-Other-' + key)
-    filtered = equipment.get('/catalog', params={'category_id': category['id']}).json()
+    filtered = all_rows(equipment, '/catalog', params={'category_id': category['id']})
     assert len(filtered) == 2 and all(t['category_id'] == category['id'] for t in filtered)
-    assert len(equipment.get('/catalog', params={'q': key}).json()) == 3
-    combined = equipment.get('/catalog', params={'category_id': category['id'], 'q': 'find-' + key}).json()
+    assert len(all_rows(equipment, '/catalog', params={'q': key})) == 3
+    combined = all_rows(equipment, '/catalog', params={'category_id': category['id'], 'q': 'find-' + key})
     assert [t['id'] for t in combined] == [a['id']]
-    assert equipment.get('/catalog', params={'q': '%_' + key}).json() == []
-    admin = equipment.get('/admin/types', headers=headers, params={'category_id': category['id'], 'q': 'find-' + key}).json()
+    assert all_rows(equipment, '/catalog', params={'q': '%_' + key}) == []
+    admin = all_rows(equipment, '/admin/types', headers=headers, params={'category_id': category['id'], 'q': 'find-' + key})
     assert [t['id'] for t in admin] == [a['id']]
 
 
@@ -83,7 +84,7 @@ def test_disable_blocks_new_holds_but_preserves_existing_group(category, equipme
     disabled = equipment.patch('/admin/categories/' + category['id'] + '/status', headers=headers, json={'status': 'INACTIVE'})
     assert disabled.status_code == 200
     assert not any(c['id'] == category['id'] for c in equipment.get('/categories').json())
-    assert equipment.get('/catalog', params={'category_id': category['id']}).json() == []
+    assert all_rows(equipment, '/catalog', params={'category_id': category['id']}) == []
     assert equipment.get('/catalog/' + t['id']).status_code == 404
     assert equipment.get('/availability', params={'type_id': t['id'], 'start_at': payload['start_at'], 'end_at': payload['end_at']}).status_code == 404
     new = {**payload, 'operation_id': uuid.uuid4().hex, 'order_id': uuid.uuid4().hex}
