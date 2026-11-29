@@ -1,5 +1,6 @@
 """Test-only controls; never copied into application images or exposed as HTTP APIs."""
 import hashlib
+import os
 import sys
 import time
 import uuid
@@ -17,7 +18,7 @@ assert settings.service_name in ('rental','equipment','payment')
 
 
 def eventually(fn):
-    for _ in range(100):
+    for _ in range(int(float(os.environ.get('RECOVERY_TIMEOUT_SECONDS','40'))/.4)):
         value = fn()
         if value:
             return value

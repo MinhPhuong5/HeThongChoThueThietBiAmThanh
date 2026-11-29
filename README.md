@@ -8,7 +8,7 @@
 
 Cấu hình đã sẵn sàng: nhấp đúp **start.bat** ở thư mục gốc. File tự mở Docker Desktop nếu cần, đợi engine, build/khởi động các service và mở website theo APP_PORT trong .env. Không reset database hoặc ghi đè secrets. Khi chạy tự động có thể dùng `start.bat --no-browser --no-pause`.
 
-Cần Python 3.12+, Docker Desktop Linux containers và Docker Compose hỗ trợ `!override` (chỉ dùng trong cấu hình test). Node 24 dùng khi phát triển frontend cục bộ; Docker tự build frontend.
+Cần Python 3.12+, Docker Desktop Linux containers và Docker Compose hỗ trợ `!override` (cấu hình test/production). Node 24 dùng khi phát triển frontend cục bộ; Docker tự build frontend.
 
 ```powershell
 python -m venv .venv
@@ -89,6 +89,7 @@ Sau khi test stack đã chạy, có thể chạy toàn bộ regression tuần t�
 
 - [Checklist 12 mục hoàn thiện và triển khai web](KE_HOACH_HOAN_THIEN.md)
 - [Kiến trúc và quyết định thiết kế](docs/architecture/README.md)
+- [Vận hành, backup/restore, health, Linux/HTTPS và release](docs/operations.md)
 - [Schema, migration và backup](docs/database/README.md)
 - [API và idempotency](docs/api/README.md)
 - [Kịch bản demo](docs/workflows/README.md)
@@ -100,4 +101,12 @@ Sau khi test stack đã chạy, có thể chạy toàn bộ regression tuần t�
 
 Đã triển khai các luồng đặt thuê, hold, xác nhận IPN, gia hạn toàn bộ, hủy trước bàn giao, thay cùng loại, bàn giao/điều chỉnh hạn trả, trả toàn bộ, bằng chứng hỏng/mất, tính công nợ, thanh toán gộp và PDF snapshot. Tên bảng được hợp nhất có chủ đích, xem tài liệu database.
 
-Phần còn cần môi trường bên ngoài: thanh toán/hoàn tiền Sandbox thật, đối soát giao dịch merchant thật và URL IPN HTTPS. Một refund UNKNOWN không thể suy ra thành công khi gateway không cung cấp dữ liệu đủ xác định. Cấu hình hiện tại dùng cho đồ án/local; public deployment cần TLS và chính sách vận hành/backup phù hợp.
+Phần còn cần môi trường bên ngoài: thanh toán/hoàn tiền Sandbox thật, đối soát giao dịch merchant thật và URL IPN HTTPS. Một refund UNKNOWN không thể suy ra thành công khi gateway không cung cấp dữ liệu đủ xác định. Cấu hình local phục vụ đồ án. Đã có production override, TLS smoke test local và công cụ vận hành; server/domain, truy cập mạng ngoài và reboot server chưa được nghiệm thu.
+
+## Hoàn thiện phiên làm việc và quản trị
+
+ADMIN có Khách hàng (chỉ đọc), Thao tác hệ thống và Sức khỏe hệ thống. Các danh sách nghiệp vụ dùng phân trang backend mặc định 20, hỗ trợ tối đa 100 dòng/trang; tìm/lọc không tải toàn bộ dữ liệu về frontend. Ảnh sản phẩm nằm trong storage/product-images, ảnh bằng chứng giữ private.
+
+Giỏ lưu theo tài khoản được đọc lại metadata/giá/khả dụng khi mở và trước xác nhận. Báo giá ký có thời hạn; backend đối chiếu giá dưới khóa trước khi phân bổ. Mất phản hồi giữ operation ID/payload; đăng nhập lại chỉ truy vấn, gửi lại cần thao tác rõ ràng. JWT giữ trong sessionStorage; nháp và bộ lọc ở localStorage theo tài khoản. Giờ chọn luôn là giờ Việt Nam.
+
+Browser E2E: `npx --prefix frontend playwright install chromium`, rồi `npx --prefix frontend playwright test --config frontend/playwright.config.ts` sau khi test stack healthy. Xem checklist cho kết quả đã chạy; không coi build/component test là browser E2E. CI nằm ở .github/workflows/verify.yml; chưa có lần chạy GitHub Actions từ xa thì không coi workflow từ xa đã đạt.

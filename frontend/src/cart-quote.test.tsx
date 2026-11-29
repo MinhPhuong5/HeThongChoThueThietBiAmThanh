@@ -48,3 +48,12 @@ it('keeps the draft and blocks confirmation when refresh fails',async()=>{
  expect(screen.getByLabelText('Số lượng Loa cũ')).toHaveValue(2);
  expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeDisabled();
 });
+
+
+it('ignores a quote response after the cart was unmounted',async()=>{
+ let finish!:(value:unknown)=>void;const setCart=vi.fn();
+ vi.stubGlobal('fetch',vi.fn().mockImplementation(()=>new Promise(resolve=>{finish=resolve;})));
+ const view=render(<AppContext.Provider value={{user:{id:'old-owner',name:'Old',email:'old@example.test',role:'CUSTOMER'},setUser:()=>{},cart:[{type:{id:'product',name:'Old',description:'',image_url:'',active:true,daily_rate:100000},quantity:2}],setCart,rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00'}}}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
+ view.unmount();finish({ok:true,json:async()=>quote(200000)});
+ await new Promise(resolve=>setTimeout(resolve,0));expect(setCart).not.toHaveBeenCalled();
+});

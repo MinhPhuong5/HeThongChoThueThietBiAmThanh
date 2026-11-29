@@ -2,7 +2,7 @@
 
 > Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
-Cập nhật: 2026-11-28.
+Cập nhật: 2026-11-29.
 
 File này theo dõi các công việc còn lại, dựa trên danh sách đã thống nhất trong chat. Tại thời điểm lập danh sách, hệ thống đã có bản chạy local, 75 test tự động đạt và 44 báo cáo kiểm thử. Những kết quả đó là nền tảng; không tự động chứng minh các hạng mục bên dưới đã hoàn thành.
 
@@ -14,12 +14,23 @@ Yêu cầu đầy đủ: infrastructure/requirements-stabilization.txt. Đây l�
 
 - [x] Nhóm sửa lỗi A/B đầu tiên: lưu ID/payload phục hồi theo tài khoản, chống đổi payload khi chưa rõ kết quả; HTTP 401 tập trung/403 giữ phiên/late-401 không làm mất phiên mới; báo giá batch có chữ ký và kiểm tra giá dưới khóa trước phân bổ; lịch được gửi với +07:00. Lệnh: `npm --prefix frontend test` 55/55 đạt (có kiểm thử mới), `npm --prefix frontend run build` đạt; pytest integration test_equipment + test_categories + test_cart_quotes 21/21 đạt. Test cũ đã đổi mock HTTP theo hợp đồng báo giá mới, không giảm yêu cầu nghiệp vụ. 2 test UI lỗi do chờ nhãn nút trước khi refresh xong đã sửa sang chờ trạng thái ổn định và chạy lại đạt.
 - [x] Test business-time chạy riêng ở Asia/Ho_Chi_Minh, UTC, Asia/Tokyo, America/New_York, Europe/London: 1/1 mỗi môi trường, gồm mốc DST và chuyển ngày UTC. Đây là 1 case chạy 5 môi trường, không cộng thành 5 case khác nhau.
+- [x] 2026-11-29: thêm API/UI khách hàng chỉ đọc, phân trang server mặc định 20/cap 100, lịch sử và chẩn đoán Saga; kho ảnh bền vững/upload kiểm tra nội dung, giữ nguyên ảnh cũ. 8 test mới (7 Rental integration + 1 Equipment pagination) đạt; dataset 215 dòng, aggregate, quyền sở hữu và ảnh được kiểm chứng. Migration replay/drift: 9/9 đạt. Frontend sau phân trang: 57/57 đạt; build đạt.
+- [x] 2026-11-29: 2 test health/correlation đạt; metrics nội bộ yêu cầu service token, màn hình health yêu cầu ADMIN. 3 test snapshot encryption/tamper/traversal/refuse live restore đạt; đây chưa thay thế restore thực.
+- [x] 2026-11-29: `check_production.py` đạt Compose/version/không publish backend-DB/TLS có xác minh certificate tự ký riêng/redirect HTTP/chặn internal route. Chỉ là smoke test cấu hình local, không phải server thật.
+- [ ] Đang chạy browser mở rộng trên 4 viewport; desktop và laptop đã đạt 8/8 mỗi viewport trong lượt hiện tại, chưa chốt tổng cho đến khi toàn bộ chạy xong. Các lỗi harness đã phát hiện: chờ kết quả tìm kiếm, locator select và fixture quá hạn vi phạm end>start; đã sửa harness, không sửa quy tắc nghiệp vụ để làm test xanh.
+- [ ] Công cụ backup/restore, log/rotation, cấu hình release và CI đã có mã; chưa tích tổng trước khi chạy kiểm chứng đầy đủ. Chưa chạy Actions trên GitHub, chưa triển khai server thật.
+- [x] 2026-11-29: browser E2E thực 32/32 trên desktop/laptop/tablet/mobile, 8 kịch bản mỗi viewport. Hai kịch bản bổ sung quản trị kho/health/diagnostics và explicit resend đã đạt riêng desktop; đang đưa vào lượt cuối 40 case sau cập nhật.
+- [x] 2026-11-29: `backup/rehearsal.py` khôi phục thành công project riêng echo-restore-506085f63a. Đối chiếu toàn bộ số dòng/revision ba DB, checksum archive và hash mọi file; tải lại ảnh sản phẩm tùy chỉnh và ảnh bằng chứng có quyền đúng; Saga BOOKING đang chờ phục hồi đúng một Item/reservation. RTO services-ready 58,08s; đến khi xác minh phục hồi nghiệp vụ 70,56s. Không ghi đè môi trường đang dùng. Các lần đầu phát hiện/sửa thiếu volume, test secret restore và network edge của Gateway; chưa tính các lần đó là đạt.
+- [x] Giai đoạn 5 — công cụ backup/restore local: snapshot khi dừng ingress/writer/worker, mã hóa AES-GCM/key riêng, manifest/hash, retention chỉ sau verify, restore project mới và kiểm tra phục hồi thực. Đích offsite và lịch chạy trên server chưa được triển khai thực; RPO 24h vẫn là mục tiêu, không phải kết quả đã đo.
+- [x] 2026-11-29: lượt hồi quy sau sửa harness đạt 14/14 phiên, 0 phiên lỗi; 93 backend/policy/security + 57 frontend = 150 case duy nhất lúc chạy, không cộng 12 case Equipment được lặp trong phiên workers. Workers: 15/15 (12 API cũ + 3 replay mới) với hai worker Rental/Equipment; worker phụ Rental loại PAYMENT/DEBT/CANCEL và financial housekeeping. Recovery 4/4, migration 9/9; build đạt. Lần trước thất bại do dùng chung account có công nợ giữa các bài mới và stdout Windows cp1252; đã tách account, không xóa công nợ, cấu hình UTF-8 và chạy lại đạt.
+- [x] 2026-11-29: đo tải 10/25/50/100 VU, lượt đầu 185 intent/185 order duy nhất, 0 overlap và 0 intent chưa kết thúc; 0 lỗi/timeout ở cả 4 mức. P95 lần lượt 187 / 1719 / 5484 / 14235 ms. Login đang giữ connection trong lúc Argon2; đã đưa đọc account ra giao dịch ngắn, giới hạn hash jobs=4, giữ tham số hash. Lượt đo lại đủ bốn mức cũng đạt đối chiếu 185/185; ở 100 VU RPS 21,10→34,87, P95 14235→11203 ms, mean 5969,59→2693,38 ms. Đây là burst có đăng nhập, chưa phải cam kết 100 người dùng đáp ứng nhanh trên server thật. Sẽ chạy hồi quy cuối sau tối ưu auth.
+- [x] 2026-11-29: thêm timing SQL không lưu query/parameters, cap/window 10.000 mẫu/5 phút; 14 test infra/observability sau tối ưu auth đạt. Snapshot tests mở rộng: 5/5 đạt, gồm retention không xóa backup project khác/legacy/partial và từ chối chính sách xóa sạch. File .erbackup chỉ được công bố sau verify, tên có project và microseconds; 2 case retention mới chưa nằm trong con số 150 của lượt trước.
 - [ ] Phần nghiệm thu mở rộng của A/B: browser với mất response/hết phiên giữa thao tác; hồi quy cuối toàn bộ/restart/handover-return sau các thay đổi mới. Chưa dùng baseline cũ để tích mục này.
 - [ ] Giai đoạn 1: baseline; ID thao tác ổn định/phục hồi; giỏ cập nhật từ backend và bảo vệ báo giá; giờ Việt Nam thống nhất.
 - [ ] Giai đoạn 2: HTTP 401 tập trung, 403 không đăng xuất, phục hồi thao tác theo tài khoản không tự gửi lại.
 - [ ] Giai đoạn 3: khách hàng; phân trang/tìm/lọc; chi tiết Saga; ảnh và các thao tác quản trị thuộc phạm vi.
 - [ ] Giai đoạn 4: browser E2E thực trên môi trường riêng, desktop/laptop/tablet/mobile và tình huống lỗi.
-- [ ] Giai đoạn 5: backup nhất quán DB/ảnh, checksum/retention/mã hóa; restore riêng và đối chiếu dữ liệu.
+- [x] Giai đoạn 5: backup nhất quán DB/ảnh, checksum/retention/mã hóa; restore riêng và đối chiếu dữ liệu đã đạt như bằng chứng phía trên.
 - [ ] Giai đoạn 6: log/correlation/rotation, health/worker/cảnh báo, đo tải và kiểm thử hai worker.
 - [ ] Giai đoạn 7: production riêng, chuẩn bị Linux/server, CI, version/release/migration/rollback.
 - [ ] Giai đoạn 8: đồng bộ tài liệu, hồi quy cuối, phân loại đã đạt/chưa nghiệm thu/chưa làm/bị chặn/tạm hoãn.

@@ -24,7 +24,7 @@ with httpx.Client(base_url='http://localhost:' + env.get('APP_PORT', '80'), time
     for product in definitions:
         response = client.get('/api/equipment/catalog', params={'category_id': categories[product['category_code']]['id'], 'q': product['name']})
         assert response.status_code == 200
-        matches = [row for row in response.json() if row['name'] == product['name']]
+        matches = [row for row in response.json()['items'] if row['name'] == product['name']]
         assert len(matches) == 1, product['key']
         row = matches[0]
         assert row['category_id'] == categories[product['category_code']]['id']

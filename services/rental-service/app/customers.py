@@ -8,7 +8,7 @@ router=APIRouter(prefix='/admin/customers',tags=['Customers'],dependencies=[Depe
 
 
 def customer_query():
-    orders=select(Order.user_id,func.count().label('orders'),func.count().filter(Order.status=='HANDED_OVER').label('active')).group_by(Order.user_id).subquery()
+    orders=select(Order.user_id,func.count().label('orders'),func.count().filter(Order.status.in_(['HANDED_OVER','RETURN_PENDING'])).label('active')).group_by(Order.user_id).subquery()
     debts=select(Obligation.user_id,func.sum(Obligation.amount).label('outstanding')).where(Obligation.status=='UNPAID').group_by(Obligation.user_id).subquery()
     return select(User,func.coalesce(orders.c.orders,0),func.coalesce(orders.c.active,0),func.coalesce(debts.c.outstanding,0)).outerjoin(orders,orders.c.user_id==User.id).outerjoin(debts,debts.c.user_id==User.id).where(User.role=='CUSTOMER')
 

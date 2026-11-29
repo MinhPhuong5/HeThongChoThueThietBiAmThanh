@@ -12,10 +12,11 @@ secret_file.parent.mkdir(exist_ok=True)
 if not secret_file.exists():
     secret_file.write_text('TEST_GATEWAY_SECRET=' + secrets.token_hex(32) + '\n', encoding='utf-8')
 parser = argparse.ArgumentParser()
-parser.add_argument('session', choices=['up', 'infra', 'equipment', 'equipment-db', 'rental-db', 'sagas', 'gateway', 'recovery', 'migration'])
+parser.add_argument('session', choices=['up', 'workers', 'stabilization', 'infra', 'equipment', 'equipment-db', 'rental-db', 'sagas', 'gateway', 'recovery', 'migration'])
 args = parser.parse_args()
 compose = ['docker', 'compose', '-p', 'audio-rental-tests', '--env-file', '.env', '--env-file', '.secrets/test-gateway.env', '-f', 'docker-compose.yml', '-f', 'docker-compose.test.yml']
 sessions = {
+    'stabilization': ('Customer pagination, diagnostics, quotes and images', 'A-B', ['exec','-T','rental','python','-m','pytest','/tests/integration/test_admin_pages.py','/tests/integration/test_cart_quotes.py','/tests/integration/test_product_images.py','/tests/integration/test_observability.py','-v','--tb=short']),
     'up': ('Isolated test stack build and health', '1', ['up', '-d', '--build', '--wait']),
     'infra': ('Isolated real service infrastructure and authentication', '1', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/integration/test_infrastructure.py', '-v', '--tb=short']),
     'equipment': ('Isolated equipment REST concurrency and lifecycle', '2', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/integration/test_equipment.py', '/tests/integration/test_categories.py', '-v', '--tb=short']),
@@ -23,11 +24,15 @@ sessions = {
     'rental-db': ('Immutable receipts and operation target idempotency', '6', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/rental', '-v', '--tb=short']),
     'sagas': ('Real REST Saga workflows with simulated signed IPN - NOT real Sandbox', '3-6', ['exec', '-T', 'rental', 'python', '-m', 'pytest', '/tests/integration/test_sagas.py', '-v', '--tb=short']),
     'gateway': ('Isolated VNPAY IPN signature and refund simulations - NOT real Sandbox', '4', ['exec', '-T', 'payment', 'python', '-m', 'pytest', '/tests/payment', '-v', '--tb=short']),
+    'workers': ('Concurrent business workers and exact intent replay', '8', []),
     'recovery': ('Container restart and network failure Saga recovery - simulated IPN', '8', []),
     'migration': ('Alembic schema drift and database independence', '8', []),
 }
 title, stage, command = sessions[args.session]
-if args.session == 'recovery':
+if 'pytest' in command:command += ['-p','no:cacheprovider']
+if args.session == 'workers':
+    compose,command=[],[sys.executable,'tests/two_worker_host.py']
+elif args.session == 'recovery':
     compose, command = [], [sys.executable, 'tests/recovery_host.py']
 elif args.session == 'migration':
     compose, command = [], [sys.executable, 'tests/migration_host.py']

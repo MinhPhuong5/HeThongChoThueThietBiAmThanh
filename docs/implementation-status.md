@@ -1,5 +1,18 @@
 # Tiến độ triển khai và bàn giao
 
+Cập nhật 2026-11-29. Gateway local dùng localhost:8001; test gateway 18090. Bản ổn định đang được hoàn thiện và kiểm thử; trạng thái nghiệm thu chính xác nằm tại KE_HOACH_HOAN_THIEN.md, không suy ra từ các số test lịch sử.
+
+Đã bổ sung phục hồi intent theo tài khoản, báo giá backend, giờ Việt Nam, 401/403 tập trung, khách hàng chỉ đọc, phân trang và lịch sử/chi tiết Saga, kho ảnh/upload, health/log/correlation/rotation. Có công cụ backup/restore cô lập, production override, TLS smoke test, release/migration/rollback có kiểm tra schema và workflow CI. Công cụ chưa chạy thành công thì không được tính là đã nghiệm thu.
+
+32 lượt browser E2E đã đạt trên bốn viewport, gồm giỏ/lịch, giá thay đổi, mất phản hồi, hết phiên, gia hạn, bàn giao/điều chỉnh, thay thiết bị, trả sớm/hỏng/mất/quá hạn và chứng từ hiện có. Các lượt mở rộng và hồi quy cuối đang tiếp tục. Không coi đây là bằng chứng của server công khai; chưa có lần chạy Actions từ xa hoặc server/domain được nghiệm thu.
+
+## Lịch sử ghi nhận ngày 2026-11-23
+
+Phần bên dưới được giữ để bảo toàn các kết quả cũ, kể cả FAILED; cổng 8090, số báo cáo và số test chỉ là thông tin của thời điểm đó. Báo cáo file đã được xóa, không tạo lại mục lục hay báo cáo Markdown mới.
+
+
+> Các tham chiếu báo cáo bên dưới chỉ là lịch sử; tệp đã xóa. Kết quả hiện tại in terminal và được tóm tắt tại KE_HOACH_HOAN_THIEN.md.
+
 > Đây là bản tổng kết lịch sử từ 2026-11-23, chưa phản ánh các cập nhật giao diện/danh mục/phiên làm việc mới. Hiện trạng và các việc còn lại được rà ngày 2026-11-28 trong KE_HOACH_HOAN_THIEN.md; không dùng cổng hoặc số test bên dưới làm trạng thái hiện tại.
 
 Cập nhật 2026-11-23. Repository bắt đầu chỉ có Git; hiện có ba business service và frontend chạy ở **http://localhost:8090**. Đã lưu **43 báo cáo** riêng trong test-reports, gồm cả FAILED và NOT VERIFIED. Các lỗi cũ không bị sửa thành PASSED.

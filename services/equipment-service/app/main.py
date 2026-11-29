@@ -28,9 +28,11 @@ def worker():
         try:
             with Session.begin() as session:
                 expire(session)
+            from common.observability import worker_alive
+            worker_alive()
         except Exception:
             # Recovery is automatic on next tick; never log secrets/connection URLs.
-            print('hold-expiration: retry scheduled', flush=True)
+            __import__('common.observability',fromlist=['log']).log('worker_retry',error_code='HOLD_EXPIRATION_RETRY')
 
 
 @asynccontextmanager
@@ -45,7 +47,10 @@ async def lifespan(app):
     thread.join(timeout=6)
 
 
-app = FastAPI(title='Equipment Service', lifespan=lifespan, root_path='/api/equipment')
+app = FastAPI(title='Equipment Service', lifespan=lifespan)
+from common.observability import RequestMetrics,router as metrics_router
+app.add_middleware(RequestMetrics)
+app.include_router(metrics_router)
 from app.categories import router as categories_router
 app.include_router(categories_router)
 from app.cart_quotes import router as cart_quote_router

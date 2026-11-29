@@ -1,5 +1,7 @@
 """Durable orchestration. Remote actions are idempotent; no HTTP inside a DB transaction."""
 import threading
+import time
+from common.observability import request_id as request_context,operation_id as operation_context,business_kind,worker_alive,log
 from datetime import datetime, timedelta
 import httpx
 from sqlalchemy import select, text
@@ -261,6 +263,14 @@ def debt(op):
 
 
 def run(operation_id):
+    rt=request_context.set(operation_id);ot=operation_context.set(operation_id);kt=business_kind.set('');started=time.monotonic()
+    try:return _run(operation_id)
+    finally:
+        log('saga_attempt',duration_ms=round((time.monotonic()-started)*1000,2))
+        request_context.reset(rt);operation_context.reset(ot);business_kind.reset(kt)
+
+
+def _run(operation_id):
     with engine.connect() as lock:
         acquired = lock.scalar(text('SELECT pg_try_advisory_lock(hashtextextended(:id, 0))'), {'id': operation_id})
         lock.commit()
@@ -269,6 +279,7 @@ def run(operation_id):
         order_key, order_acquired = None, False
         try:
             op = get(operation_id)
+            business_kind.set(op.kind)
             if op.state in ('COMPLETED', 'FAILED'):
                 return
             if op.kind not in ('PAYMENT','DEBT'):
@@ -377,5 +388,6 @@ def worker():
     while not stop.wait(2):
         try:
             tick()
+            worker_alive()
         except Exception:
-            print('saga-recovery: retry scheduled', flush=True)
+            log('worker_retry',error_code='SAGA_RECOVERY_RETRY')

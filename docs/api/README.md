@@ -42,3 +42,15 @@ Swagger: `/api/rental/docs`, `/api/equipment/docs`, `/api/payment/docs`. Các đ
 Mutation quan trọng nhận operation_id do client tạo, không tái dùng ID cho payload, loại thao tác hoặc đơn khác. Rental trả HTTP 202 cùng operation_id; poll GET operations để phân biệt tiếp nhận với hoàn tất. HTTP 409 biểu thị xung đột nghiệp vụ; HTTP 422 dữ liệu không hợp lệ; HTTP 401/403 xác thực/phân quyền. POST payment nội bộ thiếu cấu hình trả 503 và Saga retry đến khi hết giữ chỗ.
 
 Danh mục: POST/PUT nhận `code`, `name`, `description`, `status` (ACTIVE hoặc INACTIVE). Mã danh mục duy nhất và theo mẫu `[A-Z][A-Z0-9_]+`; trùng mã trả 409, ID không tồn tại trả 404 khi sửa danh mục. Sản phẩm POST/PUT bắt buộc `category_id` hợp lệ; ID không tồn tại trả 422. Thông tin sản phẩm gồm `brand`, `specifications` (object tên: giá trị), mô tả, ảnh và giá/bồi thường; `category` dạng chữ đã được thay bằng FK. Danh mục đã ngừng không xuất hiện ở public categories/catalog/detail/availability và bị chặn ở internal holds trước khi phân bổ đơn mới. Retry của hold cũ vẫn trả kết quả đã lưu. API gia hạn/confirm/bàn giao/trả các cam kết cũ không bị chặn bởi trạng thái danh mục. Toàn bộ các route Equipment đi qua `/api/equipment/...` trên Nginx; frontend không gọi trực tiếp cổng 8002.
+
+## API vận hành và phân trang
+
+GET /api/rental/admin/customers và /{customer_id}: chỉ ADMIN, chỉ đọc. Danh sách hỗ trợ search, status, has_debt, sort_by/sort_order, page/page_size. Trả số đơn/tổng đang thuê/công nợ bằng aggregate; không có hash/password/JWT.
+
+Các danh sách rentals/debts/receipts/admin/operations, equipment catalog/admin/types/admin/units/admin/schedule và lịch sử trả `{items,page,page_size,total,total_pages}`. Mặc định 20, tối đa 100; sort field dùng allowlist, ID làm tiêu chí phụ. customer_id chỉ ADMIN xem tài khoản khác; CUSTOMER luôn bị giới hạn chủ sở hữu. Tổng công nợ được trả riêng, không cộng từ trang hiện tại.
+
+POST /api/equipment/cart/quote nhận items và cặp lịch tùy chọn. Metadata/issue luôn được giữ theo từng dòng; chỉ lịch hợp lệ và đủ kho mới có quote_token, hết hạn sau 2 phút. Tạo booking mới cần token đúng giỏ/lịch/rate; retry lịch sử dùng cùng operation_id/payload để lấy trạng thái cũ. Không tạo lại ID chỉ vì timeout.
+
+POST /api/equipment/admin/types/{id}/image chỉ ADMIN; multipart JPEG/PNG/WebP tối đa 5 MB/20 megapixel, xác minh nội dung và lưu WebP với tên mới. GET /api/equipment/media/products/{filename} là ảnh sản phẩm công khai; ảnh bằng chứng vẫn có xác thực qua Rental.
+
+GET /api/rental/admin/system và /admin/operations/{operation_id} chỉ ADMIN. /internal/metrics yêu cầu service token và Gateway trả 404; không có API ép kết quả hoặc sửa transaction thủ công. Client có thể truyền X-Request-ID/X-Operation-ID; ID được kiểm tra định dạng, log không ghi request body hoặc thông tin xác thực.

@@ -7,7 +7,7 @@ export function isRentalSlot(value:string){
 }
 function parts(value:string){return {day:value.slice(0,10),time:times.includes(value.slice(11,16))?value.slice(11,16):''};}
 
-export function RentalDateTime({label,dateLabel,timeLabel,value,onChange,describedBy}:{label:string;dateLabel:string;timeLabel:string;value:string;onChange:(value:string)=>void;describedBy?:string}){
+export function RentalDateTime({label,dateLabel,timeLabel,value,onChange,describedBy,disabled=false}:{label:string;dateLabel:string;timeLabel:string;value:string;onChange:(value:string)=>void;describedBy?:string;disabled?:boolean}){
  const [selection,setSelection]=useState(()=>parts(value));
  const emitted=useRef(value);
  useEffect(()=>{if(value!==emitted.current){setSelection(parts(value));emitted.current=value;}},[value]);
@@ -16,5 +16,5 @@ export function RentalDateTime({label,dateLabel,timeLabel,value,onChange,describ
   const result=next.day&&next.time?`${next.day}T${next.time}`:'';
   emitted.current=result;onChange(result);
  }
- return <fieldset className="rental-date-time"><legend>{label}</legend><div className="rental-date-time-fields"><input required type="date" aria-label={dateLabel} aria-describedby={describedBy} value={selection.day} onInput={e=>update({...selection,day:e.currentTarget.value})} onChange={e=>update({...selection,day:e.target.value})}/><select required aria-label={timeLabel} aria-describedby={describedBy} value={selection.time} onChange={e=>update({...selection,time:e.target.value})}><option value="">Chọn giờ</option>{times.map(time=><option key={time} value={time}>{time}</option>)}</select></div></fieldset>;
+ return <fieldset className="rental-date-time" disabled={disabled}><legend>{label}</legend><div className="rental-date-time-fields"><input required type="date" aria-label={dateLabel} aria-describedby={describedBy} value={selection.day} onInput={e=>update({...selection,day:e.currentTarget.value})} onChange={e=>update({...selection,day:e.target.value})}/><select required aria-label={timeLabel} aria-describedby={describedBy} value={selection.time} onChange={e=>update({...selection,time:e.target.value})}><option value="">Chọn giờ</option>{times.map(time=><option key={time} value={time}>{time}</option>)}</select></div></fieldset>;
 }

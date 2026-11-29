@@ -14,6 +14,8 @@ export {token} from './session';
 export async function authenticatedFetch(service:string,path:string,options:RequestInit={}):Promise<Response>{
   const headers = new Headers(options.headers);
   if(!(options.body instanceof FormData) && options.body) headers.set('Content-Type','application/json');
+  headers.set('X-Request-ID',crypto.randomUUID());
+  if(typeof options.body==='string')try{const id=JSON.parse(options.body).operation_id;if(typeof id==='string')headers.set('X-Operation-ID',id);}catch{/* Non-JSON request. */}
   const sentToken=token();
   if(sentToken) headers.set('Authorization',`Bearer ${sentToken}`);
   const response = await fetch(`/api/${service}${path}`,{...options,headers,cache:'no-store'});

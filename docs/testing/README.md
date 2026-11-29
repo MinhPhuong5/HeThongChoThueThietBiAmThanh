@@ -1,8 +1,12 @@
 # Ma trận kiểm thử
 
+> Các tham chiếu báo cáo bên dưới chỉ là lịch sử; tệp đã xóa. Kết quả hiện tại in terminal và được tóm tắt tại KE_HOACH_HOAN_THIEN.md.
+
 > Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
-Kết quả thực chạy của từng phiên nằm ở [mục lục](../../test-reports/README.md). Các báo cáo có log, exit code, thời gian và số case thực tế; chỉ báo cáo PASSED của đúng phiên mới là bằng chứng. Khi mã hoặc dependency thay đổi, dùng báo cáo chạy lại ở cuối mục lục. Không cộng các lần regression thành số test nghiệp vụ duy nhất.
+Lệnh hiện tại: `python infrastructure/scripts/verify_regression.py` sau khi khởi động test stack; browser thật chạy `npx --prefix frontend playwright test --config frontend/playwright.config.ts`. Kết quả in terminal; không tạo báo cáo Markdown mới. Số liệu nghiệm thu được ghi đúng lần chạy tại checklist, không cộng các lần chạy lặp thành số case duy nhất.
+
+Browser chạy qua frontend/Nginx/REST/PostgreSQL thật ở 1920×1080, 1366×768, 768×1024, 390×844. Fault injection chỉ áp dụng tình huống mạng/HTTP có chủ ý; các thao tác bình thường dùng API thật. Time travel và signed callback chỉ nằm trong tests, yêu cầu TESTONLY. `backup/rehearsal.py` khôi phục DB/ảnh và Saga đang chờ vào project mới. `load_test.py` đo tải test gateway, không gửi tải ra ngoài. Xem docs/operations.md để vận hành.
 
 | # đề bài | Tình huống | Bằng chứng mã kiểm thử |
 |---|---|---|
@@ -43,7 +47,7 @@ Kết quả thực chạy của từng phiên nằm ở [mục lục](../../test
 - Test concurrency dùng nhiều request HTTPX đồng thời và PostgreSQL thật.
 - Payment test dùng TestClient + PostgreSQL transaction rollback, test secret ngẫu nhiên, signed IPN mô phỏng. Timeout test thay gateway transport bằng exception có kiểm soát. Đây không phải giao dịch VNPAY thật.
 - Recovery test thực sự stop/start container trong Docker project riêng. Giữ nguyên volume, operation ID và outbox giữa restart.
-- Frontend Vitest/RTL kiểm tra route guard, form, API errors và status; fetch stub chỉ tồn tại trong test frontend. Kiểm chứng giao diện qua trình duyệt được báo cáo riêng.
+- Frontend Vitest/RTL kiểm tra route guard, form, API errors và status; fetch stub chỉ tồn tại trong test frontend. Kiểm chứng giao diện qua trình duyệt dùng Playwright E2E, ghi kết quả tại checklist.
 - `migration_host.py` gọi kiểm tra trong từng service để không đọc DB của service khác, kiểm tra migration replay và schema drift.
 
 ## Nhật ký xử lý lỗi đáng chú ý

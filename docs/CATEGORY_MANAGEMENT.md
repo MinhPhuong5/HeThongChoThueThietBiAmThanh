@@ -1,5 +1,7 @@
 # Quản lý danh mục sản phẩm Echo Rent
 
+> Các tham chiếu báo cáo bên dưới chỉ là lịch sử; tệp đã xóa. Kết quả hiện tại in terminal và được tóm tắt tại KE_HOACH_HOAN_THIEN.md.
+
 > Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
 Ngày triển khai: 2026-11-27. Yêu cầu gốc: [requirements-categories.txt](../infrastructure/requirements-categories.txt).
@@ -125,7 +127,7 @@ Frontend: **28 test đạt** ở 104.md; build/deploy cuối ở 103.md. Các nh
 
 ## Báo cáo mới và lỗi đã xử lý
 
-Báo cáo phiên triển khai nằm ở **81.md đến 105.md**, từng file được nối vào [mục lục](../test-reports/README.md), không ghi đè báo cáo cũ.
+Báo cáo phiên triển khai nằm ở **81.md đến 105.md**, từng file được nối vào mục lục (tệp lịch sử đã xóa), không ghi đè báo cáo cũ.
 
 - 81.md thất bại do TypeScript trạng thái select; đã sửa, 82.md build đạt.
 - 85.md thất bại do host port 80 đang bận; 89.md khôi phục bản chạy bằng override 8001. Đây vẫn là giới hạn môi trường.
@@ -137,28 +139,28 @@ Báo cáo phiên triển khai nằm ở **81.md đến 105.md**, từng file đ�
 
 | Số | Phiên kiểm tra | Giai đoạn | Kết quả | File |
 |---|---|---|---|---|
-| 81 | Category management frontend compilation | 7 | FAILED | [81.md](../test-reports/81.md) |
-| 82 | Normalized categories frontend compile | 7 | PASSED | [82.md](../test-reports/82.md) |
-| 83 | Capture existing equipment data before normalized category migration | 7 | PASSED | [83.md](../test-reports/83.md) |
-| 84 | Normalized category management frontend regression | 7 | PASSED | [84.md](../test-reports/84.md) |
-| 85 | Deploy normalized categories migration and requested SOA ports | 7 | FAILED | [85.md](../test-reports/85.md) |
-| 86 | Verify pre-existing data after category migration | 7 | PASSED | [86.md](../test-reports/86.md) |
-| 87 | Isolated test stack build and health | 1 | PASSED | [87.md](../test-reports/87.md) |
-| 88 | Category API creation filtering authorization lifecycle and existing hold preservation | 7 | PASSED | [88.md](../test-reports/88.md) |
-| 89 | Restore running gateway with local port override after port 80 conflict | 7 | PASSED | [89.md](../test-reports/89.md) |
-| 90 | Equipment PostgreSQL constraints and 35-product 96-unit idempotent seed | 7 | PASSED | [90.md](../test-reports/90.md) |
-| 91 | Alembic schema drift and database independence | 8 | PASSED | [91.md](../test-reports/91.md) |
-| 92 | Seed production catalogue without overwriting existing business data | 7 | PASSED | [92.md](../test-reports/92.md) |
-| 93 | Production seed replay creates no duplicate products or units | 7 | PASSED | [93.md](../test-reports/93.md) |
-| 94 | Frontend category administration availability and gateway integration tests | 7 | PASSED | [94.md](../test-reports/94.md) |
-| 95 | Live gateway categories filters seed counts and 35 image assets | 7 | PASSED | [95.md](../test-reports/95.md) |
-| 96 | Real REST Saga workflows with simulated signed IPN - NOT real Sandbox | 3-6 | FAILED | [96.md](../test-reports/96.md) |
-| 97 | Isolated real service infrastructure and authentication | 1 | PASSED | [97.md](../test-reports/97.md) |
-| 98 | Isolated VNPAY IPN signature and refund simulations - NOT real Sandbox | 4 | PASSED | [98.md](../test-reports/98.md) |
-| 99 | Immutable receipts and operation target idempotency | 6 | PASSED | [99.md](../test-reports/99.md) |
-| 100 | Inactive category real rental Saga rejection and existing paid order extension handover return | 7 | PASSED | [100.md](../test-reports/100.md) |
-| 101 | Container restart and network failure Saga recovery - simulated IPN | 8 | PASSED | [101.md](../test-reports/101.md) |
-| 102 | Policy and repository security regression after category integration | 8 | PASSED | [102.md](../test-reports/102.md) |
-| 103 | Final category management frontend tests production build and deployment | 7 | PASSED | [103.md](../test-reports/103.md) |
-| 104 | Final frontend category selection metadata preservation and role session regression | 7 | PASSED | [104.md](../test-reports/104.md) |
-| 105 | Final complete rental Saga regression with inactive-category lifecycle | 7 | PASSED | [105.md](../test-reports/105.md) |
+| 81 | Category management frontend compilation | 7 | FAILED | 81.md (tệp lịch sử đã xóa) |
+| 82 | Normalized categories frontend compile | 7 | PASSED | 82.md (tệp lịch sử đã xóa) |
+| 83 | Capture existing equipment data before normalized category migration | 7 | PASSED | 83.md (tệp lịch sử đã xóa) |
+| 84 | Normalized category management frontend regression | 7 | PASSED | 84.md (tệp lịch sử đã xóa) |
+| 85 | Deploy normalized categories migration and requested SOA ports | 7 | FAILED | 85.md (tệp lịch sử đã xóa) |
+| 86 | Verify pre-existing data after category migration | 7 | PASSED | 86.md (tệp lịch sử đã xóa) |
+| 87 | Isolated test stack build and health | 1 | PASSED | 87.md (tệp lịch sử đã xóa) |
+| 88 | Category API creation filtering authorization lifecycle and existing hold preservation | 7 | PASSED | 88.md (tệp lịch sử đã xóa) |
+| 89 | Restore running gateway with local port override after port 80 conflict | 7 | PASSED | 89.md (tệp lịch sử đã xóa) |
+| 90 | Equipment PostgreSQL constraints and 35-product 96-unit idempotent seed | 7 | PASSED | 90.md (tệp lịch sử đã xóa) |
+| 91 | Alembic schema drift and database independence | 8 | PASSED | 91.md (tệp lịch sử đã xóa) |
+| 92 | Seed production catalogue without overwriting existing business data | 7 | PASSED | 92.md (tệp lịch sử đã xóa) |
+| 93 | Production seed replay creates no duplicate products or units | 7 | PASSED | 93.md (tệp lịch sử đã xóa) |
+| 94 | Frontend category administration availability and gateway integration tests | 7 | PASSED | 94.md (tệp lịch sử đã xóa) |
+| 95 | Live gateway categories filters seed counts and 35 image assets | 7 | PASSED | 95.md (tệp lịch sử đã xóa) |
+| 96 | Real REST Saga workflows with simulated signed IPN - NOT real Sandbox | 3-6 | FAILED | 96.md (tệp lịch sử đã xóa) |
+| 97 | Isolated real service infrastructure and authentication | 1 | PASSED | 97.md (tệp lịch sử đã xóa) |
+| 98 | Isolated VNPAY IPN signature and refund simulations - NOT real Sandbox | 4 | PASSED | 98.md (tệp lịch sử đã xóa) |
+| 99 | Immutable receipts and operation target idempotency | 6 | PASSED | 99.md (tệp lịch sử đã xóa) |
+| 100 | Inactive category real rental Saga rejection and existing paid order extension handover return | 7 | PASSED | 100.md (tệp lịch sử đã xóa) |
+| 101 | Container restart and network failure Saga recovery - simulated IPN | 8 | PASSED | 101.md (tệp lịch sử đã xóa) |
+| 102 | Policy and repository security regression after category integration | 8 | PASSED | 102.md (tệp lịch sử đã xóa) |
+| 103 | Final category management frontend tests production build and deployment | 7 | PASSED | 103.md (tệp lịch sử đã xóa) |
+| 104 | Final frontend category selection metadata preservation and role session regression | 7 | PASSED | 104.md (tệp lịch sử đã xóa) |
+| 105 | Final complete rental Saga regression with inactive-category lifecycle | 7 | PASSED | 105.md (tệp lịch sử đã xóa) |

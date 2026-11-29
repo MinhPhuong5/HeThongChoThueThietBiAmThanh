@@ -1,5 +1,14 @@
 # Kiểm tra dữ liệu tại frontend — 2026-11-27
 
+## Quy định hiện tại — 2026-11-29
+
+JWT chỉ lưu trong sessionStorage. Theo yêu cầu khôi phục trải nghiệm của người dùng, bản nháp giỏ/lịch, bộ lọc và intent được giữ trong localStorage theo ID tài khoản. Backend vẫn là nguồn dữ liệu chính; metadata/rate/trạng thái được refresh khi mở giỏ và trước xác nhận, báo giá có chữ ký và kiểm tra giá khi giữ chỗ. Không lưu password, private key, internal token hoặc bí mật của server ở frontend. 401 chỉ hết phiên của đúng token đã gửi; 403/5xx/network giữ phiên. Đăng nhập lại không tự gửi POST.
+
+Các đoạn bên dưới là lịch sử những lần thay đổi trước; không dùng quy định cũ chưa lưu nháp để phủ định yêu cầu đã được người dùng thay thế.
+
+
+> Các tham chiếu báo cáo bên dưới chỉ là lịch sử; tệp đã xóa. Kết quả hiện tại in terminal và được tóm tắt tại KE_HOACH_HOAN_THIEN.md.
+
 ## Cập nhật mới nhất: khôi phục trạng thái làm việc theo yêu cầu người dùng
 
 Frontend được phép lưu trạng thái làm việc: token trong sessionStorage; giỏ nháp, số lượng, lịch nhận/trả và bộ lọc trong localStorage theo user ID; đường dẫn vừa dùng trong sessionStorage. Dữ liệu này phục vụ khôi phục giao diện, backend/PostgreSQL vẫn quyết định giá, khả dụng, quyền và kết quả giao dịch. Lỗi mạng/5xx không xóa phiên; chỉ backend trả 401/403 mới yêu cầu đăng nhập lại, có giữ trang đích. 34 test frontend đạt, gồm khôi phục nháp sau remount, phân tách tài khoản, storage hỏng/bị chặn, retry lỗi mạng và quay lại giỏ thuê sau đăng nhập. Không tạo báo cáo file.

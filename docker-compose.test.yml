@@ -6,10 +6,14 @@ services:
       VNPAY_HASH_SECRET: ${TEST_GATEWAY_SECRET:?Run test bootstrap}
     volumes:
       - ./tests:/tests:ro
+  frontend:
+    volumes:
+      - products:/usr/share/nginx/html/demo/products:ro
   equipment:
     environment:
       VNPAY_TMN_CODE: TESTONLY
     volumes:
+      - products:/data/products
       - ./tests:/tests:ro
   payment:
     environment:

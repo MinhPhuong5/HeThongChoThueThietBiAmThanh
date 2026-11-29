@@ -1,0 +1,8 @@
+{
+  "2026.11.29-rc1": {
+    "rental": ["0003"],
+    "equipment": ["0005"],
+    "payment": ["0001"],
+    "notes": "Only additive columns and indexes since the prior local release. No automatic DB downgrade."
+  }
+}

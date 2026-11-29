@@ -18,7 +18,7 @@ def dataset():
         db.flush()
         for i in range(215):
             oid=str(uuid.uuid4());order_ids.append(oid)
-            db.add(Order(id=oid,user_id=owner,status='RETURNED',start_at=now(),end_at=now()+timedelta(days=1),total=100,daily_total=100))
+            db.add(Order(id=oid,user_id=owner,status=('HANDED_OVER' if i==0 else 'RETURN_PENDING' if i==1 else 'RETURNED'),start_at=now(),end_at=now()+timedelta(days=1),total=100,daily_total=100))
         db.flush()
         for i,oid in enumerate(order_ids):
             db.add(Obligation(user_id=owner,order_id=oid,kind='DAMAGED',amount=100,status='UNPAID',detail={'note':'pagination fixture'}))
@@ -42,7 +42,7 @@ def test_admin_customer_aggregate_search_sort_and_large_pagination(rental,header
     rows=pages(rental,'/admin/customers',headers,{'search':key,'sort_by':'name','sort_order':'asc'})
     assert [r['name'] for r in rows]==sorted(r['name'] for r in rows)
     detail=rental.get('/admin/customers/'+owner,headers=headers).json()
-    assert (detail['total_orders'],detail['active_orders'],detail['outstanding'])==(215,0,21500)
+    assert (detail['total_orders'],detail['active_orders'],detail['outstanding'])==(215,2,21500)
     assert not {'password_hash','password','token','payload'}&detail.keys()
     assert rental.get('/admin/customers',headers=headers,params={'search':key,'has_debt':'true'}).json()['total']==1
     assert rental.get('/admin/customers',headers=headers,params={'search':key,'has_debt':'false'}).json()['total']==214

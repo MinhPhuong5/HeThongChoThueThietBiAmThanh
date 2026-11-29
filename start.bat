@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Am Thanh Rental - Start
+title Echo Rent - Start
 pushd "%~dp0"
 if errorlevel 1 exit /b 1
 
@@ -14,7 +14,7 @@ shift
 goto read_options
 
 :check_docker
-echo === Am Thanh Rental ===
+echo === Echo Rent ===
 where docker >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Docker Desktop is not installed or Docker is not in PATH.
@@ -68,6 +68,10 @@ if not exist ".secrets\public.pem" (
 :launch
 echo Starting services. The first build may take a few minutes...
 docker compose up -d --build --wait
+if errorlevel 1 goto failed
+docker compose exec -T nginx nginx -t
+if errorlevel 1 goto failed
+docker compose exec -T nginx nginx -s reload
 if errorlevel 1 goto failed
 set "RENTAL_PORT=80"
 for /f "usebackq tokens=1,* delims==" %%A in (".env") do if /i "%%A"=="APP_PORT" set "RENTAL_PORT=%%B"

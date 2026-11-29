@@ -49,3 +49,11 @@ Chưa xác minh VNPAY Sandbox thật vì chưa có merchant credentials/IPN côn
 Equipment tiếp tục sở hữu duy nhất equipment_db, gồm ba cấp Category → Product (EquipmentType) → PhysicalUnit. Quản lý danh mục nằm trong Equipment, không có business service mới. Mỗi thao tác giữ chỗ mới kiểm tra category ACTIVE với shared row lock, phối hợp với exclusive row lock của việc đổi trạng thái để tránh bỏ qua kiểm tra khi admin ngừng danh mục đồng thời. Các thao tác trên cam kết đã có giữ nguyên luồng Saga và không kiểm tra lại category ACTIVE.
 
 Nginx nghe 80, Vite development 5173, Rental 8001, Equipment 8002, Payment 8003; PostgreSQL 5432. Docker chỉ publish Gateway. `.env.example` dùng host 80; máy hiện tại override host 8001 vì cổng 80 đang bị chiếm. Frontend chỉ dùng URL tương đối qua Gateway, kể cả các route danh mục mới.
+
+## Phục hồi và vận hành
+
+Ý định frontend lưu ID/payload gốc theo tài khoản; backend giữ PK/fingerprint và khóa advisory khi tiếp nhận. HTTP 401 tập trung chỉ xử lý token đã gửi còn là token hiện tại, nên 401 đến muộn không xóa phiên mới. 403/5xx/network không đăng xuất. Bản nháp không là dữ liệu nghiệp vụ chính.
+
+Equipment phát hành báo giá batch có HMAC nội bộ, có hạn và gắn giỏ/lịch/rate; Rental kiểm chứng trước tạo đơn và Equipment kiểm tra rate dưới khóa khi giữ chỗ. Không thêm business service/database. Thời gian chọn được chuyển theo +07:00, lưu UTC/timestamptz.
+
+Log JSON/correlation và metrics là module đóng gói trong từng service, không phải business service thứ tư. Rental tổng hợp metrics qua REST, chỉ ADMIN truy cập. Backup giữ DB + ảnh trong cửa sổ dừng writer; restore vào môi trường mới bị chặn egress. Xem docs/operations.md cho giới hạn và quy trình.

@@ -10,3 +10,10 @@ coverage/
 *.log
 .test-artifacts/
 *.tsbuildinfo
+
+backups/
+storage/
+*.erbackup
+
+.env.production
+.env.production.local

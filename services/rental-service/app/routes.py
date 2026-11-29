@@ -8,10 +8,11 @@ from fastapi.responses import FileResponse, Response
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from reportlab.pdfgen import canvas
-from sqlalchemy import select, text, or_
+from sqlalchemy import select, text, or_, func
 from common.policy import days, validate_booking, validate_slot
 from common.quotes import read_quote, cart_terms
 from common.pagination import paginate, search_pattern, sorted_query
+from common.observability import operation_id as operation_context,business_kind,log
 from app.operation_details import operation_view,diagnostic_view
 from common.runtime import admin, db, fingerprint, identity, internal, now, settings
 from app.models import Evidence, Extension, Item, Obligation, Order, Outbox, Receipt, Record, Saga, User, uid
@@ -57,6 +58,9 @@ def enqueue(session, data, user, kind, order_id, payload):
     session.add(op)
     session.add(Outbox(id=op.id, payload={'operation_id': op.id}))
     session.commit()
+    ot=operation_context.set(op.id);kt=business_kind.set(kind)
+    try:log('operation_accepted',result=op.state)
+    finally:operation_context.reset(ot);business_kind.reset(kt)
     return operation_view(op)
 
 
@@ -126,17 +130,18 @@ def order_view(session, order, is_admin, cache=None):
     if is_admin:
         account=cache['users'][order.user_id] if cache is not None else session.get(User,order.user_id)
         result['customer'] = dict(id=order.user_id, name=account.name, email=account.email)
-        result['records'] = [dict(kind=r.kind, actor=r.actor, detail=r.detail, created_at=r.created_at) for r in ([] if cache is not None else session.scalars(select(Record).where(Record.order_id == order.id).order_by(Record.created_at)))]
     return result
 
 
 def order_batch(session,rows,is_admin):
     orders=[row[0] for row in rows];ids=[o.id for o in orders]
-    cache={key:{} for key in ('items','extensions','operations','records','users')}
+    cache={key:{} for key in ('items','extensions','operations','users')}
     if not ids:return []
     for key,model in [('items',Item),('extensions',Extension),('operations',Saga)]:
         query=select(model).where(model.order_id.in_(ids))
-        if model is Saga:query=query.where(Saga.state.in_(['PENDING','FAILED'])).order_by(Saga.created_at.desc())
+        if model is Saga:
+            ranked=select(Saga.id,func.row_number().over(partition_by=Saga.order_id,order_by=(Saga.created_at.desc(),Saga.id)).label('position')).where(Saga.order_id.in_(ids),Saga.state.in_(['PENDING','FAILED'])).subquery()
+            query=select(Saga).join(ranked,ranked.c.id==Saga.id).where(ranked.c.position<=5).order_by(Saga.created_at.desc(),Saga.id)
         for row in session.scalars(query):cache[key].setdefault(row.order_id,[]).append(row)
     if is_admin:cache['users']={u.id:u for u in session.scalars(select(User).where(User.id.in_({o.user_id for o in orders})))}
     return [order_view(session,o,is_admin,cache) for o in orders]

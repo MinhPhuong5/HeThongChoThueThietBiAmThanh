@@ -63,4 +63,4 @@ def test_confirmation_after_expiry_rejected(session):
 def test_equipment_database_owner_and_migration(session):
     from sqlalchemy import text
     assert session.scalar(text('select current_database()')) == 'equipment_db'
-    assert session.scalar(text('select version_num from alembic_version')) == '0004'
+    assert session.scalar(text('select version_num from alembic_version')) == '0005'

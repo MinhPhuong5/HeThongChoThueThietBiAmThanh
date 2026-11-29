@@ -39,3 +39,5 @@
 .pagination{display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:20px 0}.pagination span{margin-right:auto;color:var(--muted)}.list-search{max-width:400px}.list-filters{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.list-filters label{min-width:140px;flex:1}.diagnostic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.diagnostic-grid dd{margin:6px 0;overflow-wrap:anywhere}
 
 .modal:has(.orders),.modal:has(.balance){width:min(1100px,calc(100vw - 32px))}
+
+.pagination select{width:auto;min-width:105px}.list-filters select{min-width:0}

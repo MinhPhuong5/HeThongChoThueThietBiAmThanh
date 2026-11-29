@@ -119,7 +119,10 @@ async def lifespan(app):
     stop.set()
     thread.join(timeout=2)
 
-app = FastAPI(title='Payment Service', lifespan=lifespan, root_path='/api/payment')
+app = FastAPI(title='Payment Service', lifespan=lifespan)
+from common.observability import RequestMetrics,router as metrics_router
+app.add_middleware(RequestMetrics)
+app.include_router(metrics_router)
 
 
 @app.get('/health')

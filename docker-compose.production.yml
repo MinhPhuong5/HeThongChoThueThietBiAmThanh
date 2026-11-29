@@ -1,0 +1,37 @@
+# Use with --env-file .env.production -f docker-compose.yml -f this file.
+services:
+  rental:
+    image: echo-rent-rental:${APP_VERSION:?Set an immutable release version}
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8001","--no-access-log","--root-path","/api/rental"]
+    environment:
+      ALERT_WORKER_SECONDS: ${ALERT_WORKER_SECONDS:-90}
+      ALERT_SAGA_SECONDS: ${ALERT_SAGA_SECONDS:-300}
+      ALERT_RETRY_ATTEMPTS: ${ALERT_RETRY_ATTEMPTS:-10}
+      ALERT_DISK_WARNING_PERCENT: ${ALERT_DISK_WARNING_PERCENT:-80}
+      ALERT_DISK_CRITICAL_PERCENT: ${ALERT_DISK_CRITICAL_PERCENT:-90}
+      ALERT_ERROR_RATE: ${ALERT_ERROR_RATE:-0.05}
+      ALERT_BACKUP_HOURS: ${ALERT_BACKUP_HOURS:-26}
+    volumes:
+      - ${SECRETS_DIR:?Set a server secrets directory}/public.pem:/keys/public.pem:ro
+      - ${SECRETS_DIR:?Set a server secrets directory}/private.pem:/keys/private.pem:ro
+  equipment:
+    image: echo-rent-equipment:${APP_VERSION:?Set an immutable release version}
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8002","--no-access-log","--root-path","/api/equipment"]
+    volumes:
+      - ${SECRETS_DIR:?Set a server secrets directory}/public.pem:/keys/public.pem:ro
+  payment:
+    image: echo-rent-payment:${APP_VERSION:?Set an immutable release version}
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8003","--no-access-log","--root-path","/api/payment"]
+    volumes:
+      - ${SECRETS_DIR:?Set a server secrets directory}/public.pem:/keys/public.pem:ro
+  frontend:
+    image: echo-rent-frontend:${APP_VERSION:?Set an immutable release version}
+  nginx:
+    ports: !override ["80:80","443:443"]
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:?Set the public domain}
+    volumes: !override
+      - ./infrastructure/nginx/production.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_DIR:?Set the TLS certificate directory}:/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL","wget -q --no-check-certificate -O /dev/null https://127.0.0.1/api/rental/health"]

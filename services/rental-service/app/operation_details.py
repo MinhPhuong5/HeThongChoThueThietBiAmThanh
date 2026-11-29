@@ -19,6 +19,6 @@ def operation_view(op):
 
 def diagnostic_view(op):
     mode='COMPLETED' if op.state=='COMPLETED' else 'FAILED' if op.state=='FAILED' else 'NEEDS_ATTENTION' if op.attempts>=10 else 'WAITING_RETRY' if op.error and op.next_attempt>now() else 'WAITING_SERVICE' if op.error else 'PROCESSING'
-    return {**operation_view(op),'mode':mode,'step_label':STEP_LABELS.get(op.step,op.step),'service':'Equipment' if op.step=='START' else 'Rental',
+    return {**operation_view(op),'mode':mode,'step_label':'Hoàn tất' if op.state=='COMPLETED' else STEP_LABELS.get(op.step,op.step),'service':('Equipment → Rental' if op.kind in ('HANDOVER','REPLACE','RETURN') else 'Equipment' if op.step=='START' and op.kind in ('BOOKING','EXTENSION','CANCEL') else 'Payment → Rental' if op.kind in ('PAYMENT','DEBT') or op.step in ('ALLOCATED','RELEASED','REFUND') else 'Rental'),
             'started_at':op.created_at,'updated_at':op.updated_at,'last_attempt_at':op.last_attempt_at,'next_attempt_at':op.next_attempt if op.state=='PENDING' else None,
             'completed_steps':op.step_history,'compensation':(op.result or {}).get('compensation_status'),'history_available_since':'instrumentation rollout'}

@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     vnpay_api_url: str = 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction'
     gateway_network_enabled: bool = True
     evidence_path: str = '/data/evidence'
+    auth_max_hash_jobs: int = Field(default=4,ge=1,le=16)
 
 
 settings = Settings()
