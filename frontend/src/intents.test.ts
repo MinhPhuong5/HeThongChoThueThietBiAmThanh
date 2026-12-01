@@ -86,3 +86,15 @@ it('preserves acknowledgment and terminal results when older responses arrive la
  complete({...pending,operation_id:saved.id});await stale;
  const result=listIntents(saved.owner)[0];expect(result.state).toBe('COMPLETED');expect(result.acknowledged).toBe(true);expect(result.cart_pending).toBe(false);
 });
+
+
+it('allows the next distinct action after recovering a completed handover',async()=>{
+ vi.mocked(post).mockRejectedValueOnce(new TypeError('Lost response'));
+ await expect(executeIntent('next-action-owner','HANDOVER','order','/handover',{unit_codes:['A']})).rejects.toThrow();
+ const saved=listIntents('next-action-owner')[0];
+ vi.mocked(api).mockResolvedValue({...pending,operation_id:saved.id,kind:'HANDOVER',state:'COMPLETED'});
+ vi.mocked(post).mockResolvedValue({...pending,kind:'RETURN'});
+ await executeIntent('next-action-owner','RETURN','order','/return',{items:[]});
+ expect(post).toHaveBeenCalledTimes(2);expect(vi.mocked(post).mock.calls[1][1]).toBe('/return');
+ expect(listIntents(saved.owner).find(i=>i.id===saved.id)?.acknowledged).toBe(true);
+});

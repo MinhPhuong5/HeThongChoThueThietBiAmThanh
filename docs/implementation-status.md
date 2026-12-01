@@ -1,10 +1,10 @@
 # Tiến độ triển khai và bàn giao
 
-Cập nhật 2026-11-29. Gateway local dùng localhost:8001; test gateway 18090. Bản ổn định đang được hoàn thiện và kiểm thử; trạng thái nghiệm thu chính xác nằm tại KE_HOACH_HOAN_THIEN.md, không suy ra từ các số test lịch sử.
+Cập nhật 2026-11-30. Gateway local dùng localhost:8001; test gateway 18090. Bản local đã cập nhật, giữ nguyên dữ liệu và kiểm chứng trong phạm vi đợt ổn định; trạng thái nghiệm thu chính xác nằm tại KE_HOACH_HOAN_THIEN.md, không suy ra từ các số test lịch sử.
 
-Đã bổ sung phục hồi intent theo tài khoản, báo giá backend, giờ Việt Nam, 401/403 tập trung, khách hàng chỉ đọc, phân trang và lịch sử/chi tiết Saga, kho ảnh/upload, health/log/correlation/rotation. Có công cụ backup/restore cô lập, production override, TLS smoke test, release/migration/rollback có kiểm tra schema và workflow CI. Công cụ chưa chạy thành công thì không được tính là đã nghiệm thu.
+Đã bổ sung phục hồi intent theo tài khoản, báo giá backend, giờ Việt Nam, 401/403 tập trung, khách hàng chỉ đọc, phân trang và lịch sử/chi tiết Saga, kho ảnh/upload, health/log/correlation/rotation. Có công cụ backup/restore cô lập, production override, TLS smoke test, release/migration/rollback có kiểm tra schema và workflow CI. Backup/restore dữ liệu và ảnh, phục hồi Saga, TLS local cùng deploy v1/v2/rollback tương thích schema đã chạy đạt trên môi trường riêng. Bản backup local mới ngày 2026-11-30 được mã hóa/verify và restore project mới trong 52,42s; counts/revisions/hash ảnh khớp và tài khoản cũ đăng nhập được. Dữ liệu hiện có được bảo toàn.
 
-32 lượt browser E2E đã đạt trên bốn viewport, gồm giỏ/lịch, giá thay đổi, mất phản hồi, hết phiên, gia hạn, bàn giao/điều chỉnh, thay thiết bị, trả sớm/hỏng/mất/quá hạn và chứng từ hiện có. Các lượt mở rộng và hồi quy cuối đang tiếp tục. Không coi đây là bằng chứng của server công khai; chưa có lần chạy Actions từ xa hoặc server/domain được nghiệm thu.
+40/40 lượt browser E2E đã đạt trên bốn viewport ngày 2026-11-30, gồm giỏ/lịch, giá thay đổi, mất phản hồi, hết phiên, gia hạn, bàn giao/điều chỉnh, thay thiết bị, trả sớm/hỏng/mất/quá hạn và chứng từ hiện có. Kết quả cuối: 95 backend/policy/security + 66 frontend + 40 browser = 201 case duy nhất, thêm 4 recovery và 9 migration checks. Lượt regression đầu có 1 lỗi precondition worker; nhóm worker chạy lại đạt 15/15 sau sửa fixture, các nhóm còn lại và build đạt. Lịch sử lỗi được giữ tại checklist. Không coi đây là bằng chứng của server công khai; chưa có lần chạy Actions từ xa hoặc server/domain được nghiệm thu.
 
 ## Lịch sử ghi nhận ngày 2026-11-23
 

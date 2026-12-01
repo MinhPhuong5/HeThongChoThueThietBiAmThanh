@@ -41,6 +41,10 @@ Browser chạy qua frontend/Nginx/REST/PostgreSQL thật ở 1920×1080, 1366×7
 | 29 | Thu tiền thừa | payment/test_gateway.py: distinct_duplicate_charge_creates_surplus_refund |
 | 30 | Lỗi mạng giữa service | recovery_host.py: Equipment stopped, retries, recovery |
 
+## Kết quả kiểm chứng local 2026-11-30
+
+95 backend/policy/security và 66 frontend đạt; browser 40/40, 10 kịch bản trên mỗi viewport; recovery 4/4 và migration 9/9. Tổng 201 case duy nhất, không cộng các case API Equipment chạy lại trong bài hai worker. Runner hồi quy đầu có 1 lỗi precondition gia hạn; sau khi chờ Saga cũ kết thúc qua API, nhóm hai worker chạy lại 15/15 đạt, các nhóm khác và build đạt. Không đổi lịch sử runner exit 1 thành một lượt xanh. Lỗi frontend ngăn trả sau khi khôi phục bàn giao đã được sửa và kiểm tra trên cả bốn viewport. Production TLS/deploy/rollback và restore dữ liệu/ảnh được kiểm tra ở các project riêng; chưa có bằng chứng Actions từ xa hoặc server công khai.
+
 ## Cách diễn giải
 
 - Unit time/money tests dùng clock có kiểm soát và Decimal. Các test time travel trong luồng thuê chỉ cập nhật DB do Rental sở hữu để không phải chờ nhiều ngày; không thay business API bằng mock.

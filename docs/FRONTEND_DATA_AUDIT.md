@@ -9,7 +9,7 @@ Các đoạn bên dưới là lịch sử những lần thay đổi trước; kh
 
 > Các tham chiếu báo cáo bên dưới chỉ là lịch sử; tệp đã xóa. Kết quả hiện tại in terminal và được tóm tắt tại KE_HOACH_HOAN_THIEN.md.
 
-## Cập nhật mới nhất: khôi phục trạng thái làm việc theo yêu cầu người dùng
+## Lịch sử: khôi phục trạng thái làm việc theo yêu cầu người dùng
 
 Frontend được phép lưu trạng thái làm việc: token trong sessionStorage; giỏ nháp, số lượng, lịch nhận/trả và bộ lọc trong localStorage theo user ID; đường dẫn vừa dùng trong sessionStorage. Dữ liệu này phục vụ khôi phục giao diện, backend/PostgreSQL vẫn quyết định giá, khả dụng, quyền và kết quả giao dịch. Lỗi mạng/5xx không xóa phiên; chỉ backend trả 401/403 mới yêu cầu đăng nhập lại, có giữ trang đích. 34 test frontend đạt, gồm khôi phục nháp sau remount, phân tách tài khoản, storage hỏng/bị chặn, retry lỗi mạng và quay lại giỏ thuê sau đăng nhập. Không tạo báo cáo file.
 

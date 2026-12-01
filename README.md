@@ -39,7 +39,7 @@ ADMIN mở **Danh mục sản phẩm** trong sidebar để tìm/thêm/sửa/ng�
 
 Frontend dùng Axios với đường dẫn tương đối `/api/auth/login`, `/api/auth/register` và `/api/auth/me`. Nginx chuyển tiếp tới Rental Service; frontend không ghi hostname/cổng backend. Các đường dẫn cũ `/api/rental/auth/...` vẫn được hỗ trợ.
 
-Dữ liệu nghiệp vụ chính thức lưu ở backend/PostgreSQL. JWT lưu trong sessionStorage để giữ phiên trong tab; giỏ thuê nháp, số lượng, lịch nhận/trả và bộ lọc danh mục/tìm kiếm được lưu trong localStorage theo từng tài khoản để khôi phục khi tải lại. Trang vừa dùng được nhớ trong sessionStorage. Backend vẫn xác thực quyền, kiểm tra khả dụng và tính giá chính thức; dữ liệu nháp không phải kết quả giao dịch. Lỗi mạng/5xx khi khôi phục phiên hiển thị nút Thử lại và giữ token/trang hiện tại; chỉ 401/403 mới xóa token. Sau đăng nhập lại, ứng dụng quay về trang đang làm thay vì luôn đưa về trang chủ. Mật khẩu không được lưu bởi mã ứng dụng.
+Dữ liệu nghiệp vụ chính thức lưu ở backend/PostgreSQL. JWT lưu trong sessionStorage để giữ phiên trong tab; giỏ thuê nháp, số lượng, lịch nhận/trả và bộ lọc danh mục/tìm kiếm được lưu trong localStorage theo từng tài khoản để khôi phục khi tải lại. Trang vừa dùng được nhớ trong sessionStorage. Backend vẫn xác thực quyền, kiểm tra khả dụng và tính giá chính thức; dữ liệu nháp không phải kết quả giao dịch. Lỗi mạng/5xx khi khôi phục phiên hiển thị nút Thử lại và giữ token/trang hiện tại; chỉ 401 của token hiện tại mới xóa phiên; 403 giữ phiên và thông báo không đủ quyền. Sau đăng nhập lại, ứng dụng quay về trang đang làm thay vì luôn đưa về trang chủ. Mật khẩu không được lưu bởi mã ứng dụng.
 
 
 - [Rental Swagger](http://localhost:8001/api/rental/docs)

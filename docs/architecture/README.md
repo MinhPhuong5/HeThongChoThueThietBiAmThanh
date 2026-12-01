@@ -57,3 +57,5 @@ Nginx nghe 80, Vite development 5173, Rental 8001, Equipment 8002, Payment 8003;
 Equipment phát hành báo giá batch có HMAC nội bộ, có hạn và gắn giỏ/lịch/rate; Rental kiểm chứng trước tạo đơn và Equipment kiểm tra rate dưới khóa khi giữ chỗ. Không thêm business service/database. Thời gian chọn được chuyển theo +07:00, lưu UTC/timestamptz.
 
 Log JSON/correlation và metrics là module đóng gói trong từng service, không phải business service thứ tư. Rental tổng hợp metrics qua REST, chỉ ADMIN truy cập. Backup giữ DB + ảnh trong cửa sổ dừng writer; restore vào môi trường mới bị chặn egress. Xem docs/operations.md cho giới hạn và quy trình.
+
+Giỏ được giữ khi BOOKING đang chờ hoặc thất bại; chỉ xóa sau khi server xác nhận hoàn tất và payload khớp đúng giỏ/lịch. Mất response rồi mở lại vẫn dùng operation ID/payload cũ; token báo giá mới không tạo một ý định đặt thuê mới. Khi bàn giao đã hoàn tất, thao tác trả được phép tiếp tục; bước còn chưa rõ kết quả vẫn ngăn thay đổi ý định. Yêu cầu POST được chặn nếu phiên đã đổi trong lúc chờ tra cứu, và phản hồi cũ không được ghi đè trạng thái kết thúc/acknowledgment mới hơn.

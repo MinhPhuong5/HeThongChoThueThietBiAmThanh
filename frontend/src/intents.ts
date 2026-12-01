@@ -64,6 +64,7 @@ export function executeIntent(owner:string,kind:string,target:string,path:string
    const operation=await reconcileIntent(owner,existing.id);
    ensureSession(credential);
    if(operation?.state==='FAILED')continue;
+   if(operation?.state==='COMPLETED'&&existing.kind!==kind){acknowledgeIntent(owner,existing.id);continue;}
    if(existing.kind!==kind||existing.path!==path||!sameBusinessPayload(kind,existing.payload,payload))throw new Error('Kiểm tra kết quả yêu cầu trước khi thay đổi hoặc gửi yêu cầu mới.');
    if(operation)return operation;
    return send(existing,credential);

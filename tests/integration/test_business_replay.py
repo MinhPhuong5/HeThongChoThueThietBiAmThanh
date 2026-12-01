@@ -7,7 +7,7 @@ from PIL import Image
 from sqlalchemy import select,func
 from common.runtime import Session,settings,now
 from app.models import Record,Obligation,Order,Extension,User
-from test_sagas import book,wait
+from test_sagas import book,wait,eventually
 
 @pytest.fixture
 def headers(rental):
@@ -54,8 +54,12 @@ def test_unpaid_cancel_same_intent_concurrently_replays_safely(stock,rental,head
 
 def test_extension_same_intent_has_one_extension(stock,rental,headers):
     product,_=stock(1);order_id,booking=book(rental,headers,product)
+    # CONFIRMED can be committed just before the verifying Saga's terminal commit.
+    # Wait for the actual idle precondition before testing concurrent extension replay.
+    eventually(lambda: not any(op['state']=='PENDING' for op in rental.get('/rentals/'+order_id,headers=headers).json().get('operations',[])))
     body={'operation_id':uuid.uuid4().hex,'end_at':(datetime.fromisoformat(booking['end_at'])+timedelta(days=1)).isoformat()}
-    def send(_):return httpx.post(settings.rental_url+f'/rentals/{order_id}/extensions',headers=headers,json=body).status_code
-    with ThreadPoolExecutor(3) as pool:assert list(pool.map(send,range(3)))==[202]*3
-    wait(rental,headers,body['operation_id']);assert send(0)==202
+    def send(_):return httpx.post(settings.rental_url+f'/rentals/{order_id}/extensions',headers=headers,json=body)
+    with ThreadPoolExecutor(3) as pool:responses=list(pool.map(send,range(3)))
+    assert [r.status_code for r in responses]==[202]*3,[(r.status_code,r.text) for r in responses]
+    wait(rental,headers,body['operation_id']);assert send(0).status_code==202
     with Session() as db:assert db.scalar(select(func.count()).select_from(Extension).where(Extension.order_id==order_id))==1

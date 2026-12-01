@@ -1,12 +1,25 @@
 # Checklist hoàn thiện hệ thống và triển khai web
 
-> Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
+> Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các nhiệm vụ cũ có chữ “lưu báo cáo” được hiểu là ghi kết quả terminal/checklist, không tạo lại tệp báo cáo. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
-Cập nhật: 2026-11-29.
+Cập nhật: 2026-11-30.
 
 File này theo dõi các công việc còn lại, dựa trên danh sách đã thống nhất trong chat. Tại thời điểm lập danh sách, hệ thống đã có bản chạy local, 75 test tự động đạt và 44 báo cáo kiểm thử. Những kết quả đó là nền tảng; không tự động chứng minh các hạng mục bên dưới đã hoàn thành.
 
-## Đợt ổn định ứng dụng 2026-11-28 — đang thực hiện
+## Trạng thái kiểm chứng gần nhất — 2026-11-30
+
+- [x] Bản local đã cập nhật tại cổng 8001. Migration Rental 0003/Equipment 0005 được áp dụng tuần tự; fingerprint tài khoản, sản phẩm, giá và unit trước/sau giữ nguyên; ảnh cũ không bị ghi đè. Không reset/reseed dữ liệu. Gateway auth và bộ seed 35 sản phẩm/96 unit, 35 ảnh được kiểm tra đạt.
+- [x] Lượt hồi quy đầy đủ ngày 2026-11-29: 14/14 phiên đạt; 95 backend/policy/security + 62 frontend = 157 case duy nhất, 4 recovery và 9 migration checks đạt; build đạt. 12 API Equipment chạy lại trong phiên hai worker không được cộng thành case mới.
+- [x] Sau sửa race khi đổi phiên và phản hồi cũ: frontend 65/65, policy/security 25/25 và build đạt ngày 2026-11-30. Ba case frontend mới kiểm tra đổi tài khoản trong lúc retry, phản hồi PENDING đến sau COMPLETED và quote đến sau unmount. Không cộng lại 25 policy/security đã nằm trong 95 backend.
+- [x] Giỏ giữ nguyên khi BOOKING đang PENDING hoặc thất bại; chỉ xóa khi xác nhận COMPLETED của đúng giỏ. Kết quả đã hoàn tất nhưng mất response được phục hồi bằng ID cũ; quote mới không tạo ý định mới. Kết quả cũ không ghi đè acknowledgment/trạng thái kết thúc mới hơn.
+- [x] Hồi quy 2026-11-30: 13/14 nhóm đạt ở lượt đầu, worker chạy lại 15/15 đạt sau sửa precondition. Tổng kết quả cuối 95 backend/policy/security + 66 frontend = 161 case duy nhất, recovery 4/4, migration 9/9 và build đạt. Giữ nguyên lịch sử runner lượt đầu exit 1; không đổi thành 14/14 xanh trong cùng một lượt. Lỗi ban đầu có 1 test worker gia hạn nhận 409 vì bắt đầu trước khi Saga trước kết thúc dù đơn đã CONFIRMED. Đã bổ sung chờ idle qua API và chi tiết response khi assertion lỗi, giữ nguyên yêu cầu 3×202/một extension; đã chạy lại đạt. Không sửa quy tắc nghiệp vụ hoặc ép trạng thái để vượt kiểm tra.
+- [x] Browser mở rộng ngày 2026-11-30: 40/40 đạt, exit 0, 11 phút; 10 kịch bản × desktop/laptop/tablet/mobile, 0 failed/skip/retry. Tổng 161 pytest/Vitest + 40 browser = 201 case duy nhất; 4 recovery và 9 migration checks tính riêng. Lịch sử: Lượt trước dừng sau khi phát hiện fixture đổi thời điểm nhận trước khi đơn CONFIRMED; đã sửa thứ tự chờ trạng thái. Lần tiếp tục đầu tiên ngày 2026-11-30 bị chặn do Docker chưa chạy, không tính là lỗi nghiệp vụ hay lượt đạt.
+- [x] Release/rollback ngày 2026-11-30 đạt exit 0: deploy v1 -> v2 -> rollback v1 trên Compose production/DB riêng; schema không tương thích bị từ chối; ID/hash/tài khoản giữ nguyên; TLS localhost có verify, internal route trả 404. Lượt đầu lỗi in Unicode Windows được giữ là lượt lỗi, không tính PASS.
+- [x] Backup local mới ngày 2026-11-30: backups/echo-20261130T102934320225-audio-rental.erbackup, 70,77s, authenticated encryption/checksum/inventory verify đạt. Giữ 8 tài khoản, 1 đơn, 51 sản phẩm/128 unit và 35 ảnh; schema 0003/0005/0001. Các dịch vụ sau backup healthy. Key nằm riêng trong .secrets, không nằm trong archive/Git.
+- [x] Restore chính snapshot local mới vào echo-restore-main-bde01cee ngày 2026-11-30 đạt: toàn bộ counts/revisions và hash ảnh khớp, admin cũ đăng nhập/identity đúng, catalog hoạt động, internal route bị chặn. RTO 52,42s. Môi trường restore dừng sau kiểm tra, dữ liệu gốc không thay đổi. Bằng chứng ảnh private/Saga pending đầy đủ vẫn tham chiếu rehearsal ngày 2026-11-29.
+- [ ] Chưa nghiệm thu GitHub Actions từ xa, server/domain/TLS công khai, reboot server, đích backup ngoài máy và lịch backup server. Các việc này cần môi trường bên ngoài; tiếp tục các việc local độc lập.
+
+## Đợt ổn định ứng dụng 2026-11-28 — nghiệm thu local ngày 2026-11-30
 
 - [x] Baseline: `.venv\Scripts\python infrastructure/scripts/verify_regression.py` — 12 phiên, 0 phiên lỗi; 74 test backend/policy/security + 44 frontend = 118 test đạt, 4 recovery và 9 migration checks đạt; build đạt. Chỉ dùng làm mốc trước sửa, không dùng để chứng minh tính năng mới.
 
@@ -17,26 +30,34 @@ Yêu cầu đầy đủ: infrastructure/requirements-stabilization.txt. Đây l�
 - [x] 2026-11-29: thêm API/UI khách hàng chỉ đọc, phân trang server mặc định 20/cap 100, lịch sử và chẩn đoán Saga; kho ảnh bền vững/upload kiểm tra nội dung, giữ nguyên ảnh cũ. 8 test mới (7 Rental integration + 1 Equipment pagination) đạt; dataset 215 dòng, aggregate, quyền sở hữu và ảnh được kiểm chứng. Migration replay/drift: 9/9 đạt. Frontend sau phân trang: 57/57 đạt; build đạt.
 - [x] 2026-11-29: 2 test health/correlation đạt; metrics nội bộ yêu cầu service token, màn hình health yêu cầu ADMIN. 3 test snapshot encryption/tamper/traversal/refuse live restore đạt; đây chưa thay thế restore thực.
 - [x] 2026-11-29: `check_production.py` đạt Compose/version/không publish backend-DB/TLS có xác minh certificate tự ký riêng/redirect HTTP/chặn internal route. Chỉ là smoke test cấu hình local, không phải server thật.
-- [ ] Đang chạy browser mở rộng trên 4 viewport; desktop và laptop đã đạt 8/8 mỗi viewport trong lượt hiện tại, chưa chốt tổng cho đến khi toàn bộ chạy xong. Các lỗi harness đã phát hiện: chờ kết quả tìm kiếm, locator select và fixture quá hạn vi phạm end>start; đã sửa harness, không sửa quy tắc nghiệp vụ để làm test xanh.
-- [ ] Công cụ backup/restore, log/rotation, cấu hình release và CI đã có mã; chưa tích tổng trước khi chạy kiểm chứng đầy đủ. Chưa chạy Actions trên GitHub, chưa triển khai server thật.
+- [x] Browser mở rộng đã chốt 40/40 ngày 2026-11-30. Các lượt 8/8 trước đó chỉ là lịch sử trung gian. Các lỗi harness đã phát hiện: chờ kết quả tìm kiếm, locator select và fixture quá hạn vi phạm end>start; đã sửa harness, không sửa quy tắc nghiệp vụ để làm test xanh.
+- [x] Công cụ backup/restore, log/rotation, production/TLS và release/rollback đã kiểm chứng local. Workflow CI đã có mã và các lệnh được kiểm chứng local; Actions từ xa/server thật vẫn chưa nghiệm thu, được giữ mở tại giai đoạn 7.
 - [x] 2026-11-29: browser E2E thực 32/32 trên desktop/laptop/tablet/mobile, 8 kịch bản mỗi viewport. Hai kịch bản bổ sung quản trị kho/health/diagnostics và explicit resend đã đạt riêng desktop; đang đưa vào lượt cuối 40 case sau cập nhật.
 - [x] 2026-11-29: `backup/rehearsal.py` khôi phục thành công project riêng echo-restore-506085f63a. Đối chiếu toàn bộ số dòng/revision ba DB, checksum archive và hash mọi file; tải lại ảnh sản phẩm tùy chỉnh và ảnh bằng chứng có quyền đúng; Saga BOOKING đang chờ phục hồi đúng một Item/reservation. RTO services-ready 58,08s; đến khi xác minh phục hồi nghiệp vụ 70,56s. Không ghi đè môi trường đang dùng. Các lần đầu phát hiện/sửa thiếu volume, test secret restore và network edge của Gateway; chưa tính các lần đó là đạt.
 - [x] Giai đoạn 5 — công cụ backup/restore local: snapshot khi dừng ingress/writer/worker, mã hóa AES-GCM/key riêng, manifest/hash, retention chỉ sau verify, restore project mới và kiểm tra phục hồi thực. Đích offsite và lịch chạy trên server chưa được triển khai thực; RPO 24h vẫn là mục tiêu, không phải kết quả đã đo.
 - [x] 2026-11-29: lượt hồi quy sau sửa harness đạt 14/14 phiên, 0 phiên lỗi; 93 backend/policy/security + 57 frontend = 150 case duy nhất lúc chạy, không cộng 12 case Equipment được lặp trong phiên workers. Workers: 15/15 (12 API cũ + 3 replay mới) với hai worker Rental/Equipment; worker phụ Rental loại PAYMENT/DEBT/CANCEL và financial housekeeping. Recovery 4/4, migration 9/9; build đạt. Lần trước thất bại do dùng chung account có công nợ giữa các bài mới và stdout Windows cp1252; đã tách account, không xóa công nợ, cấu hình UTF-8 và chạy lại đạt.
-- [x] 2026-11-29: đo tải 10/25/50/100 VU, lượt đầu 185 intent/185 order duy nhất, 0 overlap và 0 intent chưa kết thúc; 0 lỗi/timeout ở cả 4 mức. P95 lần lượt 187 / 1719 / 5484 / 14235 ms. Login đang giữ connection trong lúc Argon2; đã đưa đọc account ra giao dịch ngắn, giới hạn hash jobs=4, giữ tham số hash. Lượt đo lại đủ bốn mức cũng đạt đối chiếu 185/185; ở 100 VU RPS 21,10→34,87, P95 14235→11203 ms, mean 5969,59→2693,38 ms. Đây là burst có đăng nhập, chưa phải cam kết 100 người dùng đáp ứng nhanh trên server thật. Sẽ chạy hồi quy cuối sau tối ưu auth.
+- [x] 2026-11-29: đo tải 10/25/50/100 VU, lượt đầu 185 intent/185 order duy nhất, 0 overlap và 0 intent chưa kết thúc; 0 lỗi/timeout ở cả 4 mức. P95 lần lượt 187 / 1719 / 5484 / 14235 ms. Login đang giữ connection trong lúc Argon2; đã đưa đọc account ra giao dịch ngắn, giới hạn hash jobs=4, giữ tham số hash. Lượt đo lại đủ bốn mức cũng đạt đối chiếu 185/185; ở 100 VU RPS 21,10→34,87, P95 14235→11203 ms, mean 5969,59→2693,38 ms. Đây là burst có đăng nhập, chưa phải cam kết 100 người dùng đáp ứng nhanh trên server thật. Hồi quy đầy đủ sau tối ưu auth đã đạt ngày 2026-11-29; lượt cuối ngày 2026-11-30 đang chạy.
 - [x] 2026-11-29: thêm timing SQL không lưu query/parameters, cap/window 10.000 mẫu/5 phút; 14 test infra/observability sau tối ưu auth đạt. Snapshot tests mở rộng: 5/5 đạt, gồm retention không xóa backup project khác/legacy/partial và từ chối chính sách xóa sạch. File .erbackup chỉ được công bố sau verify, tên có project và microseconds; 2 case retention mới chưa nằm trong con số 150 của lượt trước.
-- [ ] Phần nghiệm thu mở rộng của A/B: browser với mất response/hết phiên giữa thao tác; hồi quy cuối toàn bộ/restart/handover-return sau các thay đổi mới. Chưa dùng baseline cũ để tích mục này.
-- [ ] Giai đoạn 1: baseline; ID thao tác ổn định/phục hồi; giỏ cập nhật từ backend và bảo vệ báo giá; giờ Việt Nam thống nhất.
-- [ ] Giai đoạn 2: HTTP 401 tập trung, 403 không đăng xuất, phục hồi thao tác theo tài khoản không tự gửi lại.
-- [ ] Giai đoạn 3: khách hàng; phân trang/tìm/lọc; chi tiết Saga; ảnh và các thao tác quản trị thuộc phạm vi.
-- [ ] Giai đoạn 4: browser E2E thực trên môi trường riêng, desktop/laptop/tablet/mobile và tình huống lỗi.
+- [x] Phần nghiệm thu mở rộng của A/B: test desktop mới đã đạt lost-response/hết phiên/restart/bàn giao rồi trả sớm với cùng payload/ID; đã sửa lỗi frontend chặn RETURN sau khi HANDOVER đã hoàn tất. Bản sửa có 66 test frontend đạt; đang chạy hồi quy toàn bộ và bốn viewport. Lịch sử trước đó: browser với mất response/hết phiên giữa thao tác; hồi quy cuối toàn bộ/restart/handover-return sau các thay đổi mới. Chưa dùng baseline cũ để tích mục này.
+- [x] Giai đoạn 1: baseline; ID thao tác ổn định/phục hồi; giỏ cập nhật từ backend và bảo vệ báo giá; giờ Việt Nam thống nhất. Unit/API và browser fault/restart đã có bằng chứng, không dùng baseline thay nghiệm thu mới.
+- [x] Giai đoạn 2: HTTP 401 tập trung, 403 không đăng xuất, phục hồi thao tác theo tài khoản không tự gửi lại; kiểm tra late-response/đổi phiên và explicit resend sau restart đạt.
+- [x] Giai đoạn 3: khách hàng; phân trang/tìm/lọc; chi tiết Saga; ảnh và các thao tác quản trị thuộc phạm vi. Dataset >200, quyền sở hữu, upload/ảnh bền vững và API/UI đã đạt.
+- [x] Giai đoạn 4: browser E2E thực trên môi trường riêng, 40/40 trên desktop/laptop/tablet/mobile và tình huống lỗi. Không dùng test mock frontend để thay bằng chứng browser thật.
 - [x] Giai đoạn 5: backup nhất quán DB/ảnh, checksum/retention/mã hóa; restore riêng và đối chiếu dữ liệu đã đạt như bằng chứng phía trên.
-- [ ] Giai đoạn 6: log/correlation/rotation, health/worker/cảnh báo, đo tải và kiểm thử hai worker.
-- [ ] Giai đoạn 7: production riêng, chuẩn bị Linux/server, CI, version/release/migration/rollback.
-- [ ] Giai đoạn 8: đồng bộ tài liệu, hồi quy cuối, phân loại đã đạt/chưa nghiệm thu/chưa làm/bị chặn/tạm hoãn.
+- [x] Giai đoạn 6 trong phạm vi local: log/correlation/rotation, health/worker/ngưỡng cảnh báo ADMIN, đo 10/25/50/100 VU, tối ưu hash/login và kiểm thử hai worker nghiệp vụ. Chưa có kênh cảnh báo ngoài hệ thống hoặc số đo server thật.
+- [ ] Giai đoạn 7 tổng: chưa đủ môi trường nghiệm thu vận hành công khai.
+  - [x] Production Compose riêng/version tags, migration có khóa, TLS local/redirect/private routes đã kiểm chứng.
+  - [x] Release v1/v2/rollback v1 và từ chối schema không tương thích trên môi trường production riêng đạt 2026-11-30.
+  - [x] Workflow CI đã có các bước build/regression/browser/restore/release, dùng secret và DB riêng; các lệnh đang được kiểm chứng local.
+  - [x] Hướng dẫn Linux, firewall, secret, domain/certificate, backup, cập nhật và xử lý sự cố đã có trong docs/operations.md.
+  - [ ] Chạy Actions từ GitHub và triển khai/kiểm tra server-domain-HTTPS-reboot từ mạng ngoài: chưa có môi trường/quyền truy cập.
+  - [ ] Cài lịch backup và đích offsite thực trên server: chưa có đích do người vận hành cung cấp.
+- [x] Giai đoạn 8 trong phạm vi local: đồng bộ tài liệu, hồi quy cuối sau sửa các lỗi được tìm thấy, 201 case duy nhất + 4 recovery/9 migration checks, checklist và phân loại các việc còn lại. Không tuyên bố nghiệm thu server công khai hoặc toàn bộ yêu cầu ngoài phạm vi.
 - [ ] Triển khai server thực: chưa có thông tin server/domain, không mua hay chuyển dữ liệu tự động; tiếp tục các việc độc lập.
 
 ## Rà soát hiện trạng ngày 2026-11-28
+
+Snapshot lịch sử lúc bắt đầu rà soát; các ô trong phần này giữ nguyên. Tiến độ hiện tại xem phần cập nhật 2026-11-30 và các mục 1–12 phía dưới.
 
 Phạm vi: rà mã nguồn và các phần cần hoàn thiện trước bàn giao; không triển khai tính năng mới trong lượt rà này. Kết quả mới: 44 test frontend, 20 test policy/security đạt; kiểm tra Gateway danh mục/tìm kiếm, bộ seed 35/96 và 35 ảnh SVG đạt. Không tạo báo cáo file. Các dòng số báo cáo cũ chỉ là lịch sử, không phải tài liệu đang còn lưu.
 
@@ -78,8 +99,8 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 ## 1. Idempotency và phục hồi lỗi mạng
 
 - [ ] Hoàn thành mục 1.
-- [ ] Rà soát cách tạo, lưu và tái sử dụng `operation_id` trên frontend và backend.
-- [ ] Giữ nguyên ID khi thử lại cùng một thao tác sau lỗi mạng; chỉ tạo ID mới cho ý định nghiệp vụ mới.
+- [x] Rà soát cách tạo, lưu và tái sử dụng `operation_id` trên frontend và backend.
+- [x] Giữ nguyên ID khi thử lại cùng một thao tác sau lỗi mạng; chỉ tạo ID mới cho ý định nghiệp vụ mới.
 - [ ] Kiểm thử tạo đơn và gia hạn khi service đã xử lý nhưng phản hồi bị mất.
 - [ ] Kiểm thử bàn giao và trả thiết bị khi phản hồi bị mất hoặc service restart giữa thao tác.
 - [ ] Kiểm thử hủy đơn khi thao tác liên quan đang chờ đối soát.
@@ -110,34 +131,34 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 
 - [ ] Hoàn thành mục 3.
 - [ ] Đối chiếu toàn bộ màn hình CUSTOMER/ADMIN với phạm vi yêu cầu ban đầu.
-- [ ] Bổ sung API và màn hình danh sách/tìm kiếm khách hàng cơ bản.
-- [ ] Cho phép ADMIN xem đơn thuê và công nợ theo khách hàng.
-- [ ] Hoàn thiện phân trang, tìm kiếm và lọc các danh sách cần thiết.
-- [ ] Hiển thị chi tiết thao tác đang lỗi, trạng thái retry và thông tin phù hợp với từng vai trò.
+- [x] Bổ sung API và màn hình danh sách/tìm kiếm khách hàng cơ bản.
+- [x] Cho phép ADMIN xem đơn thuê và công nợ theo khách hàng.
+- [x] Hoàn thiện phân trang, tìm kiếm và lọc các danh sách cần thiết.
+- [x] Hiển thị chi tiết thao tác đang lỗi, trạng thái retry và thông tin phù hợp với từng vai trò.
 - [ ] Cho khách tiếp tục phiên thanh toán công nợ đang hoạt động khi phiên còn hợp lệ.
-- [ ] Kiểm tra phân quyền, quyền sở hữu và việc không lộ mã/UUID thiết bị vật lý cho CUSTOMER.
+- [x] Kiểm tra phân quyền, quyền sở hữu và việc không lộ mã/UUID thiết bị vật lý cho CUSTOMER.
 - [ ] Kiểm thử giao diện/API liên quan và lưu báo cáo mới.
 
 **Điều kiện hoàn thành:** CUSTOMER và ADMIN thực hiện được các nghiệp vụ thuộc phạm vi trên giao diện, không cần gọi API thủ công. Không bổ sung chat, khuyến mại, đánh giá hoặc chức năng ngoài phạm vi ban đầu.
 
-**Ghi chú/bằng chứng:** Chưa xử lý trong checklist này.
+**Ghi chú/bằng chứng:** Khách hàng chỉ đọc, aggregate, phân trang mặc định 20/tối đa 100, lọc/tìm/sort, diagnostics Saga và ảnh đã triển khai/kiểm thử. Các nội dung đã hẹn đợt sau giữ mở.
 
 ## 4. Kiểm thử toàn bộ quy trình trên trình duyệt
 
 - [ ] Hoàn thành mục 4.
 - [x] Kiểm thử đăng ký, đăng nhập, đăng xuất và route guard. Hoàn thành 2026-11-27: 14 test frontend ở 48.md và browser với API thật ở 50.md; trang auth riêng, chỉ hiện shell sau đăng nhập.
-- [ ] Kiểm thử chọn thiết bị, lịch thuê, giỏ và tạo đơn.
+- [x] Kiểm thử chọn thiết bị, lịch thuê, giỏ và tạo đơn.
 - [ ] Kiểm thử gia hạn, hủy và hiển thị trạng thái hoàn tiền.
-- [ ] Kiểm thử ADMIN quản lý thiết bị, bàn giao, thay thế và điều chỉnh hạn trả.
-- [ ] Kiểm thử trả toàn bộ, hỏng/mất, upload và truy cập ảnh bằng chứng.
+- [x] Kiểm thử ADMIN quản lý thiết bị, bàn giao, thay thế và điều chỉnh hạn trả.
+- [x] Kiểm thử trả toàn bộ, hỏng/mất, upload và truy cập ảnh bằng chứng.
 - [ ] Kiểm thử công nợ, tiếp tục thanh toán và tải PDF.
-- [ ] Kiểm thử nhập sai, mất mạng, bấm lặp và không đủ quyền.
-- [ ] Kiểm tra các luồng chính trên desktop và điện thoại.
+- [x] Kiểm thử nhập sai, mất mạng, bấm lặp và không đủ quyền.
+- [x] Kiểm tra các luồng chính trên desktop và điện thoại.
 - [ ] Lưu bằng chứng và báo cáo, ghi rõ bước nào dùng IPN mô phỏng.
 
 **Điều kiện hoàn thành:** từng luồng CUSTOMER/ADMIN có kết quả browser E2E trong môi trường đã nêu. Giao dịch VNPAY Sandbox thật phải có bằng chứng riêng ở mục 5; API tests không thay thế browser E2E.
 
-**Ghi chú/bằng chứng:** Đã có kiểm tra browser một phần ở các báo cáo trước; chưa đủ để tích mục này.
+**Ghi chú/bằng chứng:** Browser 40/40 trên bốn viewport đã đạt trong phạm vi local của đợt này; dùng TESTONLY và fixture có kiểm soát cho các điều kiện đầu vào đã mô tả trong docs/testing/README.md. Các nội dung ngoài phạm vi vẫn để mở, không dùng kết quả này để nghiệm thu dịch vụ bên ngoài.
 
 ## 5. Nghiệm thu VNPAY Sandbox thật
 
@@ -158,9 +179,9 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 ## 6. Cấu hình production và bảo mật khi đưa lên web
 
 - [ ] Hoàn thành mục 6.
-- [ ] Tạo cấu hình production riêng, giữ cấu hình local sử dụng được.
+- [x] Tạo cấu hình production riêng, giữ cấu hình local sử dụng được.
 - [ ] Cấu hình tên miền, HTTPS, proxy và các URL callback.
-- [ ] Quản lý secrets và RSA keys riêng cho môi trường server, không đưa vào Git/image/log.
+- [x] Quản lý secrets và RSA keys riêng cho môi trường server, không đưa vào Git/image/log.
 - [ ] Rà soát địa chỉ IP gửi VNPAY và cách nhận IP qua reverse proxy đáng tin cậy; xử lý giá trị `127.0.0.1` đang dùng trong gateway.
 - [ ] Kiểm tra API nội bộ và database không bị công khai ra Internet.
 - [ ] Kiểm tra phân quyền ảnh bằng chứng, JWT và giới hạn request/rate limit ở môi trường public.
@@ -189,58 +210,58 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 ## 8. Backup và khôi phục
 
 - [ ] Hoàn thành mục 8.
-- [ ] Viết script backup ba database.
-- [ ] Backup private evidence volume cùng metadata liên quan.
+- [x] Viết script backup ba database.
+- [x] Backup private evidence volume cùng metadata liên quan.
 - [ ] Lưu bản sao ngoài server chạy ứng dụng.
 - [ ] Chốt lịch chạy, thời gian giữ bản sao và mức mất dữ liệu/thời gian khôi phục chấp nhận được.
-- [ ] Theo dõi kết quả backup và phát hiện backup thất bại.
-- [ ] Khôi phục thử vào môi trường riêng, không ghi đè dữ liệu đang vận hành.
+- [x] Theo dõi kết quả backup và phát hiện backup thất bại.
+- [x] Khôi phục thử vào môi trường riêng, không ghi đè dữ liệu đang vận hành.
 - [ ] Đối chiếu đơn, giao dịch, chứng từ và ảnh sau khôi phục; lưu báo cáo.
 
 **Điều kiện hoàn thành:** có bản backup sử dụng được và bằng chứng restore thành công. Volume Docker trên cùng server chưa thay thế backup.
 
-**Ghi chú/bằng chứng:** Hiện có volume lưu dữ liệu; chưa có quy trình backup/restore được nghiệm thu.
+**Ghi chú/bằng chứng:** snapshots.py và rehearsal.py đã backup/restore project riêng, đối chiếu counts/revisions/hash ảnh và phục hồi Saga; retention 7 daily/4 weekly được kiểm thử, mã hóa/key riêng. Đích offsite/lịch server vẫn chưa được cấu hình thực.
 
 ## 9. Theo dõi vận hành
 
 - [ ] Hoàn thành mục 9.
-- [ ] Bổ sung log có operation ID và thông tin lỗi đủ để điều tra, không chứa bí mật.
-- [ ] Cấu hình xoay vòng/giới hạn dung lượng log.
-- [ ] Theo dõi health service, database và dung lượng ổ đĩa.
+- [x] Bổ sung log có operation ID và thông tin lỗi đủ để điều tra, không chứa bí mật.
+- [x] Cấu hình xoay vòng/giới hạn dung lượng log.
+- [x] Theo dõi health service, database và dung lượng ổ đĩa.
 - [ ] Theo dõi Saga/payment/refund bị treo hoặc retry kéo dài.
-- [ ] Bổ sung thông tin vận hành cần thiết trên màn hình ADMIN.
+- [x] Bổ sung thông tin vận hành cần thiết trên màn hình ADMIN.
 - [ ] Cấu hình cách cảnh báo phù hợp và kiểm thử tình huống lỗi thực tế.
 - [ ] Lưu hướng dẫn xử lý sự cố và báo cáo kiểm thử.
 
 **Điều kiện hoàn thành:** phát hiện được service lỗi, giao dịch treo và ổ đĩa gần đầy; quản trị viên có đủ thông tin để xử lý.
 
-**Ghi chú/bằng chứng:** Healthcheck và màn hình operation cơ bản đã có; chưa đủ để tích mục vận hành hoàn chỉnh.
+**Ghi chú/bằng chứng:** Health/admin diagnostics, log JSON/correlation/rotation, ngưỡng lỗi/đĩa/worker/Saga/backup và hướng dẫn xử lý đã được kiểm thử local. Không triển khai giám sát nghiệp vụ bị tạm hoãn hoặc kênh thông báo bên ngoài.
 
 ## 10. Đo tải và điều chỉnh tài nguyên
 
-- [ ] Hoàn thành mục 10.
-- [ ] Xác định các kịch bản và mức tải cần phục vụ.
-- [ ] Viết bài kiểm thử nhiều khách xem danh mục, xem khả dụng và tạo đơn.
-- [ ] Kiểm thử tranh thiết bị đồng thời dưới tải và kiểm tra tính đúng của dữ liệu.
-- [ ] Đo thời gian phản hồi, tỷ lệ lỗi, CPU/RAM và số kết nối PostgreSQL.
-- [ ] Điều chỉnh giới hạn tài nguyên, worker và connection pool dựa trên số liệu.
-- [ ] Chạy lại sau điều chỉnh và lưu báo cáo so sánh.
-- [ ] Ghi rõ tải đã đo được và giới hạn của môi trường đo.
+- [x] Hoàn thành mục 10.
+- [x] Xác định các kịch bản và mức tải cần phục vụ.
+- [x] Viết bài kiểm thử nhiều khách xem danh mục, xem khả dụng và tạo đơn.
+- [x] Kiểm thử tranh thiết bị đồng thời dưới tải và kiểm tra tính đúng của dữ liệu.
+- [x] Đo thời gian phản hồi, tỷ lệ lỗi, CPU/RAM và số kết nối PostgreSQL.
+- [x] Điều chỉnh giới hạn tài nguyên, worker và connection pool dựa trên số liệu.
+- [x] Chạy lại sau điều chỉnh; số liệu so sánh in terminal và ghi tại phần cập nhật, không tạo báo cáo file.
+- [x] Ghi rõ tải đã đo được và giới hạn của môi trường đo.
 
 **Điều kiện hoàn thành:** có số liệu thực tế về sức tải; không suy diễn concurrency test nhỏ hoặc Docker healthy thành số người dùng hệ thống chịu được.
 
-**Ghi chú/bằng chứng:** Đã có kiểm thử tranh chấp nghiệp vụ; chưa có load test định lượng.
+**Ghi chú/bằng chứng:** Đã đo 10/25/50/100 VU trên project test, đối chiếu 185 intent/185 order, 0 overlap, không còn intent load treo sau drain. Sau tối ưu giao dịch đọc/hash login, 100 VU P95 11,203s, RPS 34,87; 50 VU chạy riêng P95 3,907s, RPS 46,12, 0 lỗi/timeout. CPU/RAM/DB/SQL timing lấy mẫu terminal; không cam kết sức tải server thật. Không tăng replica financial worker.
 
 ## 11. Cập nhật phiên bản và kiểm thử tự động
 
 - [ ] Hoàn thành mục 11.
 - [ ] Thêm CI chạy các kiểm thử/build phù hợp và lưu kết quả.
-- [ ] Quản lý phiên bản image và cấu hình triển khai để tái lập được.
-- [ ] Tách/kiểm soát bước chạy migration khi cập nhật hoặc tăng số replica.
-- [ ] Rà soát worker khi tăng replica, kiểm chứng không xử lý trùng.
-- [ ] Viết quy trình cập nhật và quay lại phiên bản ứng dụng trước khi có lỗi.
-- [ ] Kiểm chứng tương thích schema khi rollback ứng dụng; không tự downgrade/xóa DB.
-- [ ] Xử lý các cách dùng thư viện đang có cảnh báo deprecation trong phạm vi cần thiết.
+- [x] Quản lý phiên bản image và cấu hình triển khai để tái lập được.
+- [x] Tách/kiểm soát bước chạy migration khi cập nhật hoặc tăng số replica.
+- [x] Rà soát worker khi tăng replica, kiểm chứng không xử lý trùng.
+- [x] Viết quy trình cập nhật và quay lại phiên bản ứng dụng trước khi có lỗi.
+- [x] Kiểm chứng tương thích schema khi rollback ứng dụng; không tự downgrade/xóa DB.
+- [x] Rà soát deprecation: chuyển root_path sang tham số Uvicorn; cảnh báo transport HTTPX của TestClient trong test cũ còn được ghi nhận, không che warning hoặc đổi transport ngoài phạm vi.
 - [ ] Chạy thử quy trình và lưu báo cáo.
 
 **Điều kiện hoàn thành:** có thể cập nhật theo quy trình đã kiểm chứng, bảo toàn dữ liệu và có cách phục hồi khi bản mới lỗi.
@@ -250,15 +271,15 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 ## 12. Tài liệu và nghiệm thu cuối
 
 - [ ] Hoàn thành mục 12.
-- [ ] Cập nhật kiến trúc, sơ đồ database và tài liệu API theo mã nguồn cuối.
-- [ ] Đối chiếu các bảng đang hợp nhất với yêu cầu ban đầu và cách trình bày/nghiệm thu đồ án.
-- [ ] Cập nhật hướng dẫn chạy local, production, secrets, backup, cập nhật và xử lý sự cố.
+- [x] Cập nhật kiến trúc, sơ đồ database và tài liệu API theo mã nguồn cuối.
+- [x] Đối chiếu các bảng đang hợp nhất với yêu cầu ban đầu và cách trình bày/nghiệm thu đồ án.
+- [x] Cập nhật hướng dẫn chạy local, production, secrets, backup, cập nhật và xử lý sự cố.
 - [ ] Hoàn thiện kịch bản demo CUSTOMER/ADMIN và dữ liệu demo phù hợp.
-- [ ] Chạy regression cuối trên phiên bản được bàn giao.
+- [x] Chạy regression cuối trên phiên bản được bàn giao.
 - [ ] Kiểm thử trên server, gồm các điều kiện nghiệm thu VNPAY thực tế ở mục 5.
 - [ ] Kiểm tra mục lục, số thứ tự, nội dung và việc loại bí mật khỏi báo cáo kiểm thử.
-- [ ] Lập danh sách rõ phần đạt, chưa đạt, giới hạn môi trường và việc cần bàn giao tiếp.
-- [ ] Cập nhật toàn bộ checkbox và bằng chứng trong file này theo kết quả thực tế.
+- [x] Lập danh sách rõ phần đạt, chưa đạt, giới hạn môi trường và việc cần bàn giao tiếp.
+- [x] Cập nhật toàn bộ checkbox và bằng chứng trong file này theo kết quả thực tế.
 
 **Điều kiện hoàn thành:** mã nguồn, cấu hình triển khai, tài liệu, bản chạy và báo cáo khớp nhau. Chỉ tuyên bố hoàn thành toàn bộ khi đủ điều kiện nghiệm thu của yêu cầu gốc.
 
@@ -309,3 +330,13 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 | 2026-11-27 | Rút gọn auth theo ảnh mới: một card, hai tab, bỏ text phụ; xác nhận mật khẩu khi đăng ký | test-reports/52.md (15 test), 53.md (build/start), 54.md (browser); không tích hoàn thành các mục tổng ngoài phạm vi |
 | 2026-11-27 | Sửa theo đính chính: giữ phong cách xanh/form cũ, chỉ bỏ chữ thừa; bỏ thiết kế tím, tabs và trường xác nhận mới thêm | test-reports/55.md (14 test), 56.md (build/start), 57.md (browser); thay thế hướng thiết kế của dòng trước |
 | 2026-11-27 | Gom logo/form vào một khung chữ nhật, logo echo rent, thêm “chưa có tài khoản ?” dưới cùng | test-reports/58.md, 59.md, 60.md; hoàn thành thay đổi giao diện bổ sung |
+
+## Phân loại bàn giao ngày 2026-11-30
+
+- **Đã triển khai và kiểm thử local đạt:** các giai đoạn 1–6 trong phạm vi đợt ổn định và giai đoạn 8; bảo toàn dữ liệu khi migration/cập nhật; frontend 66, backend/policy/security 95, browser 40, recovery 4, migration 9; backup/restore, TLS và release/rollback cô lập đã có kết quả thực.
+- **Đã chuẩn bị nhưng chưa đủ điều kiện nghiệm thu bên ngoài:** production Compose, quy trình Linux/HTTPS/reboot, workflow GitHub Actions, công cụ offsite và hướng dẫn lịch backup server.
+- **Chưa triển khai thực:** đích offsite, lịch backup và kênh thông báo vận hành ngoài ứng dụng trên server; không có lịch hay dịch vụ bên ngoài được tạo tự động.
+- **Bị chặn bởi môi trường/quyền truy cập:** chưa có server/domain/certificate công khai hoặc một lần Actions từ xa được chạy trong phạm vi chat này. Không tự mua dịch vụ, push mã hoặc chuyển dữ liệu local.
+- **Tạm hoãn theo yêu cầu:** mục 2, mục 5 và các công việc liên quan đã thống nhất để đợt riêng; không tự chuyển sang làm sau giai đoạn 8.
+- **Giới hạn hiệu năng còn cần nghiệm thu server:** 100 VU trên máy test không lỗi nhưng P95 sau tối ưu vẫn 11,203s; đây là số đo burst có đăng nhập, không phải cam kết đáp ứng nhanh cho 100 người dùng thường xuyên.
+- **Lịch sử lỗi giữ nguyên:** fixture không chờ đủ trạng thái, lỗi stdout Windows, Docker chưa chạy và lỗi frontend chặn bước RETURN sau HANDOVER đã được ghi nhận; các lượt FAIL không bị đổi thành PASS. Kết quả đạt ở trên thuộc các lần chạy lại sau sửa, không cộng số lượt lặp vào số case duy nhất.
