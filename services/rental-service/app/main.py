@@ -36,3 +36,6 @@ def health(session=Depends(db)):
 
 from app.system_health import router as system_router
 app.include_router(system_router)
+
+from app.refund_projection import router as refund_projection_router
+app.include_router(refund_projection_router)

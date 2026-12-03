@@ -82,7 +82,8 @@ def test_distinct_duplicate_charge_creates_surplus_refund(setup):
     client.get('/vnpay/ipn', params=ipn_params(payment))
     refunds = session.scalars(select(Refund).where(Refund.payment_id == payment['id'])).all()
     assert len(refunds) == 1 and refunds[0].amount == 240000
-    assert refunds[0].status == 'PENDING'
+    assert refunds[0].status == 'AWAITING_BANK_INFO'
+    assert refunds[0].method == 'MANUAL_BANK_TRANSFER'
 
 
 def test_signed_wrong_amount_rejected(setup):
@@ -120,46 +121,22 @@ def test_refund_request_durable_and_idempotent(setup):
     a = client.post('/internal/refunds', headers={'X-Service-Token': settings.internal_token}, json=body)
     b = client.post('/internal/refunds', headers={'X-Service-Token': settings.internal_token}, json=body)
     assert a.status_code == 200 and a.json() == b.json()
-    assert a.json()['status'] == 'PENDING'
+    assert a.json()['status'] == 'AWAITING_BANK_INFO'
+    assert a.json()['method'] == 'MANUAL_BANK_TRANSFER'
     assert len(session.scalars(select(Refund).where(Refund.payment_id == payment['id'])).all()) == 1
 
 
-def test_refund_timeout_becomes_unknown_then_queries_before_any_resend(setup, monkeypatch):
-    import httpx
-    from sqlalchemy.orm import sessionmaker
+def test_manual_refund_never_sends_gateway_refund_or_autocompletes(setup,monkeypatch):
     from app import main
-    from common import runtime
-    from contextlib import contextmanager
-    from types import SimpleNamespace
-    client, session = setup
-    _, payment = create(client)
-    client.get('/vnpay/ipn', params=ipn_params(payment))
-    key = uuid.uuid4().hex
-    client.post('/internal/refunds', headers={'X-Service-Token': settings.internal_token}, json={'operation_id': key, 'payment_id': payment['id']}).raise_for_status()
-    factory = sessionmaker(bind=session.connection(), join_transaction_mode='create_savepoint', expire_on_commit=False)
-    monkeypatch.setattr(main, 'Session', factory)
-    # The outer rollback transaction retains the creation advisory xact lock.
-    # Reuse its PostgreSQL connection for the lock path; commit remains owned by
-    # the harness so no test rows escape rollback. Queries and locks are real PG.
-    class TestLockConnection:
-        def scalar(self, *args, **kwargs):
-            return session.connection().scalar(*args, **kwargs)
-        def execute(self, *args, **kwargs):
-            return session.connection().execute(*args, **kwargs)
-        def commit(self):
-            pass
-    @contextmanager
-    def lock_connection():
-        yield TestLockConnection()
-    monkeypatch.setattr(runtime, 'engine', SimpleNamespace(connect=lock_connection))
-    calls = []
-    def timeout(payment, transaction=None, refund=None):
-        calls.append('refund' if refund else 'query')
-        raise httpx.ReadTimeout('simulated gateway timeout')
-    monkeypatch.setattr(main, 'gateway_api', timeout)
-    main.reconcile_refund(key)
+    client,session=setup
+    _,payment=create(client);client.get('/vnpay/ipn',params=ipn_params(payment))
+    key=uuid.uuid4().hex
+    response=client.post('/internal/refunds',headers={'X-Service-Token':settings.internal_token},json={'operation_id':key,'payment_id':payment['id']})
+    assert response.status_code==200
+    calls=[]
+    monkeypatch.setattr(main,'gateway_api',lambda *a,**kw:calls.append(True))
+    main.reconcile_refund(key);main.reconcile_refund(key)
     session.expire_all()
-    assert session.get(Refund, key).status == 'UNKNOWN'
-    main.reconcile_refund(key)
-    assert calls == ['refund', 'query']
-    assert session.get(Refund, key).status != 'REFUNDED'
+    assert session.get(Refund,key).status=='AWAITING_BANK_INFO'
+    assert calls==[]
+    assert session.get(Refund,key).method=='MANUAL_BANK_TRANSFER'

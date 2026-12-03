@@ -41,7 +41,10 @@ try:
     step('rental','prepare',late,type_id)
     payment_id=step('rental','booked',late)
     step('equipment','expire',late+'-hold')
+    run('stop','rental')
     step('payment','ipn',payment_id)
+    step('payment','pre-refund',payment_id)
+    run('up','-d','--wait','rental')
     step('rental','late-refund',late)
     print('4 passed: REST recovery, Saga restart, paid event recovery, expired hold refund',flush=True)
 finally:

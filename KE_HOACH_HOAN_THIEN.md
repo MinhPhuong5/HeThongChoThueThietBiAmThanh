@@ -2,9 +2,79 @@
 
 > Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các nhiệm vụ cũ có chữ “lưu báo cáo” được hiểu là ghi kết quả terminal/checklist, không tạo lại tệp báo cáo. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
-Cập nhật: 2026-11-30.
+Cập nhật: 2026-12-03.
 
 File này theo dõi các công việc còn lại, dựa trên danh sách đã thống nhất trong chat. Tại thời điểm lập danh sách, hệ thống đã có bản chạy local, 75 test tự động đạt và 44 báo cáo kiểm thử. Những kết quả đó là nền tảng; không tự động chứng minh các hạng mục bên dưới đã hoàn thành.
+
+## Triển khai yêu cầu hoàn tiền thủ công ngày 2026-12-02 — đang thực hiện
+
+Yêu cầu đầy đủ: infrastructure/requirements-manual-refunds.txt. Thay đổi đã được người dùng cho phép: hoàn tiền mới do ADMIN chuyển khoản thủ công, không gọi VNPAY Refund API; phần thanh toán VNPAY vẫn tạm hoãn. Không reset/reseed, không tạo báo cáo Markdown. Đối chiếu ngày 03/12: DB local hiện đã ở Rental 0004 / Equipment 0007 / Payment 0002, vẫn 8 users / 51 sản phẩm / 128 unit / 35 ảnh; record triển khai local cũ chưa được cập nhật. Đang kiểm chứng và đồng bộ bộ image/bản local cuối cùng.
+
+- [x] Sửa ba lỗi sản phẩm trong source/test: giữ ID tạo mới và ID từng upload, GET xác minh trước thử lại, theo dõi nhiều ảnh, giữ ảnh thành công/ảnh đại diện; CREATE/UPDATE trùng tên trả 409 đúng constraint; rollback transaction; bộ lọc theo tab/tài khoản có một nguồn params.
+- [x] Equipment migration 0006 thêm registry ảnh; 0007 thêm unique nội dung theo sản phẩm, không sửa migration đã áp dụng. Không ghi đè ảnh cũ, retry cùng ID/content không tạo file/record mới.
+- [x] Kiểm thử mới giai đoạn 1: 3 API regression mới + 1 API ảnh cũ đạt 4/4; frontend 71/71 và build đạt; browser product-recovery 16/16 trên bốn viewport (4 kịch bản/viewport), exit 0. Chưa dùng số này để chứng minh refund mới đã hoạt động.
+- [ ] Các tình huống biên bổ sung upload/hết phiên/restart và hồi quy cuối sẽ tiếp tục ở giai đoạn 3/7.
+- [x] Giai đoạn 2, luồng chính: Payment 0002/Rental 0004, nghĩa vụ theo giao dịch thực thu, hủy giải phóng stock độc lập, quyền chủ khoản/ADMIN, claim độc quyền, snapshot, QR local, bằng chứng private, xác nhận idempotent, audit và giữ legacy review. API manual-refunds 15/15, cancellation 2/2, frontend 75/75 và build đạt; kiểm thử mở rộng addendum/migration/hồi quy đang chạy.
+- [x] Giai đoạn 3, browser luồng mới: product-recovery 16/16 và manual-refunds 8/8 trên desktop/laptop/tablet/mobile; gồm mất phản hồi, reload, hết phiên và restart Payment. Lượt toàn bộ sau thay đổi bổ sung đang chạy tiếp, chưa dùng các con số này thay kết quả hồi quy cuối.
+- [ ] Giai đoạn 4: backup mới, schedule installer/check/uninstall, offsite cấu hình/test riêng, restore bao gồm bằng chứng hoàn tiền; chưa cài lịch OS hoặc gửi dữ liệu ra ngoài máy.
+
+Xác minh 03/12: `scheduled_run.py` chạy tay thành công (không cài lịch OS), backup mới `echo-20261203T011102060582-audio-rental.erbackup`, AES-GCM/manifest/checksum và image pin hợp lệ, giữ 8 users / 1 order / 51 sản phẩm / 128 unit / 35 ảnh. Đã restore chính bản local này vào project riêng echo-restore-local-da886c5522, đối chiếu toàn bộ số dòng/revision/hash file, services-ready 42,36s; mọi container clone đã dừng, không ghi đè DB nguồn. Bản test có bằng chứng hoàn tiền không rỗng tiếp tục được nghiệm thu trong rehearsal cuối.
+- [x] Giai đoạn 5 trong phạm vi local: đo đủ chín kịch bản ở bốn mức trước/sau, tối ưu truy vấn khả dụng, kiểm tra intent/stock và công bố cả chỉ số xấu đi. SLO 100 VU/server thật chưa đạt, giữ mục riêng chưa hoàn thành bên dưới.
+- [x] Giai đoạn 6 trong phạm vi local (03/12): production Compose/TLS/private DB và volume hoàn tiền đã smoke test đạt; check_release.py exit 0, v1→v2→rollback tương thích, từ chối schema gateway cũ trước dừng writer, giữ user/hash/ID. CI đã gọi test manual-refund/legacy migration trong runner và browser/restore volume mới; remote Actions, server/domain/HTTPS công khai chưa nghiệm thu.
+- [ ] Giai đoạn 7: hồi quy cuối, tài liệu/checklist và nâng cấp local giữ nguyên dữ liệu.
+
+Hồi quy cuối 03/12 sau rebuild Payment: verify_regression.py đạt 16/16 phiên, 0 phiên lỗi (129 backend/policy/security duy nhất + 76 frontend = 205; không cộng 12 Equipment case được lặp khi thử hai worker). Recovery 4/4, migration/drift 9/9 và migration legacy 5/5 ghi riêng; build đạt. Outbox mới có 18 API/manual-refund tests đạt, bao gồm quota event mới/cũ; case đặt thuê từng quá 45s đã chạy lại đạt mà không tăng deadline. Browser 68 case và rehearsal có private refund evidence đang chạy, chưa tính là đạt trước kết quả thực.
+
+Kiểm thử bổ sung mất ACK COMMIT ngày 03/12 tái hiện 2 lỗi file trên fixture: ảnh sản phẩm và bằng chứng hoàn tiền có metadata đã commit nhưng bị nhánh cleanup xóa file khi commit() báo lỗi kết nối. Mỗi service có hai case trước/sau COMMIT: baseline 1 đạt/1 lỗi; không ảnh hưởng dữ liệu main. Fixture lỗi đã phục hồi đúng file giả từ bytes gốc, không xóa metadata/historical record. Đã sửa giữ file bất biến khi kết quả COMMIT chưa rõ để ledger/retry xác minh và tái sử dụng; chờ kiểm thử bản sửa. Không dùng lượt 205 trước bổ sung này để khẳng định 4 case mới đã đạt.
+
+Bổ sung kiểm chứng 02/12: API hoàn thủ công mở rộng đạt 16/16, gồm bổ sung bằng chứng có audit sau hoàn tất và trigger chống sửa/xóa nghĩa vụ/audit/file metadata. Migration legacy trên DB mới riêng đạt 5/5: giữ trường tài chính, đóng băng kết quả gateway chưa rõ, replay không nhân lịch sử, không drift và từ chối downgrade. Security/policy/backup/schedule unit đạt 31/31 bằng Python venv; frontend 75/75 và build đạt. Lượt runner 16 phiên đầu có 3 phiên FAIL: 1 assertion gateway cũ còn chờ PENDING và 2 phiên host dùng nhầm Python không có pytest; không phải lượt xanh. Assertion đã đổi theo hợp đồng mới, host tests chạy lại bằng venv đạt; sẽ chạy toàn bộ runner cuối. Script tải lần đầu lỗi setup KeyError do DTO public không lộ giá bồi thường; sửa fixture test, chưa ghi nhận số đo từ lượt lỗi.
+
+Backup trước nâng cấp local `echo-20261202T121243060267-audio-rental.erbackup` đã mã hóa/verify; đối chiếu 8 users, 1 order, 51 products, 128 units, 35 ảnh. Restore bản test có private refund evidence vào project riêng echo-restore-bde3da85b3 đạt toàn bộ row counts/revisions/hash, kiểm quyền HTTP ảnh private và phục hồi BOOKING đúng một lần. RTO services 42,06s, nghiệp vụ 48,41s. Copy offsite mô phỏng cùng máy đạt checksum, không tích offsite thật. Script schedule Windows/systemd/cron đã có render/install/check/uninstall, ba unit checks đạt; Windows check xác nhận task chưa được cài. Không thay lịch OS.
+
+Lịch sử trong lượt này: runner baseline hoàn tất backend/policy/security/recovery/migration và frontend 66 đạt; bước build bị lẫn thay đổi frontend đang làm nên exit 1 (lỗi type index params), không gọi là một lượt baseline 14/14 xanh. Đã sửa type và build lại đạt; test mới ban đầu có sai locator/type RTL và một race route.abort trong harness, đã sửa và chạy lại. Upload đồng thời phát hiện chặn ASGI loop khi chờ DB lock; đã đưa toàn bộ giao dịch/file vào threadpool với session riêng, giải phóng khóa trước khi trả về loop; API concurrency và 16 browser sau sửa đều đạt. Không xóa các kết quả FAIL.
+
+### Đo tải tách kịch bản 02/12/2026
+
+Ghi nhận lỗi kiểm chứng 03/12: lượt runner sau khởi động lại Docker có 2 phiên FAIL (manual migration dùng container.Image/config digest không còn chạy được; một test React điều hướng vượt mốc đợi 1s khi chạy 16 môi trường JSDom song song). Không sửa lịch sử thành PASS. Đã sửa resolver image theo đúng platform manifest, cấm tự pull/build thay image khi migration/restore, thêm 2 unit case cho digest mất/tag đã chuyển; migration chạy lại 5/5 đạt. Giảm worker test frontend về 4, không đổi worker nghiệp vụ hay assertion; frontend đầy đủ 76/76 đạt. Lượt trước còn có lỗi thụt dòng assertion gateway do chỉnh test; đã sửa và gateway 10/10 đạt. Đang chạy lại runner và browser đầy đủ.
+
+Lượt lặp tiếp theo phát hiện một case đặt thuê chưa đạt khi backlog có hàng trăm event test giao lại lỗi. Đã bổ sung quota outbox (tối đa 20 event mới gần nhất + phần còn lại công việc cũ nhất, tổng 30), không xóa event cũ hoặc tăng worker tài chính; thêm kiểm thử bảo đảm cả mới/cũ được chọn. Chờ xác minh trace và chạy lại sau rebuild, chưa gọi lượt lỗi là đạt. Resolver image còn giữ nhánh Docker classic dùng digest chính xác đã chạy được; thêm test tương thích, không dùng tag mới thay image cũ.
+
+Đã chạy load_scenarios.py baseline và after, mỗi lượt 36 tổ hợp (9 kịch bản × 10/25/50/100 VU), 6.845 request, 0 lỗi hệ thống/timeout. Mỗi lượt 370 ý định BOOKING (185 đủ kho + 185 tranh một unit), 189 hoàn tất và 181 từ chối thiếu kho đúng nghiệp vụ; không overlap, không nhân order khi gửi lặp cùng ID. Không cộng lượt lặp thành test mới. Docker Desktop local 6 CPU, 8.327.901.184 bytes RAM; lấy mẫu CPU/RAM/DB/SQL/backlog, không phải server riêng.
+
+Bảng là **giá trị lớn nhất của P95 từng endpoint trong nhóm**, đơn vị ms; thứ tự 10 / 25 / 50 / 100 VU, không phải P95 gộp nhóm.
+
+| Kịch bản | Trước | Sau |
+|---|---|---|
+| Đăng nhập | 1844 / 4187 / 8922 / 15281 | 1531 / 3797 / 6891 / 13329 |
+| Danh mục | 141 / 468 / 1000 / 2750 | 156 / 375 / 922 / 3078 |
+| Tìm kiếm / chi tiết | 141 / 531 / 1047 / 2813 | 235 / 640 / 1015 / 3266 |
+| Khả dụng / báo giá | 203 / 484 / 1328 / 2937 | 110 / 375 / 1422 / 2797 |
+| Đặt thuê: quote / tiếp nhận | 203 / 625 / 1156 / 3547 | 187 / 703 / 1766 / 3015 |
+| Tranh thiết bị cuối | 297 / 859 / 2265 / 3219 | 281 / 516 / 1641 / 3391 |
+| Truy vấn ADMIN | 219 / 610 / 1516 / 3406 | 203 / 562 / 1297 / 3016 |
+| Danh sách / chi tiết hoàn | 281 / 907 / 2063 / 3891 | 187 / 531 / 1782 / 3218 |
+| Ảnh sản phẩm | 469 / 640 / 641 / 1406 | 391 / 406 / 750 / 1469 |
+
+Tối ưu: API availability dùng SQL COUNT và chỉ đọc hold còn hiệu lực, không tải toàn bộ Unit ORM hoặc expire/commit trên mỗi GET. Worker/transaction giữ chỗ vẫn xử lý expire và exclusion constraint như cũ; test hold đã xác nhận, lịch liền nhau và unit hỏng đạt, Equipment DB 7/7. Ở 100 VU availability median 1.188→609 ms, P95 2.937→2.797 ms; chưa đạt mục tiêu dưới 2s. Quote 2.312→2.125 ms. Không quy mọi dao động tải khác cho thay đổi này.
+
+Tách Saga: tiếp nhận đặt thuê 100 VU P95 2.891→2.688 ms; hoàn tất Saga P95 23.688→34.453 ms, đã chậm hơn trong lượt sau dù mọi ý định kết thúc và không trùng thiết bị. Worker xử lý bền vững theo đợt/khóa, dữ liệu test tích lũy trên máy dùng chung; chưa khẳng định nguyên nhân duy nhất hoặc tăng worker tài chính tùy tiện. SQL window 5 phút không là latency riêng từng request. Giữ nguyên Argon2/4 hash jobs, JWT/phân quyền và connection pool. Login enqueue 50/s trong Gateway test 200r/s/burst=5; production vẫn 5r/m/IP. Lượt burst tức thời trước đó bị Gateway từ chối ở 25 VU và đã dừng; không gọi là đạt.
+
+- [x] Đo đủ bốn mức/chín nhóm, phân tích/tối ưu/chạy lại và kiểm tra an toàn dưới tải.
+- [ ] Nghiệm thu SLO 100 VU/server thật: chưa đạt/chưa có server. API đọc ở 10–25 VU lượt sau dưới 1s; 50–100 VU có nhóm vượt mục tiêu. Burst đăng nhập 100 VU vẫn P95 13,329s. Cần số đo trên phần cứng đích và kế hoạch năng lực trước khi công bố phục vụ 100 người đồng thời.
+
+## Rà soát lại ngày 2026-12-02 — ngoài API VNPAY
+
+Phạm vi: kiểm tra và ghi nhận, chưa sửa mã ứng dụng. Các ca gây lỗi chỉ tạo dữ liệu riêng trong audio-rental-tests; không sửa sản phẩm/tài khoản/đơn của bản đang dùng. Git sạch trước rà soát. Không chạy lại toàn bộ 40 browser hoặc toàn bộ recovery/load trong lượt này; kết quả ngày 2026-11-30 giữ là lịch sử.
+
+- [x] Kiểm tra hiện tại: các service/DB/Gateway healthy; auth cùng origin/no-store qua Gateway đạt; frontend 66/66 và build đạt; policy/security/backup unit 25/25; Equipment/category 18/18 và stabilization 12/12. Tổng 121 test hiện có đạt. Các tình huống bổ sung dưới đây vẫn phát hiện lỗi, không suy ra test xanh là hết lỗi.
+- [ ] **P2 — Sửa tên sản phẩm trùng tên trả HTTP 500.** Đã tạo hai sản phẩm test rồi PUT tên sản phẩm thứ nhất bằng tên sản phẩm thứ hai: thực tế 500, mong đợi 409/thông báo trùng rõ ràng. services/equipment-service/app/main.py:150 commit không bắt IntegrityError như nhánh create. Cần rollback/catch lỗi unique và thêm regression cho UPDATE trùng tên.
+- [ ] **P2 — Tạo sản phẩm và upload ảnh lỗi bị lưu một phần, không retry được trong form.** Browser thật: file khai báo PNG nhưng nội dung sai làm upload trả 422; metadata sản phẩm đã được POST lưu trước đó (đếm được 1 dòng). Bấm Lưu lại tiếp tục POST tạo mới nên trả 409. frontend/src/admin.tsx:35 không giữ ID sản phẩm đã tạo khi upload thất bại. Cần giữ ID/chuyển sang cập nhật hoặc cho retry riêng ảnh và thông báo phần nào đã lưu; thêm test ảnh lỗi/mất mạng khi upload.
+- [ ] **P2 — Bộ lọc danh mục trong kho hiển thị sai sau reload.** Browser thật: chọn danh mục, reload; select hiển thị Tất cả (value rỗng) nhưng request /admin/types vẫn mang category_id đã lưu. frontend/src/admin.tsx:16 dùng state riêng categoryFilter trong khi usePage khôi phục params từ localStorage. Cần một nguồn trạng thái bộ lọc cho từng tab và kiểm tra reload/chuyển tab.
+- [ ] **Vận hành — backup hiện bị quá hạn.** /admin/system của bản cổng 8001 trả BACKUP_FAILED_OR_STALE; bản verified gần nhất tại 2026-11-30T10:30:46Z, ngưỡng 26 giờ. Chưa có lịch backup tự động/đích offsite hoạt động. Đây là cảnh báo tuổi backup, không kết luận archive hỏng; chưa tự chạy backup mới trong lượt rà soát.
+- [ ] **Hiệu năng cần cải thiện/nghiệm thu:** số đo gần nhất 100 VU có P95 11,203s, không đo lại tải ngày 2026-12-02. Chưa có SLO/số đo server thật để xác nhận khả năng phục vụ thực tế.
+- [ ] **Môi trường bên ngoài chưa nghiệm thu:** server/domain/HTTPS công khai, reboot và truy cập mạng khác, GitHub Actions từ xa, lịch backup/offsite/kênh cảnh báo ngoài ứng dụng.
+
+Ưu tiên sửa tiếp: lỗi lưu sản phẩm/ảnh một phần → lỗi UPDATE trùng tên → bộ lọc sau reload → lịch backup/offsite và kiểm tra sức tải server. Các ghi nhận đã đạt phía dưới vẫn giữ đúng ngày/lần chạy; phần chức năng quản trị được mở lại do các lỗi mới trên.
 
 ## Trạng thái kiểm chứng gần nhất — 2026-11-30
 
@@ -41,7 +111,7 @@ Yêu cầu đầy đủ: infrastructure/requirements-stabilization.txt. Đây l�
 - [x] Phần nghiệm thu mở rộng của A/B: test desktop mới đã đạt lost-response/hết phiên/restart/bàn giao rồi trả sớm với cùng payload/ID; đã sửa lỗi frontend chặn RETURN sau khi HANDOVER đã hoàn tất. Bản sửa có 66 test frontend đạt; đang chạy hồi quy toàn bộ và bốn viewport. Lịch sử trước đó: browser với mất response/hết phiên giữa thao tác; hồi quy cuối toàn bộ/restart/handover-return sau các thay đổi mới. Chưa dùng baseline cũ để tích mục này.
 - [x] Giai đoạn 1: baseline; ID thao tác ổn định/phục hồi; giỏ cập nhật từ backend và bảo vệ báo giá; giờ Việt Nam thống nhất. Unit/API và browser fault/restart đã có bằng chứng, không dùng baseline thay nghiệm thu mới.
 - [x] Giai đoạn 2: HTTP 401 tập trung, 403 không đăng xuất, phục hồi thao tác theo tài khoản không tự gửi lại; kiểm tra late-response/đổi phiên và explicit resend sau restart đạt.
-- [x] Giai đoạn 3: khách hàng; phân trang/tìm/lọc; chi tiết Saga; ảnh và các thao tác quản trị thuộc phạm vi. Dataset >200, quyền sở hữu, upload/ảnh bền vững và API/UI đã đạt.
+- [ ] Giai đoạn 3 được mở lại ngày 2026-12-02: có 3 lỗi quản trị sản phẩm/ảnh/bộ lọc đã tái hiện ở mục rà soát mới. Trước đó đã tích ngày 2026-11-30 với bằng chứng dataset >200, quyền sở hữu, API/UI; giữ các kết quả cũ là lịch sử, chưa nghiệm thu lại sau sửa.
 - [x] Giai đoạn 4: browser E2E thực trên môi trường riêng, 40/40 trên desktop/laptop/tablet/mobile và tình huống lỗi. Không dùng test mock frontend để thay bằng chứng browser thật.
 - [x] Giai đoạn 5: backup nhất quán DB/ảnh, checksum/retention/mã hóa; restore riêng và đối chiếu dữ liệu đã đạt như bằng chứng phía trên.
 - [x] Giai đoạn 6 trong phạm vi local: log/correlation/rotation, health/worker/ngưỡng cảnh báo ADMIN, đo 10/25/50/100 VU, tối ưu hash/login và kiểm thử hai worker nghiệp vụ. Chưa có kênh cảnh báo ngoài hệ thống hoặc số đo server thật.
@@ -114,18 +184,15 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 ## 2. Đối soát thanh toán và hoàn tiền
 
 - [ ] Hoàn thành mục 2.
-- [ ] Rà soát liên kết giữa payment, giao dịch gateway và từng yêu cầu refund.
-- [ ] Xác minh kết quả đối soát được áp dụng cho đúng giao dịch/yêu cầu hoàn tiền.
-- [ ] Bổ sung lịch retry và thông tin lần xử lý tiếp theo cho từng công việc khi cần.
-- [ ] Kiểm thử công việc cũ bị treo không ngăn công việc mới được xử lý.
-- [ ] Hoàn thiện trạng thái kết thúc cho giao dịch thất bại/hết hạn theo kết quả xác minh.
-- [ ] Bổ sung nhận diện và cảnh báo giao dịch cần đối soát.
-- [ ] Kiểm thử callback trùng, thu tiền thừa, refund timeout và phục hồi sau restart.
-- [ ] Lưu báo cáo kiểm thử và mô tả cách xử lý trường hợp chưa xác định được kết quả.
+- [ ] Đối soát thanh toán VNPAY: tạm hoãn; trạng thái kết thúc/retry/xác minh merchant thật theo mục 5.
+- [x] Quản lý nghĩa vụ hoàn thủ công, liên kết khoản thu thực tế; backend khóa amount, chống tạo nghĩa vụ trùng.
+- [x] CUSTOMER cung cấp ngân hàng; ADMIN tiếp nhận độc quyền, QR local, bằng chứng private và xác nhận thủ công chống trùng. Chưa rõ chuyển khoản giữ NEEDS_REVIEW, chỉ mở lại sau xác minh chưa chuyển.
+- [x] Kiểm thử API và browser các luồng mới bằng fixture riêng; không coi là bằng chứng ngân hàng đã chuyển tiền thật.
+- [ ] Kiểm chứng migration legacy và toàn bộ hồi quy/monitoring sau thay đổi; không retry gateway refund cũ và không cho hoàn thủ công legacy chưa rõ kết quả.
 
 **Điều kiện hoàn thành:** từng khoản thu/hoàn tiền truy được nguồn gốc và trạng thái; kết quả chưa rõ được giữ để đối soát, không tự coi là thành công. Nghiệm thu gateway thật được theo dõi riêng ở mục 5.
 
-**Ghi chú/bằng chứng:** Chưa xử lý trong checklist này.
+**Ghi chú/bằng chứng:** Yêu cầu 02/12/2026 thay hoàn tự động bằng MANUAL_BANK_TRANSFER. Không còn lấy refund gateway timeout/retry làm điều kiện cho khoản hoàn mới. Xem phần tiến độ đầu file và docs/MANUAL_REFUNDS.md; bằng chứng mới chỉ in terminal.
 
 ## 3. Màn hình và thao tác còn thiếu
 
@@ -169,12 +236,12 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 - [ ] Thực hiện giao dịch Sandbox thật cho gia hạn và công nợ gộp.
 - [ ] Xác minh callback/đối soát, amount, merchant, trạng thái đơn và chứng từ.
 - [ ] Kiểm chứng xử lý callback trùng và các kết quả không thành công phù hợp với Sandbox.
-- [ ] Thực hiện hủy/hoàn tiền và đối soát kết quả thực tế với merchant theo khả năng được cấp.
+- [ ] Nghiệm thu đối soát thanh toán thực tế với merchant (tiền thuê, gia hạn, công nợ); đang tạm hoãn.
 - [ ] Lưu báo cáo và mã tham chiếu an toàn; không lưu secret, mật khẩu hoặc token vào báo cáo/Git.
 
-**Điều kiện hoàn thành:** kết quả thu/hoàn tiền được xác minh và khớp dữ liệu merchant. Chỉ tạo URL, browser redirect hoặc callback mô phỏng không đủ để tích hoàn thành.
+**Điều kiện hoàn thành:** kết quả thu tiền được xác minh và khớp dữ liệu merchant. Chỉ tạo URL, browser redirect hoặc callback mô phỏng không đủ để tích hoàn thành. Đã loại bỏ điều kiện VNPAY Refund API theo yêu cầu 02/12/2026; hoàn thủ công thuộc mục 2.
 
-**Đang chặn:** chưa có credentials và IPN HTTPS công khai. Người dùng trước đó xác nhận tiếp tục các phần độc lập. Nếu Sandbox hạn chế hoàn tiền, ghi rõ phần chưa nghiệm thu và giữ công việc đó chưa tích.
+**Tạm hoãn theo yêu cầu:** thanh toán Sandbox/IPN/đối soát chưa nghiệm thu, không yêu cầu credentials trong đợt này; không tích mục 5.
 
 ## 6. Cấu hình production và bảo mật khi đưa lên web
 

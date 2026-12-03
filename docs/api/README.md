@@ -36,7 +36,7 @@ Swagger: `/api/rental/docs`, `/api/equipment/docs`, `/api/payment/docs`. Các đ
 | POST /internal/payments | Tạo URL VNPAY với giá từ Rental |
 | GET /internal/payments/{id} | Trạng thái để Rental đối soát |
 | GET /vnpay/ipn | IPN chữ ký HMAC SHA512, amount và merchant check |
-| POST /internal/refunds; GET /internal/refunds/{id} | Nghĩa vụ hoàn tiền và đối soát |
+| POST /internal/refunds; GET /internal/refunds/{id} | Nghĩa vụ hoàn thủ công từ khoản thu đã xác minh; idempotent, không chuyển tiền |
 | GET /admin/payments, /admin/refunds | Theo dõi tài chính |
 
 Mutation quan trọng nhận operation_id do client tạo, không tái dùng ID cho payload, loại thao tác hoặc đơn khác. Rental trả HTTP 202 cùng operation_id; poll GET operations để phân biệt tiếp nhận với hoàn tất. HTTP 409 biểu thị xung đột nghiệp vụ; HTTP 422 dữ liệu không hợp lệ; HTTP 401/403 xác thực/phân quyền. POST payment nội bộ thiếu cấu hình trả 503 và Saga retry đến khi hết giữ chỗ.
@@ -54,3 +54,26 @@ POST /api/equipment/cart/quote nhận items và cặp lịch tùy chọn. Metada
 POST /api/equipment/admin/types/{id}/image chỉ ADMIN; multipart JPEG/PNG/WebP tối đa 5 MB/20 megapixel, xác minh nội dung và lưu WebP với tên mới. GET /api/equipment/media/products/{filename} là ảnh sản phẩm công khai; ảnh bằng chứng vẫn có xác thực qua Rental.
 
 GET /api/rental/admin/system và /admin/operations/{operation_id} chỉ ADMIN. /internal/metrics yêu cầu service token và Gateway trả 404; không có API ép kết quả hoặc sửa transaction thủ công. Client có thể truyền X-Request-ID/X-Operation-ID; ID được kiểm tra định dạng, log không ghi request body hoặc thông tin xác thực.
+
+## Hoàn thủ công và phục hồi sản phẩm — 02/12/2026
+
+Mọi đường dẫn Payment dưới `/api/payment`; yêu cầu JWT, no-store. CUSTOMER chỉ đọc khoản thuộc mình, chỉ sửa ngân hàng khi chưa tiếp nhận. ADMIN đọc đầy đủ; mutation xử lý chỉ dành cho người đã tiếp nhận.
+
+| API | Hợp đồng |
+|---|---|
+| GET /refund-banks | Danh mục ngân hàng đóng gói cục bộ |
+| GET /refunds; GET /admin/refunds | Danh sách phân trang theo quyền; admin lọc status/reason/search/from_at/to_at và tổng pending_count/outstanding |
+| GET /refunds/{id}; GET /refunds/{id}/history | Chi tiết/lịch sử; CUSTOMER không có bank_info, bank_snapshot, ảnh và chi tiết audit nội bộ |
+| GET /refund-operations/{operation_id} | Xác minh thao tác của chính actor trước thử lại |
+| PUT /refunds/{id}/bank-info | operation_id, bank_bin tùy chọn, bank_name, account_number, account_holder; extra amount bị từ chối |
+| POST /admin/refunds/{id}/claim | operation_id; khóa người xử lý và snapshot ngân hàng |
+| POST /admin/refunds/{id}/review | operation_id, note ít nhất 10 ký tự; không tự suy đoán thất bại |
+| POST /admin/refunds/{id}/reopen | operation_id, note, verified_no_transfer=true; audit trước mở lại |
+| GET /admin/refunds/{id}/qr | PNG QR local từ snapshot/amount/code; 422 nếu không hỗ trợ, còn thông tin nhập tay |
+| POST /admin/refunds/{id}/evidence | multipart file/operation_id; supplement_note cho bổ sung sau hoàn tất |
+| GET /admin/refund-evidence/{id} | Chỉ ADMIN; no-store; không public volume |
+| POST /admin/refunds/{id}/confirm | operation_id, sender_bank_bin, bank_transaction_ref, transferred_at có timezone, evidence_ids, checked_in_banking_app=true, note; xác nhận đối chiếu thủ công |
+
+Mutation dùng ID ổn định và fingerprint; cùng ID khác nội dung trả 409. Hoàn tất tài chính bất biến. Internal refund-events chứa projection/revision, không chứa tài khoản ngân hàng. Không có API chuyển tiền hoặc đổi amount. Xem docs/MANUAL_REFUNDS.md.
+
+Equipment: POST /admin/types nhận operation_id tùy chọn, GET /admin/product-operations/{id} kiểm tra response mất. PUT trùng tên trả 409/X-Error-Code PRODUCT_NAME_EXISTS, rollback đúng constraint. POST /admin/types/{id}/image nhận operation_id và set_primary; GET /admin/image-operations/{id}, GET /admin/types/{id}/images phân trang. Retry cùng nội dung không nhân ảnh, không tự thay cover khi chỉ bổ sung ảnh.

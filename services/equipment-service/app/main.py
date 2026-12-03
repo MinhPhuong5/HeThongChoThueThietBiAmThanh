@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import exists, select, text, or_
+from sqlalchemy import exists, select, text, or_, func
 from sqlalchemy.exc import IntegrityError
 from common.runtime import Session, admin, db, fingerprint, internal, now
 from common.pagination import paginate,search_pattern,sorted_query
@@ -66,6 +66,7 @@ def health(session=Depends(db)):
 
 
 class TypeInput(BaseModel):
+    operation_id: str | None = Field(default=None,min_length=8,max_length=100)
     name: str = Field(min_length=2, max_length=150)
     category_id: str = Field(min_length=1, max_length=36)
     brand: str = Field(default='', max_length=150)
@@ -115,6 +116,21 @@ def admin_types(category_id:str|None=None,q:str=Query(default='',max_length=150)
     return paginate(session,query,page,page_size,lambda row:{**public_type(row[0]),'damaged_rate':row[0].damaged_rate,'lost_rate':row[0].lost_rate})
 
 
+def product_integrity(session,error):
+    constraint=getattr(getattr(error.orig,'diag',None),'constraint_name',None)
+    session.rollback()
+    if constraint=='equipment_types_name_key':
+        raise HTTPException(409,detail='Tên sản phẩm đã tồn tại. Vui lòng sử dụng tên khác.',headers={'X-Error-Code':'PRODUCT_NAME_EXISTS'})
+    raise HTTPException(409,detail='Thông tin sản phẩm vi phạm ràng buộc dữ liệu.',headers={'X-Error-Code':'PRODUCT_DATA_CONFLICT'})
+
+
+@app.get('/admin/product-operations/{operation_id}',dependencies=[Depends(admin)])
+def product_operation(operation_id:str,session=Depends(db)):
+    row=session.get(Operation,'product:'+operation_id)
+    if not row:raise HTTPException(404,'Chưa tìm thấy yêu cầu tạo sản phẩm.')
+    return row.result
+
+
 def require_category(session, category_id):
     category = session.scalar(select(EquipmentCategory).where(EquipmentCategory.id == category_id).with_for_update(read=True))
     if not category:
@@ -125,13 +141,22 @@ def require_category(session, category_id):
 @app.post('/admin/types', dependencies=[Depends(admin)], status_code=201)
 def create_type(data: TypeInput, session=Depends(db)):
     require_category(session, data.category_id)
-    t = EquipmentType(**data.model_dump())
+    body=data.model_dump(exclude={'operation_id'})
+    operation_key='product:'+data.operation_id if data.operation_id else None
+    if operation_key:
+        session.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:id,0))'),{'id':operation_key})
+        previous=session.get(Operation,operation_key)
+        if previous:
+            if previous.fingerprint!=fingerprint(body):raise HTTPException(409,detail='Mã yêu cầu đã dùng cho thông tin sản phẩm khác.')
+            return previous.result
+    t = EquipmentType(**body)
     session.add(t)
     try:
+        session.flush()
+        if operation_key:session.add(Operation(id=operation_key,fingerprint=fingerprint(body),result=public_type(t)))
         session.commit()
-    except IntegrityError:
-        session.rollback()
-        raise HTTPException(409, 'Tên loại đã tồn tại')
+    except IntegrityError as error:
+        product_integrity(session,error)
     return public_type(t)
 
 
@@ -145,9 +170,10 @@ def update_type(type_id: str, data: TypeInput, session=Depends(db)):
         busy = session.scalar(select(Reservation.id).join(Unit).where(Unit.type_id == type_id, Reservation.active, Reservation.end_at > now()).limit(1))
         if busy:
             raise HTTPException(409, 'Loại đang có lịch thuê; xử lý các đơn trước khi ngừng hoạt động')
-    for k, v in data.model_dump().items():
+    for k, v in data.model_dump(exclude={'operation_id'}).items():
         setattr(t, k, v)
-    session.commit()
+    try:session.commit()
+    except IntegrityError as error:product_integrity(session,error)
     return public_type(t)
 
 
@@ -215,9 +241,12 @@ def availability(type_id: str, start_at: datetime, end_at: datetime, session=Dep
     t = session.scalar(product_query(None, '').where(EquipmentType.id == type_id))
     if not t:
         raise HTTPException(404, 'Sản phẩm không khả dụng')
-    expire(session)
-    count = len(session.scalars(available_query(type_id, start_at, end_at)).all())
-    session.commit()
+    # Read the same effective holds as cart/quote. Expiration writes belong to the
+    # worker/hold transaction, not every concurrent availability read.
+    overlap=exists(select(Reservation.id).join(Group).where(Reservation.unit_id==Unit.id,Reservation.active,
+        Reservation.start_at<end_at,Reservation.end_at>start_at,
+        or_(Group.status!='HELD',Group.expires_at>now())))
+    count=session.scalar(select(func.count()).select_from(Unit).where(Unit.type_id==type_id,Unit.active,Unit.condition=='NORMAL',~overlap))
     return {'type_id': type_id, 'available': count}
 
 

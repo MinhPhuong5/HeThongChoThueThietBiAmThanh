@@ -34,6 +34,8 @@ Network timeout chỉ tạo retry với backoff tối đa 120 giây. Equipment/P
 
 Payment ghi event cùng transaction với giao dịch đã xác minh, giao lại qua REST đến Rental cho tới khi được nhận. Rental ghi nhận event idempotent và kiểm tra lại payment qua API nội bộ trước khi xác nhận đơn/chứng từ. Browser redirect chỉ hiển thị trạng thái đang chờ.
 
+Outbox Payment lấy tối đa 30 event đến hạn mỗi lượt: ưu tiên tối đa 20 event chưa từng gửi gần nhất, phần còn lại lấy công việc đến hạn cũ nhất (bao gồm retry). Khi ít event mới, backlog được dùng hết phần trống. Cách chia lượt giữ tiến độ cho cả hai nhóm, tránh hàng trăm giao lại lỗi cũ che event mới; lỗi vẫn backoff riêng, không tự kết luận thất bại giao dịch. Projection hoàn tiền có revision chống event cũ ghi đè trạng thái mới. Không thay đổi số worker tài chính hoặc gọi API hoàn gateway.
+
 ## Chứng từ và bằng chứng
 
 Receipt là snapshot JSONB, có trigger PostgreSQL từ chối UPDATE/DELETE. PDF chỉ đọc snapshot, dùng font Unicode trong image Rental và không ghi lại dữ liệu chứng từ. Các biên bản nghiệp vụ được hợp nhất vào `workflow_records` với kind HANDOVER, RETURN, REPLACEMENT, SCHEDULE_ADJUSTMENT; snapshot bồi thường nằm ở `financial_obligations.detail`. Cách hợp nhất giảm bảng lặp cấu trúc nhưng vẫn giữ actor, timestamp, thiết bị, bằng chứng và lịch sử bất biến qua API.
@@ -42,7 +44,7 @@ Receipt là snapshot JSONB, có trigger PostgreSQL từ chối UPDATE/DELETE. PD
 
 ## Giới hạn cần nghiệm thu
 
-Chưa xác minh VNPAY Sandbox thật vì chưa có merchant credentials/IPN công khai. Kiểm thử provider dùng callback mô phỏng có chữ ký, không có mock API nghiệp vụ. Refund timeout chuyển UNKNOWN; lần tiếp theo query trước, không gửi lại lệnh refund mù quáng. Trường hợp gateway không trả kết quả đủ xác định giữ UNKNOWN và cần đối soát với merchant. Không có nút ép “đã hoàn tiền”. Deployment hiện phục vụ đồ án tại localhost, chưa cấu hình TLS cho Internet.
+Chưa nghiệm thu thanh toán Sandbox thật; phần này tạm hoãn. Hoàn tiền mới dùng MANUAL_BANK_TRANSFER: Payment lưu nghĩa vụ, tài khoản chốt, quyền ADMIN, bằng chứng private và audit; ADMIN tự chuyển bằng ứng dụng ngân hàng. Không có lệnh Refund API hoặc retry hoàn gateway. Refund gateway cũ chưa rõ kết quả bị đóng băng NEEDS_REVIEW, giữ snapshot gốc. Xác nhận ADMIN không phải xác minh chuyển khoản qua API. Xem docs/MANUAL_REFUNDS.md. TLS local có smoke test; Internet chưa nghiệm thu.
 
 ## Danh mục và cổng service
 

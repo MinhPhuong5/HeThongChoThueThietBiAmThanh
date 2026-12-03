@@ -64,4 +64,16 @@ elif action=='diagnostic':
     key='browser-diagnostic-'+uuid.uuid4().hex
     with Session.begin() as db:db.add(Saga(id=key,user_id=sys.argv[2],kind='RETURN',state='FAILED',fingerprint='0'*64,payload={'secret':'sensitive-placeholder'},error='secret=sensitive-placeholder'))
     print(key)
+elif action=='manual-refund':
+    from test_sagas import simulated_ipn
+    customer_id=sys.argv[2]
+    with Session() as db:
+        customer=db.get(User,customer_id);assert customer is not None
+        profile={'customer_name':customer.name,'customer_email':customer.email}
+    internal={'X-Service-Token':settings.internal_token};payment_id='browser-manual-'+uuid.uuid4().hex
+    with httpx.Client(base_url=settings.payment_url,timeout=20) as payment:
+        payment.post('/internal/payments',headers=internal,json={'operation_id':payment_id,'reference':uuid.uuid4().hex,'kind':'DEBT','user_id':customer_id,'amount':120000,'expires_at':(datetime.now(timezone.utc)+timedelta(minutes=10)).isoformat()}).raise_for_status()
+        simulated_ipn(payment_id)
+        result=payment.post('/internal/refunds',headers=internal,json={'operation_id':'browser-refund-'+uuid.uuid4().hex,'payment_id':payment_id,'reason':'SAGA_COMPENSATION',**profile});result.raise_for_status()
+        print(json.dumps(result.json()))
 else:raise SystemExit('Unknown fixture action')

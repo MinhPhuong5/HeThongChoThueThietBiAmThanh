@@ -1,4 +1,10 @@
 {
+  "2026.12.02-rc1": {
+    "rental": ["0004"],
+    "equipment": ["0007"],
+    "payment": ["0002"],
+    "notes": "Manual bank refunds only. Never roll back payment schema 0002 to automatic gateway-refund code. Forward migration or verified isolated restore only."
+  },
   "2026.11.29-rc1": {
     "rental": ["0003"],
     "equipment": ["0005"],

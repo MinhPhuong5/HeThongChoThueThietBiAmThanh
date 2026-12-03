@@ -1,5 +1,53 @@
 # Vận hành Echo Rent
 
+## Bổ sung vận hành 02/12/2026
+
+Hoàn tiền hiện hành: [hướng dẫn CUSTOMER/ADMIN](MANUAL_REFUNDS.md). Volume `payment-refund-evidence` phải tồn tại trong cả Compose local/production và backup; tuyệt đối không mount vào frontend hoặc public Nginx. Backup mới gồm ba DB, products, evidence hỏng/mất và refund-evidence; AES-GCM streaming tương thích archive cũ. Thiếu volume trên schema mới phải báo lỗi, không công bố bản backup đầy đủ giả.
+
+Các lệnh dưới dùng Python venv có requirements-dev; Windows là `.venv\Scripts\python.exe`, Linux `.venv/bin/python`. Lịch mặc định 02:00 giờ Việt Nam, giữ 7 bản ngày/4 bản tuần, ngưỡng quá hạn 26 giờ. Script mặc định **render**, chỉ `install` mới thay OS; trong đợt triển khai này không tự cài lịch.
+
+```powershell
+.venv\Scripts\python.exe infrastructure/scripts/backup/schedule.py render --kind windows
+.venv\Scripts\python.exe infrastructure/scripts/backup/schedule.py check --kind windows
+# Người vận hành chủ động chạy khi đã duyệt:
+.venv\Scripts\python.exe infrastructure/scripts/backup/schedule.py install --kind windows
+.venv\Scripts\python.exe infrastructure/scripts/backup/schedule.py uninstall --kind windows
+```
+
+Windows task dùng tài khoản đang đăng nhập, không lưu mật khẩu; máy phải bật, đăng nhập và Docker Desktop chạy. Không coi task được cài là bằng chứng backup đã chạy thành công; kiểm tra Last Run Result, archive verify và ADMIN/System. Với máy ngủ, StartWhenAvailable chạy bù khi sẵn sàng.
+
+```bash
+.venv/bin/python infrastructure/scripts/backup/schedule.py render --kind systemd
+.venv/bin/python infrastructure/scripts/backup/schedule.py install --kind systemd
+.venv/bin/python infrastructure/scripts/backup/schedule.py check --kind systemd
+.venv/bin/python infrastructure/scripts/backup/schedule.py uninstall --kind systemd
+# Có thể thay systemd bằng cron nếu cron hỗ trợ CRON_TZ.
+```
+
+systemd dùng user timer (không sudo), Persistent=true; user manager phải chạy khi không đăng nhập (linger do người vận hành tự cấu hình nếu cần). Cron chỉ quản lý block Echo Rent theo tên project, giữ nguyên entry khác và trả CRON_TZ về cấu hình trước đó. Muốn thay lịch dùng `--time HH:MM`; task tồn tại phải xem xét rồi `--replace`. Truyền `--compose docker-compose.production.yml --env-file .env.production --project echo-rent-production` khi render/install trên server. Root của repo và Python phải đúng máy đích, không sao chép nguyên đường dẫn Windows sang Linux.
+
+`scheduled_run.py` có watchdog mặc định 20 phút, giới hạn từng lệnh Docker 300 giây, khóa chống chồng cả backup tay/lịch và marker ID lượt chạy. Timeout chỉ khởi động lại container đã dừng bởi chính lượt đó; archive partial không là bản hợp lệ. Nếu Docker daemon ngừng hoạt động thì cần khôi phục daemon rồi kiểm tra/khởi động service theo marker, không tuyên bố watchdog có thể khắc phục daemon mất hoàn toàn. Kiểm tra dung lượng trước dừng ingress; retention chỉ chạy sau verify và chỉ chọn archive đúng project. Không dùng thao tác xóa volume.
+
+```powershell
+.venv\Scripts\python.exe infrastructure/scripts/backup/scheduled_run.py --project audio-rental --compose docker-compose.yml --daily 7 --weekly 4
+# Mô phỏng cơ chế copy/checksum trên cùng máy, không phải offsite thực:
+.venv\Scripts\python.exe infrastructure/scripts/backup/snapshots.py backup --project audio-rental-tests --offsite .test-artifacts/offsite-simulation --offsite-test
+```
+
+Offsite thật cần đích do người vận hành cung cấp: ổ ngoài/mount máy khác. Đặt BACKUP_OFFSITE_DIR hoặc `--offsite PATH`, thêm `--offsite-external-confirmed` sau khi đã kiểm tra khác máy/ổ vật lý. Script từ chối cùng filesystem khi không ở chế độ mô phỏng; kiểm checksum bản mã hóa tại đích trước rename, không xóa local vì đã bắt đầu copy. Mounted remote trên cùng device ID hoặc object storage cần cơ chế mount/adapter được xét riêng; chưa hỗ trợ tự đăng nhập dịch vụ cloud. Chưa có đích thực nên offsite_verified=false và cảnh báo vẫn giữ. Key phải lưu an toàn riêng, không đưa Git hoặc cùng nơi chỉ có một bản archive.
+
+ADMIN/System bổ sung chờ thông tin ngân hàng/quá hạn xử lý/legacy cần xác minh/outbox hoàn bị treo và trạng thái offsite. Ngưỡng ALERT_REFUND_PROCESSING_HOURS, ALERT_REFUND_WAITING_HOURS, ALERT_REFUND_DELIVERY_SECONDS cấu hình qua env; không tự chuyển tiền hoặc kết thúc khoản hoàn. Kênh cảnh báo ngoài ứng dụng chưa hoạt động; khi có môi trường chỉ gửi code/level/service/time, không gửi bank info, số tiền, token hay file.
+
+Benchmark tách kịch bản bằng `infrastructure/scripts/load_scenarios.py --label baseline` và `--label after`, mặc định 10/25/50/100 VU, chín kịch bản riêng. JWT/Argon2/phân quyền giữ nguyên; setup đăng nhập không tính vào tải đọc đã đăng nhập. Login enqueue 50 request/giây để giữ nguyên Gateway test 200r/s, burst=5; không đồng nghĩa production cho phép mức đó (production vẫn 5r/m/IP). Terminal ghi P50/P95/P99, phản hồi nhận Saga riêng với thời gian hoàn tất, resource/SQL/backlog và kiểm stock/idempotency. Đây là burst local có giới hạn, không chứng minh sức tải server. Dừng nếu lỗi hệ thống >10% hoặc memory >90%.
+
+Release hiện hành 2026.12.02-rc1: Rental 0004 / Equipment 0007 / Payment 0002. Không rollback về bản 2026.11.29 có code hoàn gateway tự động; schema guard phải từ chối trước dừng writer. Cần migration tiến hoặc restore riêng có xác minh; không tự downgrade hay restore đè. Workflow CI dùng fixtures TESTONLY, gồm manual migration, private evidence và backup/restore volume mới; local không chứng minh remote Actions đã chạy.
+
+Backup lưu image ID có thể khởi chạy, đối chiếu platform manifest của container đang dùng. Với Docker containerd store, không dùng thẳng config digest từ container.Image vì có thể không còn truy xuất được sau restart daemon. Nếu tag đã chuyển, công cụ tìm đúng manifest trong image còn giữ, không tự thay bằng build mới. Restore đặt pull_policy=never và không tự build code hiện tại trên DB snapshot cũ. Cần giữ/load đúng image của release trên máy phục hồi; không prune các image cần cho archive còn giữ. Bản backup DB/file giải mã được chưa tự chứng minh image cũ còn sẵn sau khi chuyển máy hoặc xóa image; phải thực hiện restore rehearsal.
+
+Sau cập nhật local có thể kiểm chứng chỉ đọc bằng `check_local_deployment.py --snapshot PATH`: đối chiếu số dòng đã chụp, schema, hash ảnh qua Gateway, quyền hoàn tiền và metrics. Công cụ không tạo tài khoản, đổi mật khẩu, sửa dữ liệu thuê hoặc chuyển tiền. Token operator tồn tại trong RAM cho các GET quản trị, không in/lưu ra tệp.
+
+Mỗi backup mới còn tạo tag `echo-rent-snapshot-SERVICE:PROJECT-TIMESTAMP` cho image đã xác minh, giữ image index truy xuất được khi build local cập nhật tag hiện hành. Manifest ghi cả digest và tag pin. Nếu image cũ đã bị xóa trước khi pin, công cụ từ chối thay bằng image mới; cần nạp đúng release. Retention archive không tự xóa các image pin; người vận hành chỉ dọn chúng sau khi kiểm tra không còn archive/release cần dùng.
+
 Giữ ba business service và ba database. Gateway local hiện ở `http://localhost:8001`; các cổng 8001/8002/8003 của business service và 5432 của PostgreSQL chỉ nằm trong Docker. Không dừng tiến trình đang chiếm cổng 80 của máy hiện tại.
 
 ## Dữ liệu và phiên làm việc
@@ -64,7 +112,7 @@ Chuẩn bị server Linux do người dùng cung cấp. Cài Docker Engine và C
 
 ```bash
 python infrastructure/scripts/check_production.py
-python infrastructure/scripts/release.py deploy --version 2026.11.29-rc1
+python infrastructure/scripts/release.py deploy --version 2026.12.02-rc1
 docker compose -p echo-rent-production --env-file .env.production -f docker-compose.yml -f docker-compose.production.yml ps
 ```
 

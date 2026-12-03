@@ -1,5 +1,7 @@
 # Tiến độ triển khai và bàn giao
 
+> Thay đổi nghiệp vụ ngày 02/12/2026: hoàn tiền mới dùng chuyển khoản thủ công, không sử dụng VNPAY Refund API hoặc tự retry hoàn gateway. Phần dưới có số liệu và mô tả lịch sử ngày 30/11; các yêu cầu “refund merchant thật” trong lịch sử đã được thay thế. Hướng dẫn hiện hành: docs/MANUAL_REFUNDS.md; kết quả kiểm chứng mới và việc còn lại nằm trong KE_HOACH_HOAN_THIEN.md.
+
 Cập nhật 2026-11-30. Gateway local dùng localhost:8001; test gateway 18090. Bản local đã cập nhật, giữ nguyên dữ liệu và kiểm chứng trong phạm vi đợt ổn định; trạng thái nghiệm thu chính xác nằm tại KE_HOACH_HOAN_THIEN.md, không suy ra từ các số test lịch sử.
 
 Đã bổ sung phục hồi intent theo tài khoản, báo giá backend, giờ Việt Nam, 401/403 tập trung, khách hàng chỉ đọc, phân trang và lịch sử/chi tiết Saga, kho ảnh/upload, health/log/correlation/rotation. Có công cụ backup/restore cô lập, production override, TLS smoke test, release/migration/rollback có kiểm tra schema và workflow CI. Backup/restore dữ liệu và ảnh, phục hồi Saga, TLS local cùng deploy v1/v2/rollback tương thích schema đã chạy đạt trên môi trường riêng. Bản backup local mới ngày 2026-11-30 được mã hóa/verify và restore project mới trong 52,42s; counts/revisions/hash ảnh khớp và tài khoản cũ đăng nhập được. Dữ liệu hiện có được bảo toàn.

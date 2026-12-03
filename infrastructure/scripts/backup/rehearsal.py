@@ -15,12 +15,16 @@ try:
         auth=source.post('/api/auth/login',json={k:accounts['admin'][k] for k in ('email','password')});auth.raise_for_status();headers={'Authorization':'Bearer '+auth.json()['access_token']}
         product_url=run([*COMPOSE,'exec','-T','equipment-db','psql','-U','equipment','-d','equipment_db','-At','-c',"SELECT image_url FROM equipment_types WHERE image_url LIKE '/api/equipment/media/products/%' LIMIT 1"])
         evidence=run([*COMPOSE,'exec','-T','rental-db','psql','-U','rental','-d','rental_db','-At','-c','SELECT id FROM compensation_evidence LIMIT 1'])
+        refund_evidence=run([*COMPOSE,'exec','-T','payment-db','psql','-U','payment','-d','payment_db','-At','-c','SELECT id FROM refund_evidence LIMIT 1'])
+        refund_response=source.get('/api/payment/admin/refund-evidence/'+refund_evidence,headers=headers) if refund_evidence else None
+        if refund_response is not None:refund_response.raise_for_status()
+        refund_hash=hashlib.sha256(refund_response.content).hexdigest() if refund_response is not None else None
         product_hash=hashlib.sha256(source.get(product_url).content).hexdigest() if product_url else None
         evidence_hash=hashlib.sha256(source.get('/api/rental/evidence/'+evidence,headers=headers).content).hexdigest() if evidence else None
     type_id=run([*COMPOSE,'exec','-T','rental','python','/tests/recovery_stock.py'])
     run([*COMPOSE,'stop','equipment'])
     run([*COMPOSE,'exec','-T','rental','python','/tests/recovery_steps.py','prepare',key,type_id])
-    snapshot=json.loads(run([sys.executable,'infrastructure/scripts/backup/snapshots.py','backup','--output','.test-artifacts/backups']))
+    snapshot=json.loads(run([sys.executable,'infrastructure/scripts/backup/snapshots.py','backup','--output','.test-artifacts/backups','--offsite','.test-artifacts/offsite-copy','--offsite-test']))
     restore_started=time.monotonic()
     restored=json.loads(run([sys.executable,'infrastructure/scripts/backup/snapshots.py','restore',snapshot['snapshot'],'--project',project,'--port','18091']))
     target=['docker','compose','-p',project]
@@ -41,7 +45,10 @@ try:
         if evidence:
             photo=client.get('/api/rental/evidence/'+evidence,headers=headers);assert photo.status_code==200 and hashlib.sha256(photo.content).hexdigest()==evidence_hash
             assert client.get('/api/rental/evidence/'+evidence).status_code==401
-    print(json.dumps({'backup_verified':True,'all_db_row_counts_and_file_hashes_verified':True,'pending_business_saga_recovered_once':True,'gateway_verified':True,'custom_product_image_verified':bool(product_url),'private_evidence_verified':bool(evidence),'rto_seconds':restored['rto_seconds'],'restore_project':project,'source_project':'audio-rental-tests','live_restore_overwrite':False,'rto_business_recovered_seconds':round(time.monotonic()-restore_started,2)}),flush=True)
+        if refund_evidence:
+            photo=client.get('/api/payment/admin/refund-evidence/'+refund_evidence,headers=headers);assert photo.status_code==200 and hashlib.sha256(photo.content).hexdigest()==refund_hash
+            assert client.get('/api/payment/admin/refund-evidence/'+refund_evidence).status_code==401
+    print(json.dumps({'private_refund_evidence_verified':bool(refund_evidence),'offsite_copy_test':'checksum verified on same machine; not real offsite','backup_verified':True,'all_db_row_counts_and_file_hashes_verified':True,'pending_business_saga_recovered_once':True,'gateway_verified':True,'custom_product_image_verified':bool(product_url),'private_evidence_verified':bool(evidence),'rto_seconds':restored['rto_seconds'],'restore_project':project,'source_project':'audio-rental-tests','live_restore_overwrite':False,'rto_business_recovered_seconds':round(time.monotonic()-restore_started,2)}),flush=True)
 finally:
     run([*COMPOSE,'up','-d','--wait','equipment','rental','nginx'])
     if target:run([*target,'stop'])

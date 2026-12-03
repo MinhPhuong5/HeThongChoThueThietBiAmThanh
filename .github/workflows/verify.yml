@@ -34,7 +34,7 @@ jobs:
         run: python infrastructure/scripts/check_production.py
       - name: Isolated production release and compatible rollback
         run: python infrastructure/scripts/check_release.py
-      - name: Backend, policies, security, migration, recovery, frontend and build
+      - name: Backend, manual refunds and legacy migration, policies, security, recovery, frontend and build
         run: python infrastructure/scripts/verify_regression.py
       - name: Browser workflows on real isolated services and databases
         run: npx --prefix frontend playwright test --config frontend/playwright.config.ts

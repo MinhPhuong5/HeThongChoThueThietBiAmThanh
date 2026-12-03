@@ -90,3 +90,15 @@ class Operation(Base):
     fingerprint: Mapped[str] = mapped_column(String(64))
     result: Mapped[dict] = mapped_column(JSONB)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ProductImage(Base):
+    __tablename__ = 'product_images'
+    __table_args__ = (UniqueConstraint('type_id','content_hash',name='uq_product_image_content'),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    type_id: Mapped[str] = mapped_column(ForeignKey('equipment_types.id'), index=True)
+    operation_id: Mapped[str] = mapped_column(String(100), unique=True)
+    image_url: Mapped[str] = mapped_column(Text, unique=True)
+    content_hash: Mapped[str] = mapped_column(String(64))
+    actor: Mapped[str] = mapped_column(String(36))
+    created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)

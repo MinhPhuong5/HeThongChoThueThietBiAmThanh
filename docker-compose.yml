@@ -36,6 +36,7 @@ services:
       ALERT_RETRY_ATTEMPTS: ${ALERT_RETRY_ATTEMPTS:-10}
       ALERT_SAGA_SECONDS: ${ALERT_SAGA_SECONDS:-300}
       ALERT_WORKER_SECONDS: ${ALERT_WORKER_SECONDS:-90}
+      ALERT_REFUND_DELIVERY_SECONDS: ${ALERT_REFUND_DELIVERY_SECONDS:-300}
       APP_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-audio-rental}
       DATABASE_URL: postgresql+psycopg://rental:${RENTAL_DB_PASSWORD}@rental-db:5432/rental_db
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run bootstrap first}
@@ -120,6 +121,8 @@ services:
       context: .
       dockerfile: services/payment-service/Dockerfile
     environment:
+      ALERT_REFUND_PROCESSING_HOURS: ${ALERT_REFUND_PROCESSING_HOURS:-24}
+      ALERT_REFUND_WAITING_HOURS: ${ALERT_REFUND_WAITING_HOURS:-48}
       SERVICE_NAME: payment
       DATABASE_URL: postgresql+psycopg://payment:${PAYMENT_DB_PASSWORD}@payment-db:5432/payment_db
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run bootstrap first}
@@ -127,6 +130,7 @@ services:
       VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
       VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost/payment-return}
     volumes:
+      - payment-refund-evidence:/data/refund-evidence
       - ./.secrets/public.pem:/keys/public.pem:ro
     depends_on:
       payment-db:
@@ -164,6 +168,7 @@ services:
       timeout: 3s
       retries: 20
 volumes:
+  payment-refund-evidence:
   rental-db:
   equipment-db:
   payment-db:

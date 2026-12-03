@@ -56,9 +56,9 @@ Dữ liệu nghiệp vụ chính thức lưu ở backend/PostgreSQL. JWT lưu tr
 2. Đặt `VNPAY_RETURN_URL=https://your-host/payment-return`.
 3. Cấu hình với VNPAY URL IPN **`https://your-host/api/payment/vnpay/ipn`**. Dùng HTTPS/tunnel hoặc reverse proxy công khai phù hợp; chỉ khai báo Return URL không đủ để nhận IPN.
 4. Recreate Rental/Payment để nhận cấu hình: `docker compose up -d --force-recreate rental payment`.
-5. Tạo đơn, thanh toán bằng tài khoản/thẻ Sandbox do VNPAY cung cấp, chờ IPN hợp lệ và Saga xác nhận, kiểm tra chứng từ. Thực hiện thêm hủy/hoàn tiền và đối soát merchant.
+5. Tạo đơn, thanh toán bằng tài khoản/thẻ Sandbox do VNPAY cung cấp, chờ IPN hợp lệ và Saga xác nhận, kiểm tra chứng từ. Phần nghiệm thu thanh toán thực đang tạm hoãn theo yêu cầu; không dùng VNPAY Refund API.
 
-Thiếu credentials, Payment trả 503 khi tạo phiên; Rental giữ trạng thái chờ và retry đến khi hold hết hạn. Không có nút giả lập thanh toán trong ứng dụng. Refund chưa xác minh giữ REFUND_PENDING/UNKNOWN; không đánh dấu REFUNDED chỉ vì gửi yêu cầu thành công hoặc timeout.
+Thiếu credentials, Payment trả 503 khi tạo phiên; Rental giữ trạng thái chờ và retry đến khi hold hết hạn. Không có nút giả lập thanh toán trong ứng dụng. Hoàn tiền mới là chuyển khoản thủ công: CUSTOMER cung cấp tài khoản, ADMIN tiếp nhận, tự chuyển trong ứng dụng ngân hàng rồi ghi bằng chứng/xác nhận. Chi tiết tại [hướng dẫn hoàn tiền](docs/MANUAL_REFUNDS.md). Legacy gateway chưa rõ kết quả bị giữ NEEDS_REVIEW, không được hoàn thủ công lần nữa.
 
 ## Kiểm thử
 
@@ -101,7 +101,7 @@ Sau khi test stack đã chạy, có thể chạy toàn bộ regression tuần t�
 
 Đã triển khai các luồng đặt thuê, hold, xác nhận IPN, gia hạn toàn bộ, hủy trước bàn giao, thay cùng loại, bàn giao/điều chỉnh hạn trả, trả toàn bộ, bằng chứng hỏng/mất, tính công nợ, thanh toán gộp và PDF snapshot. Tên bảng được hợp nhất có chủ đích, xem tài liệu database.
 
-Phần còn cần môi trường bên ngoài: thanh toán/hoàn tiền Sandbox thật, đối soát giao dịch merchant thật và URL IPN HTTPS. Một refund UNKNOWN không thể suy ra thành công khi gateway không cung cấp dữ liệu đủ xác định. Cấu hình local phục vụ đồ án. Đã có production override, TLS smoke test local và công cụ vận hành; server/domain, truy cập mạng ngoài và reboot server chưa được nghiệm thu.
+Phần còn cần môi trường bên ngoài: nghiệm thu thanh toán Sandbox, đối soát giao dịch merchant và URL IPN HTTPS; đang tạm hoãn. Hoàn tiền dùng chuyển khoản thủ công, không cần nghiệm thu Refund API. Cấu hình local phục vụ đồ án. Đã có production override, TLS smoke test local và công cụ vận hành; server/domain, truy cập mạng ngoài và reboot server chưa được nghiệm thu.
 
 ## Hoàn thiện phiên làm việc và quản trị
 

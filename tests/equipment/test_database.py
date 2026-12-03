@@ -63,4 +63,16 @@ def test_confirmation_after_expiry_rejected(session):
 def test_equipment_database_owner_and_migration(session):
     from sqlalchemy import text
     assert session.scalar(text('select current_database()')) == 'equipment_db'
-    assert session.scalar(text('select version_num from alembic_version')) == '0005'
+    assert session.scalar(text('select version_num from alembic_version')) == '0007'
+
+
+def test_availability_counts_effective_holds_without_expiration_writes(session):
+    from app.main import availability
+    g,u,r=setup(session)
+    assert availability(u.type_id,r.start_at,r.end_at,session)['available']==1
+    assert g.status=='HELD' and r.active, 'Read endpoint must not mutate expiration state'
+    g.status='CONFIRMED';session.flush()
+    assert availability(u.type_id,r.start_at,r.end_at,session)['available']==0, 'Confirmed reservation never expires by hold TTL'
+    assert availability(u.type_id,r.end_at,r.end_at+timedelta(days=1),session)['available']==1, 'Half-open intervals remain adjacent'
+    u.condition='DAMAGED';session.flush()
+    assert availability(u.type_id,r.end_at,r.end_at+timedelta(days=1),session)['available']==0

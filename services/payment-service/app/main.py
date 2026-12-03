@@ -8,8 +8,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, text
 from common.runtime import Session, admin, db, fingerprint, internal, now, settings
 from common.http import call
+from common.observability import worker_alive,log
 from app.models import Payment, Transaction, Event, Refund
 from app.gateway import gateway_api, payment_url, verify
+from app.manual_refunds import router as manual_router,create_obligation,view as refund_view
 
 stop = threading.Event()
 
@@ -24,7 +26,7 @@ def record_verified(session, payment, params):
     session.flush()
     if duplicate:
         key = 'surplus-' + transaction_id
-        session.add(Refund(id=key, payment_id=payment.id, transaction_id=transaction_id, amount=payment.amount, gateway_request_id=uuid.uuid4().hex))
+        create_obligation(session,payment,session.get(Transaction,transaction_id),key,reason='OVERPAYMENT')
     else:
         payment.status = 'PAID'
         key = hashlib.sha256(('paid:' + payment.id).encode()).hexdigest()
@@ -32,18 +34,30 @@ def record_verified(session, payment, params):
     return True
 
 
+def outbox_batch(session,stamp):
+    due=select(Event).where(~Event.delivered,Event.next_attempt<=stamp)
+    # Reserve space for both new events and the oldest outstanding work. A large
+    # backlog of invalid/unavailable legacy deliveries must not hide new events.
+    fresh=list(session.scalars(due.where(Event.attempts==0).order_by(Event.created_at.desc(),Event.id.desc()).limit(20)))
+    older=list(session.scalars(due.where(Event.id.not_in([e.id for e in fresh])).order_by(Event.next_attempt,Event.created_at,Event.id).limit(30-len(fresh))))
+    return [(e.id,e.payload) for e in fresh+older]
+
+
 def tick():
     with Session() as session:
-        events = [(e.id, e.payload) for e in session.scalars(select(Event).where(~Event.delivered).limit(30))]
-        refunds = [r.id for r in session.scalars(select(Refund).where(Refund.status.in_(['PENDING', 'UNKNOWN', 'PROCESSING'])).limit(10))]
+        events = outbox_batch(session,now())
         pending = [p.id for p in session.scalars(select(Payment).where(Payment.status == 'PENDING', Payment.created_at < now() - timedelta(minutes=2)).limit(10))]
     for event_id, payload in events:
         try:
-            call('rental', 'POST', '/internal/payment-events', payload)
+            call('rental','POST','/internal/refund-events' if payload.get('event_type')=='REFUND_UPDATED' else '/internal/payment-events',payload)
             with Session.begin() as session:
                 session.get(Event, event_id).delivered = True
         except Exception:
-            pass
+            with Session.begin() as session:
+                event=session.get(Event,event_id,with_for_update=True)
+                if event and not event.delivered:
+                    event.attempts+=1;event.next_attempt=now()+timedelta(seconds=min(120,2**min(event.attempts,7)))
+    enrich_refund_customers()
     if not settings.vnpay_hash_secret or not settings.gateway_network_enabled:
         return
     for payment_id in pending:
@@ -58,56 +72,33 @@ def tick():
                     record_verified(session, payment, data)
         except Exception:
             pass
-    for refund_id in refunds:
-        reconcile_refund(refund_id)
 
 
 def reconcile_refund(refund_id):
-    # A session-level advisory lock survives commits, but is released on process death.
-    from common.runtime import engine
-    with engine.connect() as lock:
-        acquired = lock.scalar(text('SELECT pg_try_advisory_lock(hashtextextended(:id, 0))'), {'id': refund_id})
-        lock.commit()
-        if not acquired:
-            return
-        try:
-            with Session.begin() as session:
-                r = session.get(Refund, refund_id, with_for_update=True)
-                if r.status not in ('PENDING', 'UNKNOWN', 'PROCESSING'):
-                    return
-                p, t = session.get(Payment, r.payment_id), session.get(Transaction, r.transaction_id)
-                uncertain = r.status != 'PENDING'
-                r.status = 'UNKNOWN'  # durable before remote call; never blind resend after timeout.
-                session.flush()
-                for entity in (r, p, t):
-                    session.expunge(entity)
-            data = gateway_api(p) if uncertain else gateway_api(p, t, r)
-            transaction_type = data.get('vnp_TransactionType')
-            status = data.get('vnp_TransactionStatus')
-            verified = data.get('vnp_ResponseCode') == '00' and transaction_type in ('02', '03')
-            with Session.begin() as session:
-                saved = session.get(Refund, refund_id, with_for_update=True)
-                saved.detail = {k: v for k, v in data.items() if k != 'vnp_SecureHash'}
-                if verified and status == '00':
-                    saved.status = 'REFUNDED'
-                elif verified and status in ('05', '06'):
-                    saved.status = 'PROCESSING'
-                else:
-                    saved.status = 'UNKNOWN'
-        except Exception:
-            # UNKNOWN remains durable for reconciliation, not a claim of failure/success.
-            pass
-        finally:
-            lock.execute(text('SELECT pg_advisory_unlock(hashtextextended(:id, 0))'), {'id': refund_id})
-            lock.commit()
+    # Compatibility hook only: automatic gateway refund/query has been disabled.
+    # Legacy unknown requests remain blocked for explicit external investigation.
+    return None
+
+
+def enrich_refund_customers():
+    with Session() as session:
+        ids=list(session.scalars(select(Refund.customer_id).where(Refund.customer_name=='',Refund.customer_id.is_not(None)).distinct().limit(100)))
+    if not ids:return
+    try:profiles=call('rental','POST','/internal/refund-customer-profiles',{'ids':ids})['items']
+    except Exception:return
+    with Session.begin() as session:
+        for profile in profiles:
+            for row in session.scalars(select(Refund).where(Refund.customer_id==profile['id'],Refund.customer_name=='').with_for_update()):
+                row.customer_name=profile['name'];row.customer_email=profile['email']
 
 
 def worker():
+    worker_alive()
     while not stop.wait(15):
         try:
-            tick()
+            tick();worker_alive()
         except Exception:
-            print('payment-reconciliation: retry scheduled', flush=True)
+            log('payment_worker_retry',error_code='EVENT_DELIVERY_RETRY')
 
 
 @asynccontextmanager
@@ -123,6 +114,7 @@ app = FastAPI(title='Payment Service', lifespan=lifespan)
 from common.observability import RequestMetrics,router as metrics_router
 app.add_middleware(RequestMetrics)
 app.include_router(metrics_router)
+app.include_router(manual_router)
 
 
 @app.get('/health')
@@ -193,6 +185,10 @@ def ipn(request: Request, session=Depends(db)):
 
 
 class RefundInput(BaseModel):
+    rental_id: str | None = Field(default=None,max_length=100)
+    reason: str = Field(default='SAGA_COMPENSATION',pattern=r'^(CANCELLATION|SAGA_COMPENSATION|EXPIRED_RESERVATION)$')
+    customer_name: str = Field(default='',max_length=150)
+    customer_email: str = Field(default='',max_length=254)
     operation_id: str = Field(min_length=8, max_length=100)
     payment_id: str
 
@@ -204,18 +200,16 @@ def refund(data: RefundInput, session=Depends(db)):
     if r:
         if r.payment_id != data.payment_id:
             raise HTTPException(409, 'Conflicting operation')
-        return {'id': r.id, 'status': r.status}
+        return {'id':r.id,'status':r.status,'method':r.method,'amount':r.amount}
     p = session.get(Payment, data.payment_id, with_for_update=True)
     if not p or p.status != 'PAID':
         raise HTTPException(409, 'Chưa xác minh thanh toán')
-    t = session.scalar(select(Transaction).where(Transaction.payment_id == p.id).order_by(Transaction.created_at).limit(1))
-    existing = session.scalar(select(Refund).where(Refund.transaction_id == t.id))
-    if existing:
-        return {'id': existing.id, 'status': existing.status}
-    r = Refund(id=data.operation_id, payment_id=p.id, transaction_id=t.id, amount=p.amount, gateway_request_id=uuid.uuid4().hex)
-    session.add(r)
+    t = session.scalar(select(Transaction).where(Transaction.payment_id == p.id).order_by(Transaction.created_at,Transaction.id).limit(1))
+    if not t:raise HTTPException(409,'Chưa có giao dịch thu tiền đã xác minh.')
+    r=create_obligation(session,p,t,data.operation_id,reason=data.reason,rental_id=data.rental_id,customer_name=data.customer_name,customer_email=data.customer_email)
     session.commit()
-    return {'id': r.id, 'status': r.status}
+    return {'id':r.id,'status':r.status,'method':r.method,'amount':r.amount}
+
 
 
 @app.get('/internal/refunds/{refund_id}', dependencies=[Depends(internal)])
@@ -229,8 +223,3 @@ def refund_status(refund_id: str, session=Depends(db)):
 @app.get('/admin/payments', dependencies=[Depends(admin)])
 def admin_payments(session=Depends(db)):
     return [dict(id=p.id, reference=p.reference, kind=p.kind, amount=p.amount, status=p.status, created_at=p.created_at) for p in session.scalars(select(Payment).order_by(Payment.created_at.desc()).limit(300))]
-
-
-@app.get('/admin/refunds', dependencies=[Depends(admin)])
-def admin_refunds(session=Depends(db)):
-    return [dict(id=r.id, payment_id=r.payment_id, amount=r.amount, status=r.status, detail=r.detail) for r in session.scalars(select(Refund).order_by(Refund.created_at.desc()).limit(300))]

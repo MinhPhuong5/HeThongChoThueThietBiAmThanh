@@ -42,27 +42,23 @@ RESPONSE_FIELDS = 'ResponseId Command ResponseCode Message TmnCode TxnRef Amount
 
 
 def gateway_api(payment, transaction=None, refund=None):
+    if refund is not None:
+        raise ValueError('VNPAY Refund API đã vô hiệu hóa; khoản hoàn được xử lý thủ công.')
     timestamp = now().astimezone(VN).strftime('%Y%m%d%H%M%S')
-    params = dict(vnp_RequestId=refund.gateway_request_id if refund else uuid.uuid4().hex,
-                  vnp_Version='2.1.0', vnp_Command='refund' if refund else 'querydr',
-                  vnp_TmnCode=settings.vnpay_tmn_code, vnp_TxnRef=payment.id,
+    params = dict(vnp_RequestId=uuid.uuid4().hex,vnp_Version='2.1.0',vnp_Command='querydr',
+                  vnp_TmnCode=settings.vnpay_tmn_code,vnp_TxnRef=payment.id,
                   vnp_TransactionDate=payment.created_at.astimezone(VN).strftime('%Y%m%d%H%M%S'),
-                  vnp_CreateDate=timestamp, vnp_IpAddr='127.0.0.1',
-                  vnp_OrderInfo=f'Refund {refund.id}' if refund else f'Query {payment.id}')
+                  vnp_CreateDate=timestamp,vnp_IpAddr='127.0.0.1',vnp_OrderInfo=f'Query {payment.id}')
     fields = 'RequestId Version Command TmnCode TxnRef TransactionDate CreateDate IpAddr OrderInfo'.split()
-    if refund:
-        params.update(vnp_TransactionType='02' if refund.amount == payment.amount else '03',
-                      vnp_Amount=str(refund.amount * 100), vnp_TransactionNo=transaction.id, vnp_CreateBy='rental-system')
-        fields = 'RequestId Version Command TmnCode TransactionType TxnRef Amount TransactionNo TransactionDate CreateBy CreateDate IpAddr OrderInfo'.split()
     params['vnp_SecureHash'] = digest('|'.join(params.get('vnp_' + f, '') for f in fields))
     with httpx.Client(timeout=10) as client:
         response = client.post(settings.vnpay_api_url, json=params)
         response.raise_for_status()
         data = response.json()
-    fields = RESPONSE_FIELDS + ([] if refund else ['PromotionCode', 'PromotionAmount'])
+    fields = RESPONSE_FIELDS + ['PromotionCode', 'PromotionAmount']
     expected = digest('|'.join(str(data.get('vnp_' + f, '')) for f in fields))
     if not hmac.compare_digest(expected, data.get('vnp_SecureHash', '').lower()):
         raise ValueError('Invalid gateway response signature')
-    if data.get('vnp_TmnCode') != settings.vnpay_tmn_code or data.get('vnp_TxnRef') != payment.id or data.get('vnp_Amount') != str((refund.amount if refund else payment.amount) * 100):
+    if data.get('vnp_TmnCode') != settings.vnpay_tmn_code or data.get('vnp_TxnRef') != payment.id or data.get('vnp_Amount') != str(payment.amount * 100):
         raise ValueError('Gateway response reference/amount mismatch')
     return data

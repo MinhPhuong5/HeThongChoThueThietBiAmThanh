@@ -24,7 +24,7 @@ override=artifacts/(project+'.yml');override.write_text('''services:
       GATEWAY_NETWORK_ENABLED: "false"
 ''')
 matrix=artifacts/(project+'-compat.json')
-contract={v:{'rental':['0003'],'equipment':['0005'],'payment':['0001']} for v in versions}
+contract={v:{'rental':['0004'],'equipment':['0007'],'payment':['0002']} for v in versions}
 matrix.write_text(json.dumps(contract))
 compose=['docker','compose','-p',project,'--env-file',str(env),'-f','docker-compose.yml','-f','docker-compose.production.yml','-f',str(override)]
 def release(action,version,expected=0):
@@ -41,11 +41,16 @@ try:
         user_id=registered.json()['id']
     before=scalar("SELECT md5(string_agg(id||email||password_hash||role,',' ORDER BY id)) FROM users")
     release('deploy',versions[1]);assert scalar('SELECT count(*) FROM users')=='1'
+    contract[versions[0]]['payment']=['0001'];matrix.write_text(json.dumps(contract))
+    rejected=release('rollback',versions[0],expected=1)
+    assert 'automatic gateway-refund code' in rejected.stderr
+    assert set(subprocess.check_output([*compose,'ps','--services','--status','running'],cwd=ROOT,text=True).splitlines())>={'rental','equipment','payment','nginx'}
+    contract[versions[0]]['payment']=['0002'];matrix.write_text(json.dumps(contract))
     contract[versions[0]]['equipment']=['9999'];matrix.write_text(json.dumps(contract))
     rejected=release('rollback',versions[0],expected=1)
     assert 'incompatible' in rejected.stderr and 'downgrade' in rejected.stderr
-    assert scalar('SELECT version_num FROM alembic_version')=='0003'
-    contract[versions[0]]['equipment']=['0005'];matrix.write_text(json.dumps(contract))
+    assert scalar('SELECT version_num FROM alembic_version')=='0004'
+    contract[versions[0]]['equipment']=['0007'];matrix.write_text(json.dumps(contract))
     release('rollback',versions[0])
     assert scalar("SELECT md5(string_agg(id||email||password_hash||role,',' ORDER BY id)) FROM users")==before
     with httpx.Client(base_url='https://127.0.0.1:18443',verify=str(ROOT/'.secrets/tls-test/fullchain.pem'),trust_env=False) as client:

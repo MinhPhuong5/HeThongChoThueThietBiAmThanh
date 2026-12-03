@@ -33,6 +33,7 @@ class Order(Base):
     group_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payment_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payment_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    refund_revision: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
     refund_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
     __table_args__ = (CheckConstraint('end_at > start_at'), CheckConstraint('total >= 0 AND daily_total >= 0'),Index('ix_rental_orders_created_id','created_at','id'),Index('ix_rental_orders_user_status','user_id','status','created_at'))

@@ -127,7 +127,7 @@ def verify_payment(op):
             with Session() as session:
                 settled = session.scalar(select(Receipt.id).where(Receipt.payment_id == payment['id']))
             if not settled:
-                call('payment', 'POST', '/internal/refunds', {'operation_id': op.id + '-refund', 'payment_id': payment['id']})
+                call('payment', 'POST', '/internal/refunds', {'operation_id': op.id + '-refund', 'payment_id': payment['id'],'reason':'SAGA_COMPENSATION'})
         complete(op.id)
         return
     with Session() as session:
@@ -153,16 +153,16 @@ def verify_payment(op):
                 raise
             failed = True
     if failed:
-        call('payment', 'POST', '/internal/refunds', {'operation_id': op.id + '-refund', 'payment_id': payment['id']})
+        obligation=call('payment', 'POST', '/internal/refunds', {'operation_id': op.id + '-refund', 'payment_id': payment['id'],'rental_id':order_id,'reason':'SAGA_COMPENSATION'})
         with Session.begin() as session:
             order = session.get(Order, order_id, with_for_update=True)
-            order.refund_status = 'REFUND_PENDING'
+            if not order.refund_revision:order.refund_status = 'COMPLETED' if obligation['status'] in ('COMPLETED','REFUNDED') else obligation['status']
             if kind == 'RENTAL' and order.status == 'PENDING_PAYMENT':
                 order.status = 'EXPIRED'
             if ext:
                 session.get(Extension, ref).status = 'FAILED'
-        # Track the durable refund to its verified terminal state.
-        patch(op.id, step='REFUND', result={'refund_id': op.id + '-refund', 'order_id': order_id})
+        # Finish compensation after durable handoff; bank transfer has its own lifecycle.
+        complete(op.id,{'refund_id':obligation['id'],'order_id':order_id})
         return
     with Session.begin() as session:
         order = session.get(Order, order_id, with_for_update=True)
@@ -178,35 +178,26 @@ def verify_payment(op):
 
 
 def cancel(op):
-    # Obligation to refund is durable in the saga before inventory is released.
+    # Persist every refund obligation BEFORE releasing stock. Transfer completion is independent.
     with Session.begin() as session:
-        order = session.get(Order, op.order_id, with_for_update=True)
-        ids = [order.payment_id] if order.payment_id else []
-        ids += list(session.scalars(select(Extension.payment_id).where(Extension.order_id == order.id, Extension.payment_id.is_not(None))))
-        saved = session.get(Saga, op.id)
-        saved.payload = {**saved.payload, 'payment_ids': sorted(set(saved.payload['payment_ids'] + ids))}
-    op = get(op.id)
-    if op.step == 'START':
-        call('equipment', 'POST', f'/internal/orders/{op.order_id}/release', {'operation_id': op.id + '-release'})
-        with Session.begin() as session:
-            session.get(Order, op.order_id, with_for_update=True).status = 'CANCELLED'
-            saved=session.get(Saga,op.id)
-            saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())]
-            saved.step='RELEASED'
-        op = get(op.id)
-    refunds = []
+        order=session.get(Order,op.order_id,with_for_update=True)
+        ids=[order.payment_id] if order.payment_id else []
+        ids+=list(session.scalars(select(Extension.payment_id).where(Extension.order_id==order.id,Extension.payment_id.is_not(None))))
+        saved=session.get(Saga,op.id);saved.payload={**saved.payload,'payment_ids':sorted(set(saved.payload['payment_ids']+ids))}
+        customer=session.get(User,order.user_id);profile={'customer_name':customer.name,'customer_email':customer.email}
+    op=get(op.id);refunds=[]
     for payment_id in op.payload['payment_ids']:
-        payment = call('payment', 'GET', '/internal/payments/' + payment_id)
-        if payment['status'] == 'PAID':
-            refund = call('payment', 'POST', '/internal/refunds', {'operation_id': 'cancel-' + payment_id, 'payment_id': payment_id})
-            refunds.append(refund)
+        payment=call('payment','GET','/internal/payments/'+payment_id)
+        if payment['status']=='PAID':
+            refunds.append(call('payment','POST','/internal/refunds',{'operation_id':'cancel-'+payment_id,'payment_id':payment_id,'rental_id':op.order_id,'reason':'CANCELLATION',**profile}))
+    if op.step=='START':
+        call('equipment','POST',f'/internal/orders/{op.order_id}/release',{'operation_id':op.id+'-release'})
     with Session.begin() as session:
-        order = session.get(Order, op.order_id, with_for_update=True)
-        order.refund_status = ('REFUNDED' if all(r['status'] == 'REFUNDED' for r in refunds) else 'REFUND_PENDING') if refunds else None
-    if not refunds or all(r['status'] == 'REFUNDED' for r in refunds):
-        complete(op.id)
-    else:
-        patch(op.id, state='PENDING', next_attempt=now() + timedelta(seconds=30), result={'refunds': refunds})
+        order=session.get(Order,op.order_id,with_for_update=True);order.status='CANCELLED'
+        if refunds and not order.refund_revision:
+            order.refund_status='COMPLETED' if all(r['status'] in ('COMPLETED','REFUNDED') for r in refunds) else 'NEEDS_REVIEW' if any(r['status']=='NEEDS_REVIEW' for r in refunds) else 'AWAITING_BANK_INFO'
+        saved=session.get(Saga,op.id);saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())];saved.step='RELEASED'
+    complete(op.id,{'refunds':refunds})
 
 
 def handover(op):
@@ -291,13 +282,11 @@ def _run(operation_id):
                 if not order_acquired:
                     return
             if op.kind == 'PAYMENT' and op.step == 'REFUND':
-                result = call('payment', 'GET', '/internal/refunds/' + op.result['refund_id'])
-                if result['status'] == 'REFUNDED':
-                    with Session.begin() as session:
-                        session.get(Order, op.result['order_id']).refund_status = 'REFUNDED'
-                    complete(op.id)
-                else:
-                    patch(op.id, next_attempt=now() + timedelta(seconds=30))
+                result=call('payment','GET','/internal/refunds/'+op.result['refund_id'])
+                with Session.begin() as session:
+                    order=session.get(Order,op.result['order_id'],with_for_update=True)
+                    if not order.refund_revision:order.refund_status='COMPLETED' if result['status'] in ('COMPLETED','REFUNDED') else 'NEEDS_REVIEW' if result['status']=='NEEDS_REVIEW' else 'PENDING'
+                complete(op.id,op.result)
             else:
                 {'BOOKING': booking, 'EXTENSION': extension, 'PAYMENT': verify_payment, 'CANCEL': cancel,
                  'HANDOVER': handover, 'REPLACE': replacement, 'RETURN': return_order, 'DEBT': debt}[op.kind](op)

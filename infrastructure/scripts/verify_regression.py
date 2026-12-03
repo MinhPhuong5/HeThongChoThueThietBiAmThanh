@@ -13,6 +13,8 @@ python = sys.executable
 commands = [[python, 'infrastructure/scripts/test_stack.py', session] for session in
             ('infra', 'stabilization', 'equipment', 'equipment-db', 'gateway', 'rental-db', 'sagas', 'workers', 'recovery', 'migration')]
 commands += [
+    [python, 'tests/manual_refund_host.py'],
+    [python, 'tests/manual_migration_host.py'],
     [python, '-m', 'pytest', 'tests/security', '-v', '--tb=short'],
     [python, '-m', 'pytest', 'tests/unit', '-v', '--tb=short'],
     ['npm.cmd' if sys.platform == 'win32' else 'npm', 'test', '--prefix', 'frontend'],

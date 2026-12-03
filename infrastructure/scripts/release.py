@@ -58,6 +58,10 @@ def main():
                 actual=subprocess.check_output(['docker','image','inspect',f'echo-rent-{service}:{args.version}','--format','{{.Id}}'],text=True).strip()
                 if actual!=image:raise ValueError('Rollback image does not match verified release record.')
         running=subprocess.check_output([*command,'ps','--services','--status','running'],text=True).splitlines()
+        if args.action=='rollback':
+            revisions={s:sql(command,s,'SELECT version_num FROM alembic_version') for s in ('rental','equipment','payment')}
+            if any(revision not in matrix[args.version][s] for s,revision in revisions.items()):
+                raise ValueError('Schema is incompatible; rollback refused before stopping writers. No database downgrade was attempted. Manual refunds must never run with automatic gateway-refund code.')
         if all(s+'-db' in running for s in ('rental','equipment','payment')):
             backup(argparse.Namespace(project=args.project,compose=files,env_file=args.env_file,key=ROOT/'.secrets/backup.key',output=ROOT/'backups',offsite=None,daily=7,weekly=4))
         elif args.action=='rollback':raise ValueError('Rollback requires existing databases; no destructive restore will run.')

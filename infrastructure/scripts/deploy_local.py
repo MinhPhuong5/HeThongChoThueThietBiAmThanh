@@ -1,7 +1,7 @@
 """Update the existing local checkout after a verified backup, without reseeding/resetting DBs."""
 import argparse,hashlib,json,subprocess,sys,tarfile,tempfile,time
 from pathlib import Path
-from backup.snapshots import ROOT,open_snapshot,key_bytes,private,tar_inventory
+from backup.snapshots import ROOT,open_snapshot,key_bytes,private,tar_inventory,container_image
 sys.stdout.reconfigure(encoding='utf-8',errors='replace')
 COMPOSE=['docker','compose','-p','audio-rental','--env-file','.env','-f','docker-compose.yml']
 def run(command,**kwargs):
@@ -51,7 +51,7 @@ def main():
         images={}
         for service in ('rental','equipment','payment','frontend'):
             container=run([*COMPOSE,'ps','-q',service],stdout=subprocess.PIPE).stdout.decode().strip()
-            images[service]=run(['docker','inspect',container,'--format','{{.Image}}'],stdout=subprocess.PIPE).stdout.decode().strip()
+            images[service]=container_image(container)
         release={'project':'audio-rental','source_commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'worktree_changes':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip()),'images':images,'preserved_fingerprints':after,'deployed_at_epoch':int(time.time())}
         record=ROOT/'storage/releases';record.mkdir(parents=True,exist_ok=True);(record/'local-current.json').write_text(json.dumps(release,indent=2),encoding='utf-8')
         print('PASS: local services healthy; catalogue, prices, units and account fields unchanged through migrations; existing images preserved; no reseed/reset/downgrade.')

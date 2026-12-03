@@ -31,7 +31,7 @@ Browser chạy qua frontend/Nginx/REST/PostgreSQL thật ở 1920×1080, 1366×7
 | 19 | Unit mất có lịch tương lai | integration/test_equipment.py: lost_unit_blocks_future_handover_until_replacement |
 | 20 | Công nợ chặn đơn mới | integration/test_sagas.py: return_evidence_debt_block_and_payment_batch_race |
 | 21 | Tranh cùng nghĩa vụ tài chính | integration/test_sagas.py: return_evidence_debt_block_and_payment_batch_race |
-| 22 | Refund timeout | payment/test_gateway.py: refund_timeout_becomes_unknown_then_queries_before_any_resend |
+| 22 | Hoàn thủ công không tự gọi gateway/hoàn tất | payment/test_gateway.py: manual_refund_never_sends_gateway_refund_or_autocompletes; manual_refunds kiểm tra lost-response/idempotency |
 | 23 | Restart giữa Saga | recovery_host.py: failed Equipment REST + restart Rental |
 | 24 | Snapshot giá | integration/test_sagas.py: booking_snapshot_and_customer_redaction |
 | 25 | Không lộ mã/UUID vật lý | integration/test_equipment.py + integration/test_sagas.py |
@@ -70,4 +70,4 @@ Browser chạy qua frontend/Nginx/REST/PostgreSQL thật ở 1920×1080, 1366×7
 
 ## Chưa thể nghiệm thu
 
-VNPAY Sandbox thật, IPN public thật và refund merchant thật chưa kiểm chứng do không có credentials/callback công khai. Không có log giả hoặc nút đánh dấu paid/refunded để thay thế. Các test mô phỏng có chữ ký chỉ chứng minh logic xử lý callback, không chứng minh ngân hàng đã thu/hoàn tiền.
+Thanh toán Sandbox/IPN/đối soát thật đang tạm hoãn. Theo yêu cầu 02/12/2026 không còn nghiệm thu VNPAY Refund API; hoàn tiền mới là thủ công. `manual_refund_host.py`, `manual_migration_host.py`, `integration/test_manual_cancellation.py` và browser `manual-refunds.spec.ts` kiểm tra luồng mới với dữ liệu TESTONLY; không chứng minh tiền đã chuyển qua ngân hàng. Kết quả mới ghi terminal/checklist, các số báo cáo phía trên là lịch sử.

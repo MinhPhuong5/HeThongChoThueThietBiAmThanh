@@ -47,6 +47,11 @@ elif step == 'ipn':
     response=httpx.get(settings.payment_url+'/vnpay/ipn',params=params)
     assert response.json()['RspCode']=='00'
     print('Signed simulated provider IPN accepted; NOT a real Sandbox transaction.')
+elif step == 'pre-refund':
+    assert settings.service_name=='payment' and settings.vnpay_tmn_code=='TESTONLY'
+    response=httpx.post(settings.payment_url+'/internal/refunds',headers={'X-Service-Token':settings.internal_token},json={'operation_id':'existing-'+key,'payment_id':key,'reason':'EXPIRED_RESERVATION'})
+    assert response.status_code==200 and response.json()['id']=='existing-'+key
+    print('Pre-existing durable obligation recorded before Rental resumes.')
 else:
     assert settings.service_name == 'rental' and settings.vnpay_tmn_code == 'TESTONLY'
     from app.auth import hasher
@@ -104,10 +109,19 @@ else:
         def refunded():
             with Session() as session:
                 order=session.get(Order,payload['order_id'])
-                return order.refund_status=='REFUND_PENDING'
+                return order.refund_status=='AWAITING_BANK_INFO'
         eventually(refunded)
         with Session() as session:
             order=session.get(Order,payload['order_id'])
             assert order.status=='EXPIRED'
             assert not session.scalar(select(Receipt.id).where(Receipt.payment_id==order.payment_id))
+            payment_id=order.payment_id
+        def handed_off():
+            with Session() as session:
+                return session.scalar(select(Saga).where(Saga.kind=='PAYMENT',Saga.payload['payment_id'].astext==payment_id,Saga.state=='COMPLETED'))
+        operation=eventually(handed_off)
+        assert operation.result['refund_id']=='existing-'+payment_id
+        with httpx.Client(base_url=settings.payment_url) as client:
+            response=client.get('/internal/refunds/'+operation.result['refund_id'],headers={'X-Service-Token':settings.internal_token})
+            assert response.status_code==200 and response.json()['status']=='AWAITING_BANK_INFO'
         print('Late paid expired hold creates durable refund; no substitute or receipt.')
