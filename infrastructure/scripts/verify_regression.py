@@ -11,10 +11,8 @@ sys.stderr.reconfigure(encoding='utf-8',errors='replace')
 root = Path(__file__).resolve().parents[2]
 python = sys.executable
 commands = [[python, 'infrastructure/scripts/test_stack.py', session] for session in
-            ('infra', 'stabilization', 'equipment', 'equipment-db', 'gateway', 'rental-db', 'sagas', 'workers', 'recovery', 'migration')]
+            ('infra', 'stabilization', 'equipment', 'equipment-db', 'rental-db', 'revenue-db', 'sagas', 'recovery', 'migration')]
 commands += [
-    [python, 'tests/manual_refund_host.py'],
-    [python, 'tests/manual_migration_host.py'],
     [python, '-m', 'pytest', 'tests/security', '-v', '--tb=short'],
     [python, '-m', 'pytest', 'tests/unit', '-v', '--tb=short'],
     ['npm.cmd' if sys.platform == 'win32' else 'npm', 'test', '--prefix', 'frontend'],
@@ -33,6 +31,6 @@ for index,command in enumerate(commands,1):
     if summaries:
         for number,label in re.findall(r'(\d+) (passed|failed|skipped|errors?)',summaries[-1]):counts['errors' if label in ('error','errors') else label]=int(number)
     if code:failed.append(command)
-    print(f"Actual: {'FAIL' if code else 'PASS'} (exit {code}); Total={sum(counts.values()) if summaries else 'N/A (build/config)'}; Passed={counts['passed']}; Failed={counts['failed']}; Skipped={counts['skipped']}; Errors={counts['errors']}; Duration={time.monotonic()-started:.2f}s; Discovered issues={'see terminal output above' if code else 'none in this run'}; Environment limits=local isolated Docker; no public server or real external gateway acceptance",flush=True)
+    print(f"Actual: {'FAIL' if code else 'PASS'} (exit {code}); Total={sum(counts.values()) if summaries else 'N/A (build/config)'}; Passed={counts['passed']}; Failed={counts['failed']}; Skipped={counts['skipped']}; Errors={counts['errors']}; Duration={time.monotonic()-started:.2f}s; Discovered issues={'see terminal output above' if code else 'none in this run'}; Environment limits=local isolated Docker; no public server acceptance",flush=True)
 print(f'Completed {len(commands)} verification sessions; failed sessions: {len(failed)}',flush=True)
 raise SystemExit(bool(failed))

@@ -24,15 +24,10 @@ class Settings(BaseSettings):
     jwt_issuer: str = 'audio-rental'
     jwt_audience: str = 'audio-rental-api'
     equipment_url: str = 'http://equipment:8002'
-    payment_url: str = 'http://payment:8003'
+    revenue_url: str = 'http://revenue:8003'
     rental_url: str = 'http://rental:8001'
-    vnpay_tmn_code: str = ''
-    vnpay_hash_secret: str = Field(default='', repr=False)
-    vnpay_url: str = 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'
-    vnpay_return_url: str = 'http://localhost/payment-return'
-    vnpay_api_url: str = 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction'
-    gateway_network_enabled: bool = True
     evidence_path: str = '/data/evidence'
+    test_mode: bool = False
     auth_max_hash_jobs: int = Field(default=4,ge=1,le=16)
 
 

@@ -9,7 +9,7 @@ from common.runtime import Session,settings
 from app.models import EquipmentType,EquipmentCategory,Unit,History
 
 def test_equipment_pagination_over_200_and_stable_ties():
-    assert settings.vnpay_tmn_code=='TESTONLY'
+    assert settings.test_mode
     key=uuid.uuid4().hex[:10]
     with Session.begin() as db:
         category=db.scalar(select(EquipmentCategory).where(EquipmentCategory.status=='ACTIVE'))

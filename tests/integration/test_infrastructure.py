@@ -6,7 +6,7 @@ from sqlalchemy import text
 from common.runtime import Session, settings
 
 
-@pytest.mark.parametrize('service', ['rental', 'equipment', 'payment'])
+@pytest.mark.parametrize('service', ['rental', 'equipment', 'revenue'])
 def test_real_service_database_health(service):
     r = httpx.get(getattr(settings, service + '_url') + '/health')
     assert r.status_code == 200
@@ -16,7 +16,7 @@ def test_real_service_database_health(service):
 def test_rental_migration_and_database_identity():
     with Session() as session:
         assert session.scalar(text('select current_database()')) == 'rental_db'
-        assert session.scalar(text('select version_num from alembic_version')) == '0004'
+        assert session.scalar(text('select version_num from alembic_version')) == '0005'
         assert session.scalar(text("select count(*) from information_schema.tables where table_schema='public'")) >= 10
 
 
@@ -37,13 +37,13 @@ def test_auth_login_failure(rental):
     assert r.status_code == 401
 
 
-@pytest.mark.parametrize('service,path', [('equipment', '/internal/holds'), ('payment', '/internal/payments'), ('rental', '/internal/payment-events')])
+@pytest.mark.parametrize('service,path', [('equipment', '/internal/reservations'), ('revenue', '/internal/events'), ('rental', '/admin/rentals/missing/handover')])
 def test_internal_requires_service_identity(service, path):
     assert httpx.post(getattr(settings, service + '_url') + path, json={}).status_code == 401
 
 
 def test_public_proxy_blocks_internal():
-    for service in ('rental', 'equipment', 'payment'):
+    for service in ('rental', 'equipment', 'revenue'):
         assert httpx.post(f'http://nginx/api/{service}/internal/anything', json={}).status_code == 404
 
 

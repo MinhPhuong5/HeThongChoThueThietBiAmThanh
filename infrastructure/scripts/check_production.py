@@ -11,11 +11,11 @@ env={**os.environ,'APP_VERSION':'2026.12.02-rc1','DOMAIN_NAME':'localhost','SECR
 command=['docker','compose','--env-file','.env','-f','docker-compose.yml','-f','docker-compose.production.yml','config','--format','json']
 config=json.loads(subprocess.check_output(command,cwd=ROOT,env=env))
 assert all(not s.get('ports') for name,s in config['services'].items() if name!='nginx')
-assert any(v['target']=='/data/refund-evidence' and v['type']=='volume' for v in config['services']['payment']['volumes'])
+assert any(v['target']=='/data/legacy-refund-evidence' and v['type']=='volume' for v in config['services']['revenue']['volumes'])
 assert not any('refund-evidence' in v.get('source','') or 'refund-evidence' in v['target'] for name in ('frontend','nginx') for v in config['services'][name].get('volumes',[]))
 assert {p['target'] for p in config['services']['nginx']['ports']}=={80,443}
-for name in ('rental','equipment','payment','frontend'):assert config['services'][name]['image'].endswith(':2026.12.02-rc1')
-for name in ('rental','equipment','payment'):assert 'migrate' not in ' '.join(config['services'][name]['command'])
+for name in ('rental','equipment','revenue','frontend'):assert config['services'][name]['image'].endswith(':2026.12.02-rc1')
+for name in ('rental','equipment','revenue'):assert 'migrate' not in ' '.join(config['services'][name]['command'])
 tls=ROOT/'.secrets/tls-test';tls.mkdir(parents=True,exist_ok=True)
 key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
 name=x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,'localhost')]);now=datetime.datetime.now(datetime.timezone.utc)

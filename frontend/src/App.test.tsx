@@ -26,8 +26,9 @@ describe('Route authorization',()=>{
    vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/admin/dashboard')?{orders:[],outstanding:0,pending_operations:0}:[]})));
    window.history.replaceState(null,'',path);
    render(<App/>);
-   expect(await screen.findByRole('heading',{name:'Tổng quan vận hành'})).toBeInTheDocument();
+   expect(await screen.findByRole('main',{name:'Tổng quan'})).toBeInTheDocument();
    expect(window.location.pathname).toBe('/admin');
+   expect(screen.queryByRole('heading',{level:1})).not.toBeInTheDocument();
    expect(screen.queryByRole('button',{name:'Xem tất cả'})).not.toBeInTheDocument();
    await screen.findByText('Chưa có thao tác');
  });
@@ -38,7 +39,7 @@ describe('Route authorization',()=>{
    fireEvent.change(screen.getByLabelText('Email'),{target:{value:'admin@example.test'}});
    fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'long-test-password'}});
    fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
-   expect(await screen.findByRole('heading',{name:'Tổng quan vận hành'})).toBeInTheDocument();
+   expect(await screen.findByRole('main',{name:'Tổng quan'})).toBeInTheDocument();
    expect(screen.getByRole('navigation',{name:'Chức năng quản trị'})).toBeInTheDocument();
    expect(screen.queryByRole('button',{name:'Xem tất cả'})).not.toBeInTheDocument();
    await screen.findByText('Chưa có thao tác');
@@ -56,18 +57,14 @@ describe('Route authorization',()=>{
    expect(await screen.findByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
    expect(screen.getByLabelText('Ngày trả')).toHaveValue('2027-01-11');
    fireEvent.click(screen.getByRole('link',{name:'Đơn thuê của tôi'}));
-   expect(await screen.findByRole('heading',{name:'Đơn thuê của tôi'})).toBeInTheDocument();
+   expect(await screen.findByRole('main',{name:'Đơn thuê của tôi'})).toBeInTheDocument();
    expect(window.location.pathname).toBe('/rentals');
-   fireEvent.click(screen.getByRole('link',{name:'Công nợ của tôi'}));
-   expect(await screen.findByRole('heading',{name:'Công nợ của tôi'})).toBeInTheDocument();
-   expect(window.location.pathname).toBe('/debts');
-   fireEvent.click(screen.getByRole('link',{name:'Chứng từ thanh toán'}));
-   expect(await screen.findByRole('heading',{name:'Chứng từ thanh toán'})).toBeInTheDocument();
-   expect(window.location.pathname).toBe('/receipts');
+   expect(screen.queryByRole('link',{name:'Công nợ của tôi'})).not.toBeInTheDocument();
+   expect(screen.queryByRole('link',{name:'Chứng từ thanh toán'})).not.toBeInTheDocument();
    first.unmount();
    render(<App/>);
-   expect(await screen.findByRole('heading',{name:'Chứng từ thanh toán'})).toBeInTheDocument();
-   expect(window.location.pathname).toBe('/receipts');
+   expect(await screen.findByRole('main',{name:'Đơn thuê của tôi'})).toBeInTheDocument();
+   expect(window.location.pathname).toBe('/rentals');
    fireEvent.click(screen.getByRole('link',{name:/Giỏ thuê/}));
    expect(await screen.findByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
    expect(screen.getByLabelText('Số lượng Giỏ đã lưu')).toHaveValue(2);
@@ -84,7 +81,7 @@ describe('Route authorization',()=>{
    expect(token()).toBe('network-test-token');
    expect(window.location.pathname).toBe('/cart');
    fireEvent.click(screen.getByRole('button',{name:'Thử lại'}));
-   expect(await screen.findByRole('heading',{name:'Giỏ thuê của bạn'})).toBeInTheDocument();
+   expect(await screen.findByRole('main',{name:'Giỏ thuê'})).toBeInTheDocument();
    expect(window.location.pathname).toBe('/cart');
  });
  it('returns to the rental cart with its draft after signing back into an expired session',async()=>{
@@ -115,7 +112,7 @@ describe('Route authorization',()=>{
    vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/admin/dashboard')?{orders:[],outstanding:0,pending_operations:0}:[]})));
    window.history.replaceState(null,'','/admin');
    render(<App/>);
-   expect(await screen.findByRole('heading',{name:'Tổng quan vận hành'})).toBeInTheDocument();
+   expect(await screen.findByRole('main',{name:'Tổng quan'})).toBeInTheDocument();
    expect(screen.getByRole('navigation',{name:'Chức năng quản trị'})).toBeInTheDocument();
    expect(screen.queryByRole('navigation',{name:'Chức năng khách hàng'})).not.toBeInTheDocument();
    expect(screen.queryByRole('link',{name:'Khám phá thiết bị'})).not.toBeInTheDocument();
@@ -148,7 +145,7 @@ describe('Route authorization',()=>{
    fireEvent.change(screen.getByLabelText('Email'),{target:{value:'c@example.test'}});
    fireEvent.change(screen.getByLabelText('Mật khẩu'),{target:{value:'long-test-password'}});
    fireEvent.submit(screen.getByLabelText('Email').closest('form')!);
-   expect(await screen.findByRole('heading',{name:'Danh mục sản phẩm'})).toBeInTheDocument();
+   expect(await screen.findByRole('main',{name:'Khám phá thiết bị'})).toBeInTheDocument();
    expect(screen.getByRole('link',{name:'Đơn thuê của tôi'})).toBeInTheDocument();
    expect(token()).toBe('unit-login-token');
    expect(sessionStorage.getItem('token')).toBe('unit-login-token');
@@ -183,7 +180,7 @@ describe('Route authorization',()=>{
  it('shows catalogue and application navigation only after authentication',async()=>{
    vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>[]}));
    render(<AppContext.Provider value={context({id:'1',name:'Customer',email:'c@example.test',role:'CUSTOMER'})}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
-   expect(screen.getByRole('heading',{name:'Danh mục sản phẩm'})).toBeInTheDocument();
+   expect(screen.getByRole('main',{name:'Khám phá thiết bị'})).toBeInTheDocument();
    expect(screen.getByRole('link',{name:'Đơn thuê của tôi'})).toBeInTheDocument();
    await screen.findByText('Chưa có thiết bị trong danh mục');
  });
@@ -208,7 +205,7 @@ describe('API and payment display',()=>{
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
  it('formats integer VND without fractional currency',()=>{expect(money(240000)).toContain('240.000');});
- it('translates reservation status',()=>{render(<Badge status="PENDING_PAYMENT"/>);expect(screen.getByText('Chờ thanh toán')).toBeInTheDocument();});
+ it('translates reservation status',()=>{render(<Badge status="PENDING_PAYMENT"/>);expect(screen.getByText('Lịch sử: chờ thanh toán')).toBeInTheDocument();});
  it('sends bearer identity to backend',async()=>{setToken('test-token-unit-only');const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>[]});vi.stubGlobal('fetch',fetcher);await api('rental','/rentals');expect((fetcher.mock.calls[0][1].headers as Headers).get('Authorization')).toBe('Bearer test-token-unit-only');});
  it('maps Pydantic validation errors to a readable message',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,status:422,json:async()=>({detail:[{msg:'Chọn mốc 30 phút'}]})}));await expect(api('rental','/rentals')).rejects.toThrow('Chọn mốc 30 phút');});
 });

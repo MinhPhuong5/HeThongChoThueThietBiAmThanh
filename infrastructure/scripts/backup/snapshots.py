@@ -6,8 +6,8 @@ from cryptography.hazmat.primitives.ciphers import Cipher,algorithms,modes
 
 ROOT=Path(__file__).resolve().parents[3]
 MAGIC=b'ECHORENT-BACKUP-1\n'
-DBS=('rental','equipment','payment')
-STORAGES=(('products','equipment'),('evidence','rental'),('refund-evidence','payment'))
+DBS=('rental','equipment','revenue')
+STORAGES=(('products','equipment'),('evidence','rental'),('legacy-refund-evidence','revenue'))
 
 def run(command,**kwargs):
     result=subprocess.run(command,cwd=ROOT,stderr=subprocess.PIPE,timeout=int(os.environ.get('BACKUP_COMMAND_TIMEOUT','300')),**kwargs)
@@ -82,9 +82,14 @@ def sql(command,service,statement):
     return run([*command,'exec','-T',service+'-db','psql','-U',service,'-d',service+'_db','-At','-c',statement],stdout=subprocess.PIPE).stdout.decode().strip()
 
 def counts(command,service):
-    tables=sql(command,service,"SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename").splitlines()
-    parts=["SELECT '"+t.replace("'","''")+"' AS name,count(*) AS rows FROM \""+t.replace('"','""')+'"' for t in tables]
+    rows=sql(command,service,"SELECT schemaname||'.'||tablename FROM pg_tables WHERE schemaname IN ('public','legacy_payment') ORDER BY schemaname,tablename").splitlines()
+    parts=[]
+    for qualified in rows:
+        schema,table=qualified.split('.',1);label=table if schema=='public' else qualified
+        identifier='"'+schema.replace('"','""')+'"."'+table.replace('"','""')+'"'
+        parts.append("SELECT '"+label.replace("'","''")+"' AS name,count(*) AS rows FROM "+identifier)
     return json.loads(sql(command,service,"SELECT json_object_agg(name,rows) FROM ("+' UNION ALL '.join(parts)+') q'))
+
 
 def tar_inventory(path):
     inventory={}
@@ -125,7 +130,8 @@ def open_snapshot(source,folder,key):
         base={'manifest.json','rental.dump','equipment.dump','payment.dump','products.tar','evidence.tar'}
         with tarfile.open(fileobj=plain,mode='r:gz') as archive:
             members=archive.getmembers();names={entry.name for entry in members}
-            if len(members)!=len(names) or names not in (base,base|{'refund-evidence.tar'}):raise ValueError('Unexpected snapshot contents.')
+            newbase=(base-{'payment.dump'})|{'revenue.dump'}
+            if len(members)!=len(names) or names not in (base,base|{'refund-evidence.tar'},newbase,newbase|{'legacy-refund-evidence.tar'}):raise ValueError('Unexpected snapshot contents.')
             for entry in members:
                 if not entry.isfile() or entry.name not in names:raise ValueError('Unsafe snapshot entry.')
                 with (folder/entry.name).open('xb') as out:shutil.copyfileobj(archive.extractfile(entry),out)
@@ -133,7 +139,7 @@ def open_snapshot(source,folder,key):
     if set(manifest['checksums'])!=names-{'manifest.json'}:raise ValueError('Incomplete checksum manifest.')
     for filename,digest in manifest['checksums'].items():
         if filename not in names or sha(folder/filename)!=digest:raise ValueError('Snapshot checksum mismatch.')
-    expected={'products','evidence'}|({'refund-evidence'} if 'refund-evidence.tar' in names else set())
+    expected={'products','evidence'}|({k for k in ('refund-evidence','legacy-refund-evidence') if k+'.tar' in names})
     if set(manifest['files'])!=expected:raise ValueError('Storage inventory mismatch.')
     if 'refund-evidence' not in expected and manifest.get('databases',{}).get('payment',{}).get('counts',{}).get('refund_evidence',0):raise ValueError('Refund evidence is missing from the archive.')
     for storage in expected:
@@ -145,8 +151,10 @@ def open_snapshot(source,folder,key):
 def validate_refund_inventory(manifest):
     if manifest.get('format',1)<3:return  # Older authenticated archives remain readable.
     references=manifest.get('refund_evidence_inventory',[])
-    count=manifest['databases']['payment']['counts'].get('refund_evidence',0)
-    inventory=manifest['files'].get('refund-evidence',{})
+    count=manifest.get('databases',{}).get('payment',manifest.get('databases',{}).get('revenue',{})).get('counts',{}).get('refund_evidence',0)
+    if 'revenue' in manifest.get('databases',{}):
+        count=manifest['databases']['revenue']['counts'].get('legacy_payment.refund_evidence',0)
+    inventory=manifest['files'].get('refund-evidence',manifest['files'].get('legacy-refund-evidence',{}))
     if len(references)!=count or len({r['filename'] for r in references})!=count:raise ValueError('Refund evidence metadata inventory mismatch.')
     if any(inventory.get(r['filename'])!=r['file_hash'] for r in references):raise ValueError('Refund evidence metadata/file hash mismatch.')
 
@@ -235,7 +243,7 @@ def _backup(args):
     except Exception:
         status({'project':args.project,'verified':False,'at':datetime.now(timezone.utc).isoformat(),'error':'PREFLIGHT_FAILED'});raise
     running=run([*command,'ps','--services','--status','running'],stdout=subprocess.PIPE).stdout.decode().splitlines()
-    writers=[s for s in ('nginx','rental','equipment','payment') if s in running]
+    writers=[s for s in ('nginx','rental','equipment','revenue') if s in running]
     writer_ids=[run([*command,'ps','-q',s],stdout=subprocess.PIPE).stdout.decode().strip() for s in writers]
     started=time.monotonic();verified=False;resumed=False
     marker=ROOT/'storage/operations'/('backup-active-'+args.project+'.json')
@@ -246,7 +254,7 @@ def _backup(args):
         if writers:run([*command,'stop','--timeout','60',*writers],stdout=subprocess.DEVNULL)
         with tempfile.TemporaryDirectory(prefix='echo-snapshot-') as temporary:
             folder=Path(temporary);private(folder)
-            manifest={'format':3,'created_at':datetime.now(timezone.utc).isoformat(),'project':args.project,'consistency':'all ingress, business writers and workers stopped','databases':{},'files':{},'checksums':{},'images':{}}
+            manifest={'format':4,'created_at':datetime.now(timezone.utc).isoformat(),'project':args.project,'consistency':'all ingress, business writers and workers stopped','databases':{},'files':{},'checksums':{},'images':{}}
             for service in DBS:
                 with (folder/(service+'.dump')).open('wb') as out:run([*command,'exec','-T',service+'-db','pg_dump','-U',service,'-d',service+'_db','-Fc'],stdout=out)
                 manifest['databases'][service]={'counts':counts(command,service),'schema':sql(command,service,'SELECT version_num FROM alembic_version')}
@@ -268,9 +276,9 @@ def _backup(args):
                     manifest['legacy_no_refund_evidence']=True
                 elif copied.returncode:raise ValueError('Cannot snapshot '+storage)
                 manifest['files'][storage]=tar_inventory(folder/(storage+'.tar'))
-            manifest['refund_evidence_inventory']=json.loads(sql(command,'payment',"SELECT coalesce(json_agg(json_build_object('filename',filename,'file_hash',file_hash)),'[]'::json) FROM refund_evidence")) if 'refund_evidence' in manifest['databases']['payment']['counts'] else []
+            manifest['refund_evidence_inventory']=json.loads(sql(command,'revenue',"SELECT coalesce(json_agg(json_build_object('filename',filename,'file_hash',file_hash)),'[]'::json) FROM legacy_payment.refund_evidence")) if 'legacy_payment.refund_evidence' in manifest['databases']['revenue']['counts'] else []
             validate_refund_inventory(manifest)
-            for service in ('rental','equipment','payment','frontend'):
+            for service in ('rental','equipment','revenue','frontend'):
                 container=run([*command,'ps','-aq',service],stdout=subprocess.PIPE).stdout.decode().strip()
                 manifest['images'][service]=container_image(container)
                 # Keep the index addressable when a subsequent local build moves
@@ -312,48 +320,57 @@ def restore(args):
         folder=Path(temporary);private(folder);manifest=open_snapshot(args.snapshot,folder,key_bytes(args.key))
         override=ROOT/'.test-artifacts'/f'{args.project}.json';override.parent.mkdir(exist_ok=True)
         services={s:{'image':image,'pull_policy':'never'} for s,image in manifest['images'].items()}
-        for service in DBS:services[service]['environment']={'VNPAY_TMN_CODE':'TESTONLY','GATEWAY_NETWORK_ENABLED':'false'}
-        restore_test_secret=secrets.token_hex(32)
-        for service in ('rental','payment'):services[service]['environment']['VNPAY_HASH_SECRET']=restore_test_secret
         services['nginx']={'ports':['127.0.0.1:'+str(args.port)+':80'],'networks':['backend','restore-edge']}
-        override.write_text(json.dumps({'services':services,'networks':{'backend':{'internal':True},'restore-edge':{}}}),encoding='utf-8');private(override)
+        override.write_text(json.dumps({'services':services,'networks':{'backend':{'internal':True,'ipam':{'config':[{'subnet':'10.230.'+str(int(hashlib.sha256(args.project.encode()).hexdigest()[:4],16)%250+1)+'.0/24'}]}},'restore-edge':{'ipam':{'config':[{'subnet':'10.231.'+str(int(hashlib.sha256(args.project.encode()).hexdigest()[4:8],16)%250+1)+'.0/24'}]}}}}),encoding='utf-8');private(override)
         # A clean base override avoids port merging and reuses only verified source images.
-        base=json.loads(run([*compose(args.project,['docker-compose.yml'],args.env_file),'config','--format','json'],stdout=subprocess.PIPE).stdout)
+        legacy='payment' in manifest.get('databases',{})
+        dbs=('rental','equipment','payment') if legacy else DBS
+        storages=(('products','equipment'),('evidence','rental'),('refund-evidence','payment')) if legacy else STORAGES
+        source_compose='infrastructure/legacy/docker-compose.payment.yml' if legacy else 'docker-compose.yml'
+        base=json.loads(run([*compose(args.project,[source_compose],args.env_file),'config','--format','json'],stdout=subprocess.PIPE).stdout)
+        if legacy:
+            for service in ('rental','payment'):services[service]['environment']={'VNPAY_TMN_CODE':'TESTONLY','GATEWAY_NETWORK_ENABLED':'false','VNPAY_HASH_SECRET':secrets.token_hex(32)}
         base['services']['nginx']['ports']=[]
         base.setdefault('volumes',{})['products']={'name':args.project+'_products'}
         if args.secrets_dir:
-            for service in DBS:
+            for service in dbs:
                 for mount in base['services'][service].get('volumes',[]):
                     if mount['target'] in ('/keys/public.pem','/keys/private.pem'):mount['source']=str(args.secrets_dir.resolve()/Path(mount['target']).name)
         for service,target in [('equipment','/data/products'),('frontend','/usr/share/nginx/html/demo/products')]:
             mounts=base['services'][service].get('volumes',[])
             base['services'][service]['volumes']=[m for m in mounts if m['target']!=target]+[{'type':'volume','source':'products','target':target,'read_only':service=='frontend'}]
-        for service in ('rental','equipment','payment','frontend'):base['services'][service].pop('build',None)
+        for service in (*dbs,'frontend'):base['services'][service].pop('build',None)
+        for mount in base['services'].get('revenue',{}).get('volumes',[]):
+            if mount['target']=='/data/legacy-refund-evidence':mount['read_only']=False
         basefile=ROOT/'.test-artifacts'/f'{args.project}-base.json';basefile.write_text(json.dumps(base),encoding='utf-8');private(basefile)
         command=['docker','compose','-p',args.project,'-f',str(basefile),'-f',str(override)]
-        run([*command,'up','-d','--no-build','--wait',*[s+'-db' for s in DBS]],stdout=subprocess.DEVNULL)
-        for service in DBS:
+        run([*command,'up','-d','--no-build','--wait',*[s+'-db' for s in dbs]],stdout=subprocess.DEVNULL)
+        for service in dbs:
             with (folder/(service+'.dump')).open('rb') as source:run([*command,'exec','-T',service+'-db','pg_restore','-U',service,'-d',service+'_db','--no-owner','--exit-on-error'],stdin=source,stdout=subprocess.DEVNULL)
             if counts(command,service)!=manifest['databases'][service]['counts']:raise ValueError(service+' restored row counts differ.')
             if sql(command,service,'SELECT version_num FROM alembic_version')!=manifest['databases'][service]['schema']:raise ValueError('Restored schema revision differs.')
-        for storage,service in STORAGES:
+        for storage,service in storages:
             if storage not in manifest['files']:continue
             with (folder/(storage+'.tar')).open('rb') as source:run([*command,'run','--rm','--no-deps','--entrypoint','sh',service,'-c','mkdir -p /data/'+storage+' && tar -C /data/'+storage+' -xf -'],stdin=source,stdout=subprocess.DEVNULL)
             check=folder/(storage+'-restored.tar')
             with check.open('wb') as out:run([*command,'run','--rm','--no-deps','--entrypoint','tar',service,'-C','/data/'+storage,'-cf','-','.'],stdout=out)
             if tar_inventory(check)!=manifest['files'][storage]:raise ValueError('Restored '+storage+' files differ.')
-        run([*command,'up','-d','--no-build','--wait'],stdout=subprocess.DEVNULL)
+        for mount in base['services'].get('revenue',{}).get('volumes',[]):
+            if mount['target']=='/data/legacy-refund-evidence':mount['read_only']=True
+        basefile.write_text(json.dumps(base),encoding='utf-8')
+        if not legacy:run([*command,'up','-d','--no-build','--wait'],stdout=subprocess.DEVNULL)
+        else:print('Legacy snapshot restored for isolated DB inspection only; obsolete business workers are not started.')
         print(json.dumps({'restored':True,'project':args.project,'verified_all_row_counts':True,'verified_all_file_hashes':True,'network':'business/data internal; localhost gateway edge; external business gateway calls disabled','rto_seconds':round(time.monotonic()-started,2),'port':args.port,'compose_files':[str(basefile),str(override)]},indent=2))
 
 def main():
     parser=argparse.ArgumentParser();sub=parser.add_subparsers(dest='action',required=True)
     common=argparse.ArgumentParser(add_help=False);common.add_argument('--key',type=Path,default=ROOT/'.secrets/backup.key')
-    b=sub.add_parser('backup',parents=[common]);b.add_argument('--project',default='audio-rental-tests');b.add_argument('--env-file',default='.env');b.add_argument('--compose',action='append',default=None);b.add_argument('--output',type=Path,default=ROOT/'backups');b.add_argument('--offsite',type=Path,default=os.environ.get('BACKUP_OFFSITE_DIR'));b.add_argument('--daily',type=int,default=7);b.add_argument('--weekly',type=int,default=4);b.add_argument('--offsite-test',action='store_true');b.add_argument('--offsite-external-confirmed',action='store_true')
+    b=sub.add_parser('backup',parents=[common]);b.add_argument('--project',default='audio-rental');b.add_argument('--env-file',default='.env');b.add_argument('--compose',action='append',default=None);b.add_argument('--output',type=Path,default=ROOT/'backups');b.add_argument('--offsite',type=Path,default=os.environ.get('BACKUP_OFFSITE_DIR'));b.add_argument('--daily',type=int,default=7);b.add_argument('--weekly',type=int,default=4);b.add_argument('--offsite-test',action='store_true');b.add_argument('--offsite-external-confirmed',action='store_true')
     r=sub.add_parser('restore',parents=[common]);r.add_argument('snapshot',type=Path);r.add_argument('--env-file',default='.env');r.add_argument('--secrets-dir',type=Path);r.add_argument('--project',required=True);r.add_argument('--port',type=int,default=18091)
     v=sub.add_parser('verify',parents=[common]);v.add_argument('snapshot',type=Path)
     args=parser.parse_args()
     if args.action=='backup':
-        args.compose=args.compose or ['docker-compose.yml','docker-compose.test.yml'];backup(args)
+        args.compose=args.compose or ['docker-compose.yml'];backup(args)
     elif args.action=='restore':restore(args)
     else:
         with tempfile.TemporaryDirectory() as folder:open_snapshot(args.snapshot,Path(folder),key_bytes(args.key));print('PASS: authenticated encryption, checksums and image inventories')

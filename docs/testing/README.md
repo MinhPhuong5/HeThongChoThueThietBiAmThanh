@@ -1,73 +1,52 @@
-# Ma trận kiểm thử
+# Kiểm thử hợp đồng Echo Rent hiện tại
 
-> Các tham chiếu báo cáo bên dưới chỉ là lịch sử; tệp đã xóa. Kết quả hiện tại in terminal và được tóm tắt tại KE_HOACH_HOAN_THIEN.md.
+Chỉ dùng project cô lập `echo-revenue-tests` ở cổng 18094. Không chạy fixture/time travel trên bản chính. `TEST_MODE=true` nằm trong Compose test; các fixture từ chối môi trường không bật cờ này. Kết quả in terminal và cập nhật checklist hiện có, không tạo báo cáo Markdown mới.
 
-> Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
+```powershell
+python infrastructure/scripts/test_stack.py up
+python infrastructure/scripts/verify_regression.py
+npx --prefix frontend playwright test --config frontend/playwright.config.ts
+python infrastructure/scripts/backup/rehearsal.py
+```
 
-Lệnh hiện tại: `python infrastructure/scripts/verify_regression.py` sau khi khởi động test stack; browser thật chạy `npx --prefix frontend playwright test --config frontend/playwright.config.ts`. Kết quả in terminal; không tạo báo cáo Markdown mới. Số liệu nghiệm thu được ghi đúng lần chạy tại checklist, không cộng các lần chạy lặp thành số case duy nhất.
+Chạy các lệnh trên lần lượt: recovery, browser và backup có chủ động dừng/restart container, không chạy đồng thời trên cùng project. Chạy `test_stack.py up` sau khi sửa source để image được cập nhật trước regression hoặc backup. Backup phải giữ đúng image đang chạy; nếu image không còn khôi phục được thì công cụ từ chối, không lấy image khác thay thế.
 
-Browser chạy qua frontend/Nginx/REST/PostgreSQL thật ở 1920×1080, 1366×768, 768×1024, 390×844. Fault injection chỉ áp dụng tình huống mạng/HTTP có chủ ý; các thao tác bình thường dùng API thật. Time travel và signed callback chỉ nằm trong tests, yêu cầu TESTONLY. `backup/rehearsal.py` khôi phục DB/ảnh và Saga đang chờ vào project mới. `load_test.py` đo tải test gateway, không gửi tải ra ngoài. Xem docs/operations.md để vận hành.
+| Phạm vi | Mã kiểm thử hiện hành |
+|---|---|
+| Auth, JWT, phân quyền, nội bộ không public | tests/integration/test_infrastructure.py; tests/security |
+| Khách hàng/phân trang/diagnostics | tests/integration/test_admin_pages.py; test_observability.py |
+| Danh mục, báo giá, ảnh, retry upload | test_categories.py; test_cart_quotes.py; test_product_images.py; test_product_recovery.py |
+| Tranh unit cuối, rollback phân bổ, custody, điều chỉnh hạn, thay unit | tests/integration/test_equipment.py; tests/equipment |
+| Đặt/hủy không thanh toán; bàn giao/trả một lần; phí quá hạn, hai giờ miễn phí, hỏng/mất; đơn mới độc lập | tests/integration/test_offline_revenue.py |
+| Replay đồng thời, không có gia hạn | tests/integration/test_business_replay.py |
+| Mất ACK sau physical/revenue commit, biên bản không trùng | tests/rental/test_revenue_recovery.py |
+| Revenue tắt, Rental restart, nghĩa vụ lưu bền vững và tự đồng bộ | tests/revenue_recovery_host.py |
+| Chặn migration khi legacy pending, bảo toàn giá trị lịch sử và khóa ghi | tests/rental/test_migration_preservation.py; tests/revenue/test_archive_preservation.py |
+| Top sản phẩm khi đổi tên/chuyển danh mục, snapshot lịch sử | tests/revenue/test_rankings.py |
+| Ngày/tháng/quý/năm, timezone Việt Nam, chống trùng, Excel theo bộ lọc | tests/integration/test_offline_revenue.py |
+| Quy tắc 30 phút, đặt trước 60 phút, chu kỳ 24 giờ, VND half-up | tests/unit/test_policy.py |
+| Mã hóa/checksum/path traversal/image pin/retention/offsite giả lập/watchdog | tests/unit/test_snapshots.py; test_backup_schedule.py |
+| Đúng DB sở hữu, replay migration, không schema drift | tests/migration_service.py qua test_stack.py migration |
+| Giao diện, giỏ/phiên/intent, báo cáo lỗi và filter Revenue | frontend/src/*.test.ts(x) |
+| Browser thật qua Nginx và ba service | frontend/e2e/offline-revenue.spec.ts; product-recovery.spec.ts |
+| Snapshot nhất quán ba DB/kho ảnh và restore project mới | infrastructure/scripts/backup/rehearsal.py |
+| TLS cục bộ, release/rollback tương thích và chặn schema sai | check_production.py; check_release.py |
 
-| # đề bài | Tình huống | Bằng chứng mã kiểm thử |
-|---|---|---|
-| 1 | Đặt trước dưới 60 phút | tests/unit/test_policy.py |
-| 2 | Sai mốc 30 phút | tests/unit/test_policy.py |
-| 3 | Ngoài giờ | tests/unit/test_policy.py |
-| 4 | Hai khách tranh unit cuối | integration/test_equipment.py: last_unit_race |
-| 5 | Nhiều loại thiếu một loại | integration/test_equipment.py: multiple_types_atomic_rollback |
-| 6 | Hold hết hạn | equipment/test_database.py: expiration_releases_all_units_atomically |
-| 7 | Trả tiền sau hold expiry | recovery_host.py + recovery_steps.py: late-refund |
-| 8 | IPN lặp | payment/test_gateway.py: duplicate_ipn_exactly_once |
-| 9 | Rental tắt sau payment | recovery_host.py: stop rental, signed IPN, start, confirmed |
-| 10 | Hủy và bàn giao đồng thời | integration/test_sagas.py: cancel_handover_race |
-| 11 | Gia hạn xung đột một unit | integration/test_equipment.py: extension_conflict_preserves_old_schedule |
-| 12 | Yêu cầu trước hạn trả, thanh toán sau hạn | integration/test_sagas.py: extension_requested_before_due_can_finish_after_due |
-| 13 | Trả sớm không hoàn | integration/test_sagas.py: early_return_no_refund_and_two_admins |
-| 14 | Quá hạn trong/ngoài hai giờ | unit/test_policy.py: late_fee_grace_and_hour_rounding |
-| 15 | Thiếu bằng chứng hỏng/mất | integration/test_sagas.py: return_evidence_debt_block_and_payment_batch_race |
-| 16 | Hai admin trả cùng đơn | integration/test_sagas.py: early_return_no_refund_and_two_admins |
-| 17 | Thay cùng loại | integration/test_equipment.py: replacement_same_type_and_custody_guard |
-| 18 | Bàn giao điều chỉnh hạn trả | integration/test_equipment.py: handover_adjusts_due_date_when_no_conflict + handover_adjustment_conflict |
-| 19 | Unit mất có lịch tương lai | integration/test_equipment.py: lost_unit_blocks_future_handover_until_replacement |
-| 20 | Công nợ chặn đơn mới | integration/test_sagas.py: return_evidence_debt_block_and_payment_batch_race |
-| 21 | Tranh cùng nghĩa vụ tài chính | integration/test_sagas.py: return_evidence_debt_block_and_payment_batch_race |
-| 22 | Hoàn thủ công không tự gọi gateway/hoàn tất | payment/test_gateway.py: manual_refund_never_sends_gateway_refund_or_autocompletes; manual_refunds kiểm tra lost-response/idempotency |
-| 23 | Restart giữa Saga | recovery_host.py: failed Equipment REST + restart Rental |
-| 24 | Snapshot giá | integration/test_sagas.py: booking_snapshot_and_customer_redaction |
-| 25 | Không lộ mã/UUID vật lý | integration/test_equipment.py + integration/test_sagas.py |
-| 26 | PDF không đổi snapshot | integration/test_sagas.py + rental/test_persistence.py DB trigger |
-| 27 | Unit đang ở khách | integration/test_equipment.py: replacement_same_type_and_custody_guard |
-| 28 | Ngừng unit có lịch tương lai | integration/test_equipment.py: maintenance_rejects_future_reservation |
-| 29 | Thu tiền thừa | payment/test_gateway.py: distinct_duplicate_charge_creates_surplus_refund |
-| 30 | Lỗi mạng giữa service | recovery_host.py: Equipment stopped, retries, recovery |
+Browser chạy 1920×1080, 1366×768, 768×1024, 390×844, bao gồm kiểm tra không tràn ngang. Các thao tác nghiệp vụ bình thường gọi API/DB thật; chỉ mô phỏng mất mạng/ACK ở các ca fault injection.
 
-## Kết quả kiểm chứng local 2026-11-30
+Các test IPN, payment expiry, gia hạn, công nợ và hoàn tiền thuộc hợp đồng đã nghỉ, được giữ tại infrastructure/legacy để truy xuất lịch sử. Không dùng chúng làm tiêu chí nghiệm thu luồng mới. Không có callback giả hay thanh toán mô phỏng trong bộ chạy hiện hành. Các kiểm tra bảo mật, đồng thời và tính nhất quán liên quan vẫn được giữ và cập nhật theo nghiệp vụ mới.
 
-95 backend/policy/security và 66 frontend đạt; browser 40/40, 10 kịch bản trên mỗi viewport; recovery 4/4 và migration 9/9. Tổng 201 case duy nhất, không cộng các case API Equipment chạy lại trong bài hai worker. Runner hồi quy đầu có 1 lỗi precondition gia hạn; sau khi chờ Saga cũ kết thúc qua API, nhóm hai worker chạy lại 15/15 đạt, các nhóm khác và build đạt. Không đổi lịch sử runner exit 1 thành một lượt xanh. Lỗi frontend ngăn trả sau khi khôi phục bàn giao đã được sửa và kiểm tra trên cả bốn viewport. Production TLS/deploy/rollback và restore dữ liệu/ảnh được kiểm tra ở các project riêng; chưa có bằng chứng Actions từ xa hoặc server công khai.
+Số liệu đạt thực tế và giới hạn chưa kiểm chứng xem KE_HOACH_HOAN_THIEN.md; không cộng lượt chạy lại thành số ca duy nhất. Kiểm tra local không tự chứng minh GitHub Actions từ xa hoặc máy chủ public.
 
-## Cách diễn giải
 
-- Unit time/money tests dùng clock có kiểm soát và Decimal. Các test time travel trong luồng thuê chỉ cập nhật DB do Rental sở hữu để không phải chờ nhiều ngày; không thay business API bằng mock.
-- Test concurrency dùng nhiều request HTTPX đồng thời và PostgreSQL thật.
-- Payment test dùng TestClient + PostgreSQL transaction rollback, test secret ngẫu nhiên, signed IPN mô phỏng. Timeout test thay gateway transport bằng exception có kiểm soát. Đây không phải giao dịch VNPAY thật.
-- Recovery test thực sự stop/start container trong Docker project riêng. Giữ nguyên volume, operation ID và outbox giữa restart.
-- Frontend Vitest/RTL kiểm tra route guard, form, API errors và status; fetch stub chỉ tồn tại trong test frontend. Kiểm chứng giao diện qua trình duyệt dùng Playwright E2E, ghi kết quả tại checklist.
-- `migration_host.py` gọi kiểm tra trong từng service để không đọc DB của service khác, kiểm tra migration replay và schema drift.
+## Dữ liệu doanh thu demo trong DB local
 
-## Nhật ký xử lý lỗi đáng chú ý
+Đã nạp gần một tháng: 05/11–03/12/2026, 100 mã đơn DEMO, 193 sự kiện, 256 dòng doanh thu, 39 sản phẩm và 8 danh mục. Đây là dữ liệu tổng hợp phục vụ báo cáo, được lưu thật trong revenue_db và cộng vào báo cáo; không tạo đơn Rental, khách hàng hoặc thay đổi tồn kho.
 
-- 2.md: Vitest dependency audit thất bại; nâng phiên bản, 19.md quét lại đạt.
-- 3.md: hai phiên kiểm thử cùng cấp số báo cáo khi bắt đầu, mất log startup lần đầu; không kết luận PASSED. Đã chuyển cấp số sau lệnh và chạy các phiên tuần tự.
-- 4.md: Compose exit 0 nhưng chưa đủ bằng chứng Nginx tiếp tục hoạt động; 5.md phát hiện proxy chưa truy cập được.
-- 5.md: bản container Rental cũ và proxy chưa vào mạng. Log pytest có repr config; đã loại giá trị credential khỏi báo cáo và xoay internal token ngay. Chỉ redaction bảo mật, giữ nguyên kết quả FAILED.
-- 6.md: cổng 8080 thuộc dự án Docker khác; chuyển sang 8090, không dừng hoặc sửa dự án đó. 7–8.md kiểm chứng lại.
-- 14.md: test luồng đầy đủ bị lỗi ID hold quá dài; dừng phiên sau ba case FAILED để sửa migration. 15–16.md chạy lại đạt.
-- 22.md: Python dependency audit phát hiện phiên bản cũ; 23.md sau nâng cấp không còn lỗ hổng được báo cáo. Bộ regression được chạy lại sau rebuild.
-- 30.md: ba test Payment đếm cả giao dịch từ những phiên cũ; test refund timeout bị advisory lock của transaction rollback bên ngoài chặn. Sửa test lọc theo payment_id và dùng cùng kết nối PostgreSQL cho khóa của harness, không xóa database và không thay nghiệp vụ refund. 38.md chạy lại đạt 10/10.
-- 27–38.md: regression trên dependency đã vá: hạ tầng 12, Equipment API 12, Equipment DB 4, Payment 10, Rental DB 3, Saga 5, policy 18, React 9 đều đạt; recovery đạt 4 tình huống, migration đạt 9 kiểm tra. Không cộng các lần chạy lặp vào số case duy nhất.
-- 40.md ghi nhận browser session trước bản sửa datetime có một bước chưa xác minh; 42.md chạy lại sau sửa đạt 6/6 cho giỏ, native datetime và availability thật. 41.md đạt hai kiểm tra Git không theo dõi secrets. Tổng regression tự động là 75 case pytest/Vitest, ngoài 13 kiểm tra recovery/migration.
-- 43.md kiểm tra 42 báo cáo trước đó: số liên tiếp, đủ 10 mục, có mục lục và không chứa các secret đang cấu hình. Báo cáo kiểm tra mới được nối thêm sau khi lệnh kết thúc.
+Đăng nhập ADMIN → Quản lý doanh thu → F5 → chọn từ 05/11/2026 đến 03/12/2026. Tìm mã `DEMO-20261105-20261203` để chỉ xem bộ mẫu. Mặc định trang chỉ chọn tháng hiện tại nên chưa hiển thị toàn bộ khoảng demo.
 
-## Chưa thể nghiệm thu
+Đối chiếu: tiền thuê 175.790.000 đ; quá hạn 1.775.417 đ; doanh thu cho thuê 177.565.417 đ; bồi thường 26.650.000 đ; tổng ghi nhận 204.215.417 đ. Chọn Ngày có 29 mốc; Tháng có tháng 11 và 12; đổi cách gộp không làm đổi tổng trong cùng khoảng lọc. Top số thiết bị thuê: Amply karaoke Echo Sing 200, 18 thiết bị; top doanh thu cho thuê: Loa active Yamaha DBR12, 12.318.750 đ. Thử lọc từng danh mục, sản phẩm, loại khoản và tìm một mã đơn cụ thể như DEMO-20261105-20261203-0001.
 
-Thanh toán Sandbox/IPN/đối soát thật đang tạm hoãn. Theo yêu cầu 02/12/2026 không còn nghiệm thu VNPAY Refund API; hoàn tiền mới là thủ công. `manual_refund_host.py`, `manual_migration_host.py`, `integration/test_manual_cancellation.py` và browser `manual-refunds.spec.ts` kiểm tra luồng mới với dữ liệu TESTONLY; không chứng minh tiền đã chuyển qua ngân hàng. Kết quả mới ghi terminal/checklist, các số báo cáo phía trên là lịch sử.
+Danh sách mặc định 20 dòng/trang có 13 trang. Excel với cùng bộ lọc có đủ 256 dòng chi tiết và bảy sheet; tổng phải khớp UI, không chỉ xuất trang hiện tại.
+
+Công cụ `infrastructure/scripts/seed_revenue_demo.py` mặc định chỉ xem trước; `--apply` mới ghi và tự backup trước. Plan snapshot nằm trong storage/operations, không chứa credentials; chạy lại cùng ngày và cùng plan không nhân đôi dữ liệu. Không tự gọi seed từ start.bat. Không reset DB hoặc tắt trigger bất biến để nạp dữ liệu demo.

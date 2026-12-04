@@ -25,11 +25,16 @@ class Order(Base):
     __tablename__ = 'rental_orders'
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     user_id: Mapped[str] = mapped_column(ForeignKey('users.id'), index=True)
-    status: Mapped[str] = mapped_column(String(30), default='PENDING_PAYMENT', index=True)
+    status: Mapped[str] = mapped_column(String(30), default='RESERVING', index=True)
     start_at: Mapped[object] = mapped_column(DateTime(timezone=True))
     end_at: Mapped[object] = mapped_column(DateTime(timezone=True))
     total: Mapped[int] = mapped_column(BigInteger, default=0)
     daily_total: Mapped[int] = mapped_column(BigInteger, default=0)
+    workflow_version: Mapped[str] = mapped_column(String(20),default='OFFLINE_V1',server_default='OFFLINE_V1')
+    handover_at: Mapped[object | None] = mapped_column(DateTime(timezone=True),nullable=True)
+    returned_at: Mapped[object | None] = mapped_column(DateTime(timezone=True),nullable=True)
+    overdue_amount: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
+    compensation_amount: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
     group_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payment_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payment_url: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -47,6 +52,9 @@ class Item(Base):
     name: Mapped[str] = mapped_column(String(150))
     quantity: Mapped[int] = mapped_column(Integer)
     daily_rate: Mapped[int] = mapped_column(BigInteger)
+    category_id: Mapped[str | None] = mapped_column(String(36),nullable=True)
+    category_name: Mapped[str | None] = mapped_column(String(150),nullable=True)
+    rental_amount: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
     allocations: Mapped[list] = mapped_column(JSONB)
     __table_args__ = (UniqueConstraint('order_id', 'type_id'), CheckConstraint('quantity > 0 AND daily_rate > 0'))
 
@@ -112,6 +120,7 @@ class Evidence(Base):
 
 
 class Saga(Base):
+    workflow_version: Mapped[str] = mapped_column(String(20),default='OFFLINE_V1',server_default='OFFLINE_V1')
     __tablename__ = 'saga_operations'
     id: Mapped[str] = mapped_column(String(100), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey('users.id'), index=True)

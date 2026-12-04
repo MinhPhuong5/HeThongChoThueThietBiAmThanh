@@ -18,7 +18,7 @@ if not private.exists():
 environment = root / '.env'
 if not environment.exists():
     content = (root / '.env.example').read_text(encoding='utf-8')
-    for name in ('RENTAL_DB_PASSWORD', 'EQUIPMENT_DB_PASSWORD', 'PAYMENT_DB_PASSWORD', 'INTERNAL_TOKEN'):
+    for name in ('RENTAL_DB_PASSWORD', 'EQUIPMENT_DB_PASSWORD', 'REVENUE_DB_PASSWORD', 'INTERNAL_TOKEN'):
         content = content.replace(f'{name}=CHANGE_ME', f'{name}={secrets.token_hex(32)}')
     environment.write_text(content, encoding='utf-8')
 print('Local .env and RSA keys ready; no secrets printed.')

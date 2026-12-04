@@ -52,8 +52,8 @@ class Group(Base):
     __tablename__ = 'allocation_groups'
     id: Mapped[str] = mapped_column(String(100), primary_key=True)
     order_id: Mapped[str] = mapped_column(String(36), index=True)
-    status: Mapped[str] = mapped_column(String(20), default='HELD')
-    expires_at: Mapped[object] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(20), default='CONFIRMED')
+    expires_at: Mapped[object | None] = mapped_column(DateTime(timezone=True),nullable=True)
     snapshot: Mapped[dict] = mapped_column(JSONB)
 
 

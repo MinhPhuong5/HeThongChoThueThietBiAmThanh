@@ -32,8 +32,9 @@ def main():
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{1,80}',args.version) or args.version=='latest':raise ValueError('Use an immutable release version.')
     matrix=json.loads(args.compat_file.read_text())
     if args.version not in matrix:raise ValueError('Version has no reviewed schema compatibility contract; refusing deployment/rollback.')
+    if (set(matrix[args.version])-{'notes'})!={'rental','equipment','revenue'}:raise ValueError('Legacy payment release cannot run against the Revenue architecture; use its isolated restore instead.')
     environment=dict(line.split('=',1) for line in (ROOT/args.env_file).read_text().splitlines() if '=' in line and not line.startswith('#'))
-    for name in ('RENTAL_DB_PASSWORD','EQUIPMENT_DB_PASSWORD','PAYMENT_DB_PASSWORD','INTERNAL_TOKEN'):
+    for name in ('RENTAL_DB_PASSWORD','EQUIPMENT_DB_PASSWORD','REVENUE_DB_PASSWORD','INTERNAL_TOKEN'):
         value=environment.get(name,'')
         if len(value)<32 or value=='CHANGE_ME':raise ValueError('Production secrets must be configured independently before release: '+name)
     os.environ['APP_VERSION']=args.version
@@ -47,7 +48,7 @@ def main():
             if (state/(args.version+'.json')).exists():raise ValueError('Release version already exists; choose a new immutable version.')
             check([*command,'build'])
             # Detect immutable tag reuse. Existing release records must keep the same image IDs.
-            images={s:subprocess.check_output(['docker','image','inspect',f'echo-rent-{s}:{args.version}','--format','{{.Id}}'],text=True).strip() for s in ('rental','equipment','payment','frontend')}
+            images={s:subprocess.check_output(['docker','image','inspect',f'echo-rent-{s}:{args.version}','--format','{{.Id}}'],text=True).strip() for s in ('rental','equipment','revenue','frontend')}
             record_path=state/(args.version+'.json')
             if record_path.exists() and json.loads(record_path.read_text())['images']!=images:raise ValueError('Version tag was reused for different images; choose a new version.')
         else:
@@ -59,17 +60,17 @@ def main():
                 if actual!=image:raise ValueError('Rollback image does not match verified release record.')
         running=subprocess.check_output([*command,'ps','--services','--status','running'],text=True).splitlines()
         if args.action=='rollback':
-            revisions={s:sql(command,s,'SELECT version_num FROM alembic_version') for s in ('rental','equipment','payment')}
+            revisions={s:sql(command,s,'SELECT version_num FROM alembic_version') for s in ('rental','equipment','revenue')}
             if any(revision not in matrix[args.version][s] for s,revision in revisions.items()):
-                raise ValueError('Schema is incompatible; rollback refused before stopping writers. No database downgrade was attempted. Manual refunds must never run with automatic gateway-refund code.')
-        if all(s+'-db' in running for s in ('rental','equipment','payment')):
+                raise ValueError('Schema is incompatible; rollback refused before stopping writers. No database downgrade was attempted. Legacy Payment code cannot run against Revenue schemas.')
+        if all(s+'-db' in running for s in ('rental','equipment','revenue')):
             backup(argparse.Namespace(project=args.project,compose=files,env_file=args.env_file,key=ROOT/'.secrets/backup.key',output=ROOT/'backups',offsite=None,daily=7,weekly=4))
         elif args.action=='rollback':raise ValueError('Rollback requires existing databases; no destructive restore will run.')
-        check([*command,'stop','--timeout','60','nginx','rental','equipment','payment'])
-        check([*command,'up','-d','--wait','rental-db','equipment-db','payment-db'])
+        check([*command,'stop','--timeout','60','nginx','rental','equipment','revenue'])
+        check([*command,'up','-d','--wait','rental-db','equipment-db','revenue-db'])
         if args.action=='deploy':
-            for service in ('rental','equipment','payment'):check([*command,'run','--rm','--no-deps',service,'python','-m','common.migrate'])
-        revisions={s:sql(command,s,'SELECT version_num FROM alembic_version') for s in ('rental','equipment','payment')}
+            for service in ('rental','equipment','revenue'):check([*command,'run','--rm','--no-deps',service,'python','-m','common.migrate'])
+        revisions={s:sql(command,s,'SELECT version_num FROM alembic_version') for s in ('rental','equipment','revenue')}
         for service,revision in revisions.items():
             if revision not in matrix[args.version][service]:raise ValueError('Schema is incompatible; maintenance remains active. No database downgrade was attempted.')
         check([*command,'up','-d','--no-build','--wait'])

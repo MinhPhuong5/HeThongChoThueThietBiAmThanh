@@ -2,7 +2,33 @@
 
 > Cập nhật theo yêu cầu người dùng: đã xóa các tệp báo cáo và ngừng tạo báo cáo file. Các nhiệm vụ cũ có chữ “lưu báo cáo” được hiểu là ghi kết quả terminal/checklist, không tạo lại tệp báo cáo. Các số báo cáo bên dưới chỉ là ghi chú lịch sử; kết quả kiểm thử mới chỉ in trong terminal.
 
-Cập nhật: 2026-12-03.
+Cập nhật: 2026-12-04.
+
+## Tái cấu trúc Revenue — 03/12/2026
+
+Phần này thay thế phạm vi thanh toán/gia hạn/công nợ/hoàn tiền trong các ghi chú lịch sử bên dưới.
+
+- [x] Giai đoạn 1 — Rà soát toàn bộ Payment, gia hạn, các worker và dữ liệu cũ; không có đơn/Saga/giao dịch chính đang chờ cần tự chuyển trạng thái.
+- [x] Giai đoạn 2 — Backup trước migration, chuyển sang revenue_db, giữ tám bảng Payment trong legacy_payment chỉ đọc; không xóa volume hay dữ liệu tài chính/gia hạn.
+- [x] Giai đoạn 3 — Đặt thuê xác nhận ngay; hủy giải phóng lịch; bàn giao/trả phối hợp Equipment và lưu nghĩa vụ đồng bộ Revenue bền vững.
+- [x] Giai đoạn 4 — Gỡ API/UI/worker thanh toán, gia hạn, công nợ, chứng từ và hoàn tiền khỏi luồng mới; mã hợp đồng cũ được lưu trong infrastructure/legacy.
+- [x] Giai đoạn 5 — Ledger RENTAL/OVERDUE/COMPENSATION, báo cáo ngày/tháng/quý/năm, biểu đồ, top sản phẩm, lọc và Excel bảy sheet; bồi thường tách doanh thu cho thuê.
+- [x] Giai đoạn 6 — Cập nhật UI ADMIN/CUSTOMER, Gateway/Compose/env/health/monitoring, backup/restore, CI và tài liệu API/kiến trúc/sequence/demo.
+- [x] Giai đoạn 7 — Đã chốt regression 13/13 nhóm đạt, frontend 74/74 và build đạt; browser 28/28 trên desktop/laptop/tablet/mobile; backup/restore ba DB và kho ảnh đạt.
+- [x] Giai đoạn 8 — Đã rà soát đúng ba business service/ba DB, REST không truy vấn chéo DB; các sequence đặt/hủy/bàn giao/trả và demo đã cập nhật; nêu rõ các giới hạn ngoài môi trường local.
+
+Bản chạy chính giữ Gateway 8001: Rental/rental_db (0005), Equipment/equipment_db (0008), Revenue/revenue_db (rev0001). Đã đối chiếu giữ 8 tài khoản, 1 đơn cũ, 8 danh mục, 51 sản phẩm, 128 unit và hash 35 ảnh. Không tạo doanh thu cho đơn EXPIRED cũ.
+
+Bằng chứng đã có: backup trước đổi echo-20261203T131117347312-audio-rental.erbackup; backup Revenue echo-20261203T132622122385-audio-rental.erbackup; restore Revenue cô lập khớp mọi số dòng/hash trong 45,66 giây. Migration thử dữ liệu tài chính/gia hạn không rỗng và các trường hợp pending bị từ chối; Revenue outage + Rental restart và mất ACK sau commit đã kiểm thử. XLSX được mở bằng parser độc lập: bảy sheet, tổng khớp bộ lọc, tên giống công thức giữ dạng chuỗi. Production Compose/TLS cục bộ và deploy/rollback tương thích đã đạt.
+
+Các lượt trước đã phát hiện và sửa: fixture SQL/đường dẫn/nhãn không khớp hợp đồng mới; image kiểm thử chưa cập nhật khi thêm sheet Excel; biểu đồ gây tràn ngang laptop. Backup từ chối an toàn khi image cũ đang chạy không còn tag khôi phục; không bỏ qua kiểm tra image, không xóa dữ liệu để chạy lại. Các lượt FAIL được giữ là lịch sử; kết quả PASS cuối thuộc các lượt chạy lại sau sửa, không cộng lặp thành số ca duy nhất.
+
+Kết quả chốt 04/12/2026: bộ hồi quy 13/13 nhóm không có nhóm lỗi, frontend 74 ca đạt, build đạt; bản ghi Playwright cuối là passed, failedTests rỗng, tổng 28 ca trên bốn viewport. Ca Revenue bổ sung khi sản phẩm đổi tên/chuyển danh mục đạt: top toàn bộ gộp đúng theo product_id, top từng danh mục vẫn đúng, snapshot lịch sử giữ nguyên. Hai ca Revenue DB và ca thống kê timezone/quý/Excel được chạy lại đạt sau sửa này. Không bỏ các kiểm tra bảo mật, khóa lịch, custody hoặc dữ liệu để đạt PASS.
+
+Backup chính cuối: echo-20261203T135112553489-audio-rental.erbackup đã xác minh mã hóa/checksum; kiểm tra bản chạy chính giữ số dòng và hash 35 ảnh, không ghi dữ liệu kiểm thử vào DB chính. Diễn tập mới ngày 04/12 dùng project echo-revenue-tests có ledger và ảnh bằng chứng không rỗng; restore sang echo-restore-revenue-b188fbc1:18096 khớp mọi số dòng/revision/hash trong 46,14 giây. Main vẫn phục vụ cổng 8001, đủ ba business service healthy; không có blocker local đang mở trong phạm vi đã kiểm thử.
+
+Chưa kiểm chứng bên ngoài: GitHub Actions từ xa, máy chủ/domain/HTTPS công khai, lịch backup OS và offsite thật. Không tự triển khai các môi trường ngoài ứng dụng này.
+
 
 File này theo dõi các công việc còn lại, dựa trên danh sách đã thống nhất trong chat. Tại thời điểm lập danh sách, hệ thống đã có bản chạy local, 75 test tự động đạt và 44 báo cáo kiểm thử. Những kết quả đó là nền tảng; không tự động chứng minh các hạng mục bên dưới đã hoàn thành.
 
@@ -407,3 +433,26 @@ Thứ tự dự kiến: **1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 
 - **Tạm hoãn theo yêu cầu:** mục 2, mục 5 và các công việc liên quan đã thống nhất để đợt riêng; không tự chuyển sang làm sau giai đoạn 8.
 - **Giới hạn hiệu năng còn cần nghiệm thu server:** 100 VU trên máy test không lỗi nhưng P95 sau tối ưu vẫn 11,203s; đây là số đo burst có đăng nhập, không phải cam kết đáp ứng nhanh cho 100 người dùng thường xuyên.
 - **Lịch sử lỗi giữ nguyên:** fixture không chờ đủ trạng thái, lỗi stdout Windows, Docker chưa chạy và lỗi frontend chặn bước RETURN sau HANDOVER đã được ghi nhận; các lượt FAIL không bị đổi thành PASS. Kết quả đạt ở trên thuộc các lần chạy lại sau sửa, không cộng số lượt lặp vào số case duy nhất.
+
+
+## Dữ liệu doanh thu demo — 04/12/2026
+
+- [x] Nạp thật vào revenue_db cho giai đoạn 05/11–03/12/2026: 100 mã đơn DEMO, 193 sự kiện, 256 dòng, 39 sản phẩm/8 danh mục; không tạo đơn Rental/khách hàng và không sửa tồn kho.
+- [x] Snapshot trước nạp: backups/echo-20261204T034228981574-audio-rental.erbackup đã xác minh.
+- [x] Ghi qua Revenue event API, giữ nguyên trigger bất biến và kiểm fingerprint; gửi lại toàn bộ cùng plan không tạo trùng.
+- [x] Đối chiếu ngày/tháng/quý/năm, loại khoản, sản phẩm, danh mục, mã đơn, 13 trang mặc định và Excel bảy sheet/256 dòng; parser độc lập đọc Excel và tổng khớp 204.215.417 đ.
+- [x] Hướng dẫn thao tác và số liệu kỳ vọng đã bổ sung trong docs/testing/README.md.
+
+Tổng bộ mẫu: RENTAL 175.790.000 đ; OVERDUE 1.775.417 đ; doanh thu cho thuê 177.565.417 đ; COMPENSATION 26.650.000 đ; tổng ghi nhận 204.215.417 đ. Dữ liệu demo được cộng vào báo cáo hiện tại và nhận diện bằng tiền tố DEMO-20261105-20261203.
+
+Lượt ghi đầu gặp 502 khi service vừa khởi động lại sau backup, chưa có event nào được gửi. Đã bổ sung chờ Revenue sẵn sàng, dùng lại backup đã xác minh và tiếp tục thành công; không bỏ qua lỗi hoặc seed lại bằng cách reset dữ liệu.
+
+
+## Rút gọn tiêu đề trang chức năng — 04/12/2026
+
+- [x] Bỏ tiêu đề đầu trang trên toàn bộ trang chức năng ADMIN/CUSTOMER; gỡ khung tiêu đề rỗng, giữ nút thao tác, tiêu đề biểu đồ và nhãn nhập liệu.
+- [x] Giữ tên trang dưới dạng aria-label cho main để hỗ trợ truy cập, không chiếm diện tích hiển thị.
+- [x] Frontend 74/74 test và build đạt; kiểm tra trình duyệt chỉ đọc 24 lượt trang trên ADMIN/CUSTOMER, độ rộng 1366/390: không còn H1, thứ tự sidebar giữ nguyên, không ghi DB.
+- [x] Đã cập nhật container frontend bản chính ở cổng 8001; 256 dòng doanh thu demo giữ nguyên.
+
+Chỉ triển khai mục 1 theo yêu cầu. Các mục 2–5 được kiểm tra để giải thích, không đổi thứ tự menu, sức khỏe hệ thống, lịch thuê hoặc quy tắc trạng thái. Tại thời điểm kiểm tra: 0 reservation active, 1 đơn lịch sử EXPIRED; lịch thuê đã có API/bảng nhưng chưa có dữ liệu giữ thiết bị đang hoạt động. Sắp nhận lọc CONFIRMED, đang thuê lọc HANDED_OVER.

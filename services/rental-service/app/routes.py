@@ -7,15 +7,14 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, Query
 from fastapi.responses import FileResponse, Response
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from reportlab.pdfgen import canvas
 from sqlalchemy import select, text, or_, func
-from common.policy import days, validate_booking, validate_slot
+from common.policy import days, late_fee, validate_booking, validate_slot
 from common.quotes import read_quote, cart_terms
 from common.pagination import paginate, search_pattern, sorted_query
 from common.observability import operation_id as operation_context,business_kind,log
 from app.operation_details import operation_view,diagnostic_view
 from common.runtime import admin, db, fingerprint, identity, internal, now, settings
-from app.models import Evidence, Extension, Item, Obligation, Order, Outbox, Receipt, Record, Saga, User, uid
+from app.models import Evidence, Item, Order, Outbox, Record, Saga, User, uid
 
 router = APIRouter()
 
@@ -47,7 +46,7 @@ def owned(session, order_id, user, lock=False):
 
 
 def idle(session, order_id, ignore_kinds=()):
-    busy = session.scalar(select(Saga.id).where(Saga.order_id == order_id, Saga.state == 'PENDING', Saga.kind.not_in(ignore_kinds)).limit(1))
+    busy = session.scalar(select(Saga.id).where(Saga.order_id == order_id, Saga.state == 'PENDING', Saga.kind.not_in((*ignore_kinds,'REVENUE_SYNC')), Saga.workflow_version=='OFFLINE_V1').limit(1))
     if busy:
         raise HTTPException(409, 'Đơn đang xử lý; vui lòng chờ kết quả thao tác')
 
@@ -101,8 +100,6 @@ def create_order(data: BookingInput, user=Depends(identity), session=Depends(db)
     except ValueError as error:
         raise HTTPException(422, str(error))
     session.get(User, user['sub'], with_for_update=True)
-    if session.scalar(select(Obligation.id).where(Obligation.user_id == user['sub'], Obligation.status == 'UNPAID').limit(1)):
-        raise HTTPException(409, 'Vui lòng thanh toán công nợ trước khi tạo đơn mới')
     try:
         quote=read_quote(data.quote_token, settings.internal_token)
         expected=cart_terms(data.start_at,data.end_at,[i.model_dump() for i in data.items])
@@ -121,12 +118,12 @@ def create_order(data: BookingInput, user=Depends(identity), session=Depends(db)
 
 def order_view(session, order, is_admin, cache=None):
     items = cache['items'].get(order.id,[]) if cache is not None else session.scalars(select(Item).where(Item.order_id == order.id)).all()
-    result = dict(id=order.id, status=order.status, start_at=order.start_at, end_at=order.end_at,
-                  total=order.total, daily_total=order.daily_total, payment_url=order.payment_url if order.status == 'PENDING_PAYMENT' else None,
-                  refund_status=order.refund_status, created_at=order.created_at,
-                  operations=[operation_view(op) for op in (cache['operations'].get(order.id,[])[:5] if cache is not None else session.scalars(select(Saga).where(Saga.order_id == order.id, Saga.state.in_(['PENDING', 'FAILED'])).order_by(Saga.created_at.desc()).limit(5)))],
-                  items=[dict(type_id=i.type_id, name=i.name, quantity=i.quantity, daily_rate=i.daily_rate, **({'allocations': i.allocations} if is_admin else {})) for i in items],
-                  extensions=[dict(id=e.id, old_end=e.old_end, new_end=e.new_end, amount=e.amount, status=e.status, payment_url=e.payment_url if e.status == 'PENDING_PAYMENT' else None) for e in (cache['extensions'].get(order.id,[]) if cache is not None else session.scalars(select(Extension).where(Extension.order_id == order.id)))])
+    result = dict(id=order.id,status=order.status,start_at=order.start_at,end_at=order.end_at,total=order.total,daily_total=order.daily_total,created_at=order.created_at,
+                  workflow_version=order.workflow_version,handover_at=order.handover_at,returned_at=order.returned_at,overdue_amount=order.overdue_amount,compensation_amount=order.compensation_amount,
+                  estimated_overdue=late_fee(order.daily_total,order.end_at,now()) if order.status in ('HANDED_OVER','RETURN_PENDING') else 0,
+                  overdue_seconds=max(0,int(((order.returned_at or now())-order.end_at).total_seconds())) if order.status in ('HANDED_OVER','RETURN_PENDING','RETURNED') else 0,
+                  operations=[operation_view(op) for op in (cache['operations'].get(order.id,[]) if cache is not None else session.scalars(select(Saga).where(Saga.order_id==order.id,Saga.state.in_(['PENDING','FAILED']))).all())],
+                  items=[dict(type_id=i.type_id,name=i.name,quantity=i.quantity,daily_rate=i.daily_rate,**({'allocations':i.allocations} if is_admin else {})) for i in items])
     if is_admin:
         account=cache['users'][order.user_id] if cache is not None else session.get(User,order.user_id)
         result['customer'] = dict(id=order.user_id, name=account.name, email=account.email)
@@ -135,9 +132,9 @@ def order_view(session, order, is_admin, cache=None):
 
 def order_batch(session,rows,is_admin):
     orders=[row[0] for row in rows];ids=[o.id for o in orders]
-    cache={key:{} for key in ('items','extensions','operations','users')}
+    cache={key:{} for key in ('items','operations','users')}
     if not ids:return []
-    for key,model in [('items',Item),('extensions',Extension),('operations',Saga)]:
+    for key,model in [('items',Item),('operations',Saga)]:
         query=select(model).where(model.order_id.in_(ids))
         if model is Saga:
             ranked=select(Saga.id,func.row_number().over(partition_by=Saga.order_id,order_by=(Saga.created_at.desc(),Saga.id)).label('position')).where(Saga.order_id.in_(ids),Saga.state.in_(['PENDING','FAILED'])).subquery()
@@ -181,49 +178,17 @@ def cancel_order(order_id: str, data: OperationInput, user=Depends(identity), se
     if old:
         return operation_view(old)
     order = owned(session, order_id, user, True)
-    idle(session, order_id, ('BOOKING', 'EXTENSION'))
-    if order.status not in ('PENDING_PAYMENT', 'CONFIRMED', 'EXPIRED', 'FAILED'):
+    idle(session, order_id)
+    if order.status not in ('CONFIRMED',):
         raise HTTPException(409, 'Chỉ hủy trước bàn giao thực tế')
-    payments = [order.payment_id] if order.payment_id else []
-    payments += list(session.scalars(select(Extension.payment_id).where(Extension.order_id == order.id, Extension.payment_id.is_not(None))))
-    order.status, order.refund_status = 'CANCEL_PENDING', 'REFUND_PENDING' if payments else None
-    return enqueue(session, data, {'sub': order.user_id}, 'CANCEL', order.id, {'payment_ids': payments, 'actor': user['sub']})
-
-
-class ExtendInput(OperationInput):
-    end_at: datetime
-
-
-@router.post('/rentals/{order_id}/extensions', status_code=202)
-def create_extension(order_id: str, data: ExtendInput, user=Depends(identity), session=Depends(db)):
-    old = existing(session, data, user, 'EXTENSION', order_id)
-    if old:
-        return operation_view(old)
-    order = owned(session, order_id, user, True)
-    idle(session, order.id)
-    if order.status not in ('CONFIRMED', 'HANDED_OVER') or now() >= order.end_at:
-        raise HTTPException(409, 'Chỉ yêu cầu gia hạn trước hạn trả')
-    if session.scalar(select(Extension.id).where(Extension.order_id == order.id, Extension.status == 'PENDING_PAYMENT').limit(1)):
-        raise HTTPException(409, 'Đang có yêu cầu gia hạn')
-    try:
-        validate_slot(data.end_at)
-        amount = days(order.end_at, data.end_at) * order.daily_total
-    except ValueError as error:
-        raise HTTPException(422, str(error))
-    e = Extension(id=uid(), order_id=order.id, old_end=order.end_at, new_end=data.end_at, amount=amount)
-    session.add(e)
-    session.flush()
-    return enqueue(session, data, {'sub': order.user_id}, 'EXTENSION', order.id, {'extension_id': e.id, 'end_at': data.end_at.isoformat(), 'actor': user['sub']})
+    if order.workflow_version!='OFFLINE_V1':raise HTTPException(409,'Đơn lịch sử chỉ đọc')
+    order.status='CANCEL_PENDING'
+    return enqueue(session,data,{'sub':order.user_id},'CANCEL',order.id,{'actor':user['sub']})
 
 
 class HandoverInput(OperationInput):
     unit_codes: list[str] = Field(min_length=1)
     end_at: datetime | None = None
-
-
-def no_pending_extension(session, order_id):
-    if session.scalar(select(Extension.id).where(Extension.order_id == order_id, Extension.status == 'PENDING_PAYMENT').limit(1)):
-        raise HTTPException(409, 'Cần hoàn tất hoặc chờ hết hạn yêu cầu gia hạn')
 
 
 @router.post('/admin/rentals/{order_id}/handover', status_code=202)
@@ -233,7 +198,7 @@ def handover_order(order_id: str, data: HandoverInput, user=Depends(admin), sess
         return operation_view(old)
     order = owned(session, order_id, user, True)
     idle(session, order.id)
-    no_pending_extension(session, order.id)
+    if order.workflow_version!='OFFLINE_V1':raise HTTPException(409,'Đơn lịch sử chỉ đọc')
     if order.status != 'CONFIRMED' or now() < order.start_at:
         raise HTTPException(409, 'Đơn phải xác nhận và đã đến giờ nhận')
     if data.end_at:
@@ -260,7 +225,7 @@ def replace_order(order_id: str, data: ReplaceInput, user=Depends(admin), sessio
         return operation_view(old)
     order = owned(session, order_id, user, True)
     idle(session, order.id)
-    no_pending_extension(session, order.id)
+    if order.workflow_version!='OFFLINE_V1':raise HTTPException(409,'Đơn lịch sử chỉ đọc')
     if order.status != 'CONFIRMED':
         raise HTTPException(409, 'Chỉ thay trước bàn giao')
     order.status = 'REPLACE_PENDING'
@@ -286,7 +251,7 @@ def return_order(order_id: str, data: ReturnInput, user=Depends(admin), session=
         return operation_view(old)
     order = owned(session, order_id, user, True)
     idle(session, order.id)
-    no_pending_extension(session, order.id)
+    if order.workflow_version!='OFFLINE_V1':raise HTTPException(409,'Đơn lịch sử chỉ đọc')
     if order.status != 'HANDED_OVER':
         raise HTTPException(409, 'Đơn chưa bàn giao hoặc đã trả')
     allocation_ids = sorted(a['unit_id'] for i in session.scalars(select(Item).where(Item.order_id == order.id)) for a in i.allocations)
@@ -298,8 +263,7 @@ def return_order(order_id: str, data: ReturnInput, user=Depends(admin), session=
             if not item.note.strip() or len({e.id for e in images}) < 2:
                 raise HTTPException(422, 'Hỏng/mất cần ghi chú và ít nhất hai ảnh bằng chứng riêng biệt')
     order.status = 'RETURN_PENDING'
-    # Fee stops at the accepted admin confirmation, independent of remote retry duration.
-    payload = {'actor': user['sub'], 'actual_at': now().isoformat(),
+    payload = {'actor': user['sub'],
                'items': [i.model_dump(exclude={'evidence_ids'}) for i in data.items],
                'evidence': {i.unit_id: i.evidence_ids for i in data.items}}
     # Customer id owns the financial operation; actor is captured separately.
@@ -345,113 +309,10 @@ def evidence(evidence_id: str, user=Depends(identity), session=Depends(db)):
     return FileResponse(Path(settings.evidence_path) / e.filename, media_type=e.mime, headers={'Cache-Control': 'private, no-store'})
 
 
-@router.get('/debts')
-def debts(page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),search:str=Query(default='',max_length=150),status:str|None=None,kind:str|None=None,customer_id:str|None=None,sort_by:str='id',sort_order:str='asc',user=Depends(identity),session=Depends(db)):
-    query=scope_customer(select(Obligation),Obligation,user,customer_id)
-    if search:query=query.where(or_(Obligation.id.ilike(search_pattern(search)),Obligation.order_id.ilike(search_pattern(search))))
-    if status:query=query.where(Obligation.status==status)
-    if kind:query=query.where(Obligation.kind==kind)
-    query=sorted_query(query,{'id':Obligation.id,'amount':Obligation.amount,'status':Obligation.status,'kind':Obligation.kind},sort_by,sort_order,Obligation.id)
-    result=paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,order_id=row[0].order_id,kind=row[0].kind,amount=row[0].amount,status=row[0].status,**({'detail':row[0].detail,'user_id':row[0].user_id} if user['role']=='ADMIN' else {})))
-    from sqlalchemy import func
-    result['outstanding']=session.scalar(scope_customer(select(func.coalesce(func.sum(Obligation.amount),0)).where(Obligation.status=='UNPAID'),Obligation,user,customer_id))
-    return result
-
-
-@router.post('/debts/pay', status_code=202)
-def pay_debts(data: OperationInput, user=Depends(identity), session=Depends(db)):
-    old = existing(session, data, user, 'DEBT')
-    if old:
-        return operation_view(old)
-    session.get(User, user['sub'], with_for_update=True)
-    debts = session.scalars(select(Obligation).where(Obligation.user_id == user['sub'], Obligation.status == 'UNPAID').with_for_update()).all()
-    if not debts:
-        raise HTTPException(409, 'Không có công nợ')
-    if any(d.batch_id for d in debts):
-        raise HTTPException(409, 'Công nợ đã có phiên thanh toán đang hoạt động')
-    for d in debts:
-        d.batch_id = data.operation_id
-    return enqueue(session, data, user, 'DEBT', None, {'amount': sum(d.amount for d in debts), 'expires_at': (now() + timedelta(minutes=10)).isoformat()})
-
-
-@router.get('/receipts')
-def receipts(page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),search:str=Query(default='',max_length=150),customer_id:str|None=None,sort_by:str='created_at',sort_order:str='desc',user=Depends(identity),session=Depends(db)):
-    query=scope_customer(select(Receipt),Receipt,user,customer_id)
-    if search:query=query.where(Receipt.id.ilike(search_pattern(search)))
-    query=sorted_query(query,{'created_at':Receipt.created_at,'id':Receipt.id},sort_by,sort_order,Receipt.id)
-    return paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,created_at=row[0].created_at,snapshot=row[0].snapshot))
-
-
-@router.get('/receipts/{receipt_id}/pdf')
-def receipt_pdf(receipt_id: str, user=Depends(identity), session=Depends(db)):
-    r = session.get(Receipt, receipt_id)
-    if not r or (r.user_id != user['sub'] and user['role'] != 'ADMIN'):
-        raise HTTPException(404)
-    # Render only stored snapshot. PDF generation never updates receipt data.
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-    font = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-    if Path(font).exists() and 'VN' not in pdfmetrics.getRegisteredFontNames():
-        pdfmetrics.registerFont(TTFont('VN', font))
-    buffer = io.BytesIO()
-    pdf = canvas.Canvas(buffer, invariant=1)
-    pdf.setFont('VN' if Path(font).exists() else 'Helvetica', 11)
-    lines = ['CHỨNG TỪ THANH TOÁN', f'Số: {r.id}', f'Khách hàng: {r.snapshot["customer"]}',
-             f'Email: {r.snapshot["email"]}', f'Giao dịch: {r.payment_id}',
-             f'Loại: {r.snapshot["kind"]}', f'Số tiền: {r.snapshot["amount"]:,} VND',
-             f'Xác minh: {r.snapshot["verified_at"]}', r.snapshot['notice']]
-    y = 790
-    for line in lines:
-        pdf.drawString(40, y, line)
-        y -= 26
-    for item in r.snapshot.get('content', []):
-        if y < 60:
-            pdf.showPage()
-            pdf.setFont('VN' if Path(font).exists() else 'Helvetica', 11)
-            y = 790
-        label = f'{item.get("name", item.get("kind", ""))}: {item.get("quantity", "")} {item.get("daily_rate", item.get("amount", ""))} VND'
-        pdf.drawString(40, y, label[:100])
-        y -= 24
-    pdf.save()
-    return Response(buffer.getvalue(), media_type='application/pdf', headers={'Content-Disposition': f'attachment; filename="receipt-{r.id}.pdf"', 'Cache-Control': 'private, no-store'})
-
-
-class PaymentEvent(BaseModel):
-    event_id: str = Field(max_length=100)
-    payment_id: str
-    reference: str
-    kind: str
-
-
-@router.post('/internal/payment-events', dependencies=[Depends(internal)])
-def payment_event(data: PaymentEvent, session=Depends(db)):
-    session.execute(text('SELECT pg_advisory_xact_lock(hashtextextended(:id, 0))'), {'id': data.event_id})
-    old = session.get(Saga, data.event_id)
-    if old:
-        return {'accepted': True}
-    if data.kind == 'RENTAL':
-        order = session.get(Order, data.reference, with_for_update=True)
-        user_id, order_id = (order.user_id, order.id) if order else (None, None)
-    elif data.kind == 'EXTENSION':
-        ext = session.get(Extension, data.reference)
-        order = session.get(Order, ext.order_id, with_for_update=True) if ext else None
-        user_id, order_id = (order.user_id, order.id) if order else (None, None)
-    else:
-        batch = session.get(Saga, data.reference)
-        user_id, order_id = (batch.user_id, None) if batch else (None, None)
-    if not user_id:
-        raise HTTPException(409, 'Reference not found; retry delivery')
-    session.add(Saga(id=data.event_id, user_id=user_id, order_id=order_id, kind='PAYMENT', fingerprint=fingerprint(data.model_dump()), payload=data.model_dump()))
-    session.add(Outbox(id=data.event_id, payload=data.model_dump()))
-    session.commit()
-    return {'accepted': True}
-
-
 @router.get('/admin/dashboard', dependencies=[Depends(admin)])
 def dashboard(session=Depends(db)):
     from sqlalchemy import func
     return dict(orders=[dict(status=s, count=c) for s, c in session.execute(select(Order.status, func.count()).group_by(Order.status))],
-                outstanding=session.scalar(select(func.coalesce(func.sum(Obligation.amount), 0)).where(Obligation.status == 'UNPAID')),
                 pending_operations=session.scalar(select(func.count()).select_from(Saga).where(Saga.state == 'PENDING')))
 
 
@@ -470,7 +331,4 @@ def admin_operation_detail(operation_id:str,session=Depends(db)):
     op=session.get(Saga,operation_id)
     if not op:raise HTTPException(404,'Không tìm thấy thao tác.')
     result=diagnostic_view(op)
-    if op.order_id:
-        order=session.get(Order,op.order_id)
-        result['compensation']=order.refund_status if order else None
     return result

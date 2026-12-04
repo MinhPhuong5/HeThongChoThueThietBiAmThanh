@@ -7,7 +7,6 @@ from sqlalchemy.exc import IntegrityError
 
 sys.path.insert(0, '/code')
 from common.runtime import Session, now
-from app.main import expire
 from app.models import EquipmentCategory, EquipmentType, Group, Reservation, Unit
 
 
@@ -40,37 +39,23 @@ def test_exclusion_constraint_is_database_enforced(session):
         session.flush()
 
 
-def test_expiration_releases_all_units_atomically(session):
-    g, u, r = setup(session)
-    expire(session)
-    session.flush()
-    assert g.status == 'EXPIRED'
-    assert not r.active
-    # Released interval becomes allocatable while historical reservation is retained.
-    session.add(Reservation(group_id=g.id, unit_id=u.id, start_at=r.start_at, end_at=r.end_at))
-    session.flush()
-
-
-def test_confirmation_after_expiry_rejected(session):
-    from app.main import confirm, Action
-    from fastapi import HTTPException
-    g, u, r = setup(session)
-    with pytest.raises(HTTPException) as error:
-        confirm(g.id, Action(operation_id=uuid.uuid4().hex), session)
-    assert error.value.status_code == 409
+def test_confirmed_reservation_never_expires(session):
+    g,u,r=setup(session)
+    assert g.status=='CONFIRMED' and r.active
+    assert g.expires_at<now()  # a historical timestamp never releases a confirmed reservation
 
 
 def test_equipment_database_owner_and_migration(session):
     from sqlalchemy import text
     assert session.scalar(text('select current_database()')) == 'equipment_db'
-    assert session.scalar(text('select version_num from alembic_version')) == '0007'
+    assert session.scalar(text('select version_num from alembic_version')) == '0008'
 
 
 def test_availability_counts_effective_holds_without_expiration_writes(session):
     from app.main import availability
     g,u,r=setup(session)
-    assert availability(u.type_id,r.start_at,r.end_at,session)['available']==1
-    assert g.status=='HELD' and r.active, 'Read endpoint must not mutate expiration state'
+    assert availability(u.type_id,r.start_at,r.end_at,session)['available']==0
+    assert g.status=='CONFIRMED' and r.active, 'Read endpoint must not mutate expiration state'
     g.status='CONFIRMED';session.flush()
     assert availability(u.type_id,r.start_at,r.end_at,session)['available']==0, 'Confirmed reservation never expires by hold TTL'
     assert availability(u.type_id,r.end_at,r.end_at+timedelta(days=1),session)['available']==1, 'Half-open intervals remain adjacent'

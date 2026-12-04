@@ -1,3 +1,5 @@
+> Phần trạng thái cũ bên dưới là lịch sử trước 03/12/2026. Kiến trúc hiện hành là Rental/Equipment/Revenue; kết quả mới nằm trong KE_HOACH_HOAN_THIEN.md và tài liệu architecture/workflows. Các chức năng thanh toán/gia hạn/công nợ/hoàn tiền đã nghỉ.
+
 # Tiến độ triển khai và bàn giao
 
 > Thay đổi nghiệp vụ ngày 02/12/2026: hoàn tiền mới dùng chuyển khoản thủ công, không sử dụng VNPAY Refund API hoặc tự retry hoàn gateway. Phần dưới có số liệu và mô tả lịch sử ngày 30/11; các yêu cầu “refund merchant thật” trong lịch sử đã được thay thế. Hướng dẫn hiện hành: docs/MANUAL_REFUNDS.md; kết quả kiểm chứng mới và việc còn lại nằm trong KE_HOACH_HOAN_THIEN.md.

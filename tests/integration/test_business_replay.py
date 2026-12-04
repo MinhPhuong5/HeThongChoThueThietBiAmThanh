@@ -7,7 +7,21 @@ from PIL import Image
 from sqlalchemy import select,func
 from common.runtime import Session,settings,now
 from app.models import Record,Obligation,Order,Extension,User
-from test_sagas import book,wait,eventually
+from test_offline_revenue import book as offline_book,wait as offline_wait
+
+def book(rental,headers,product,paid=True):
+    with httpx.Client(base_url=settings.equipment_url,timeout=15) as eq:
+        order=offline_book(rental,eq,headers,[dict(type_id=product,quantity=1)])
+    return order['id'],order
+
+def wait(rental,headers,operation_id):
+    for _ in range(100):
+        op=rental.get('/operations/'+operation_id,headers=headers).json()
+        if op['state']!='PENDING':break
+        __import__('time').sleep(.15)
+    assert op['state']=='COMPLETED',op
+    return op
+
 
 @pytest.fixture
 def headers(rental):
@@ -40,8 +54,8 @@ def test_handover_and_damaged_return_replay_create_one_record_and_debt(stock,ren
     with Session() as db:
         assert db.scalar(select(func.count()).select_from(Record).where(Record.order_id==order_id,Record.kind=='HANDOVER'))==1
         assert db.scalar(select(func.count()).select_from(Record).where(Record.order_id==order_id,Record.kind=='RETURN'))==1
-        assert db.scalar(select(func.count()).select_from(Obligation).where(Obligation.order_id==order_id,Obligation.kind=='DAMAGED'))==1
-        assert db.scalar(select(Obligation.amount).where(Obligation.order_id==order_id,Obligation.kind=='DAMAGED'))==500000
+        assert db.scalar(select(func.count()).select_from(Obligation).where(Obligation.order_id==order_id))==0
+        assert db.get(Order,order_id).compensation_amount==500000
 
 def test_unpaid_cancel_same_intent_concurrently_replays_safely(stock,rental,headers):
     product,_=stock(1);order_id,_=book(rental,headers,product,paid=False)
@@ -52,14 +66,7 @@ def test_unpaid_cancel_same_intent_concurrently_replays_safely(stock,rental,head
     assert rental.get('/rentals/'+order_id,headers=headers).json()['status']=='CANCELLED'
 
 
-def test_extension_same_intent_has_one_extension(stock,rental,headers):
-    product,_=stock(1);order_id,booking=book(rental,headers,product)
-    # CONFIRMED can be committed just before the verifying Saga's terminal commit.
-    # Wait for the actual idle precondition before testing concurrent extension replay.
-    eventually(lambda: not any(op['state']=='PENDING' for op in rental.get('/rentals/'+order_id,headers=headers).json().get('operations',[])))
-    body={'operation_id':uuid.uuid4().hex,'end_at':(datetime.fromisoformat(booking['end_at'])+timedelta(days=1)).isoformat()}
-    def send(_):return httpx.post(settings.rental_url+f'/rentals/{order_id}/extensions',headers=headers,json=body)
-    with ThreadPoolExecutor(3) as pool:responses=list(pool.map(send,range(3)))
-    assert [r.status_code for r in responses]==[202]*3,[(r.status_code,r.text) for r in responses]
-    wait(rental,headers,body['operation_id']);assert send(0).status_code==202
-    with Session() as db:assert db.scalar(select(func.count()).select_from(Extension).where(Extension.order_id==order_id))==1
+def test_extensions_removed_no_rows_created(stock,rental,headers):
+    product,_=stock(1);order_id,_=book(rental,headers,product)
+    assert rental.post(f'/rentals/{order_id}/extensions',headers=headers,json={'operation_id':uuid.uuid4().hex,'end_at':(now()+timedelta(days=8)).isoformat()}).status_code==404
+    with Session() as db:assert db.scalar(select(func.count()).select_from(Extension).where(Extension.order_id==order_id))==0

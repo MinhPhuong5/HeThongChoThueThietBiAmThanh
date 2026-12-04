@@ -34,7 +34,7 @@ jobs:
         run: python infrastructure/scripts/check_production.py
       - name: Isolated production release and compatible rollback
         run: python infrastructure/scripts/check_release.py
-      - name: Backend, manual refunds and legacy migration, policies, security, recovery, frontend and build
+      - name: Offline workflows, revenue, security, concurrency, recovery and frontend
         run: python infrastructure/scripts/verify_regression.py
       - name: Browser workflows on real isolated services and databases
         run: npx --prefix frontend playwright test --config frontend/playwright.config.ts
@@ -42,9 +42,9 @@ jobs:
         run: python infrastructure/scripts/backup/rehearsal.py
       - name: Inspect own service dependency resolution
         run: |
-          for service in rental equipment payment; do
-            docker compose -p audio-rental-tests --env-file .env --env-file .secrets/test-gateway.env -f docker-compose.yml -f docker-compose.test.yml exec -T "$service" python -m pip check
+          for service in rental equipment revenue; do
+            docker compose -p echo-revenue-tests --env-file .env -f docker-compose.yml -f docker-compose.test.yml exec -T "$service" python -m pip check
           done
       - name: Stop test services
         if: always()
-        run: docker compose -p audio-rental-tests --env-file .env --env-file .secrets/test-gateway.env -f docker-compose.yml -f docker-compose.test.yml stop
+        run: docker compose -p echo-revenue-tests --env-file .env -f docker-compose.yml -f docker-compose.test.yml stop

@@ -45,7 +45,7 @@ def quote(data: QuoteInput, session=Depends(db)):
     if has_schedule and not schedule_issue:
         overlap = exists(select(Reservation.id).join(Group).where(Reservation.unit_id == Unit.id, Reservation.active,
             Reservation.start_at < data.end_at, Reservation.end_at > data.start_at,
-            or_(Group.status != 'HELD', Group.expires_at > server_time)))
+            Reservation.active))
         counts = dict(session.execute(select(Unit.type_id, func.count()).where(Unit.type_id.in_(ids), Unit.active, Unit.condition == 'NORMAL', ~overlap).group_by(Unit.type_id)).all())
     rows, rates = [], {}
     for item in data.items:

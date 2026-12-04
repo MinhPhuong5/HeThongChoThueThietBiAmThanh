@@ -73,7 +73,7 @@ docker compose exec -T nginx nginx -t
 if errorlevel 1 goto failed
 docker compose exec -T nginx nginx -s reload
 if errorlevel 1 goto failed
-set "RENTAL_PORT=80"
+set "RENTAL_PORT=8001"
 for /f "usebackq tokens=1,* delims==" %%A in (".env") do if /i "%%A"=="APP_PORT" set "RENTAL_PORT=%%B"
 echo.
 echo Ready: http://localhost:%RENTAL_PORT%

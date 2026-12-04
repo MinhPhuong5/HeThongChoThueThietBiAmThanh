@@ -12,22 +12,12 @@ from common.pagination import paginate,search_pattern,sorted_query
 from app.models import EquipmentCategory, EquipmentType, Group, History, Operation, Reservation, Unit
 
 
-def expire(session):
-    groups = session.scalars(select(Group).where(Group.status == 'HELD', Group.expires_at <= now()).with_for_update(skip_locked=True)).all()
-    for group in groups:
-        group.status = 'EXPIRED'
-        for r in session.scalars(select(Reservation).where(Reservation.group_id == group.id, Reservation.active)):
-            r.active = False
-
-
 stop = threading.Event()
 
 
 def worker():
     while not stop.wait(5):
         try:
-            with Session.begin() as session:
-                expire(session)
             from common.observability import worker_alive
             worker_alive()
         except Exception:
@@ -245,7 +235,7 @@ def availability(type_id: str, start_at: datetime, end_at: datetime, session=Dep
     # worker/hold transaction, not every concurrent availability read.
     overlap=exists(select(Reservation.id).join(Group).where(Reservation.unit_id==Unit.id,Reservation.active,
         Reservation.start_at<end_at,Reservation.end_at>start_at,
-        or_(Group.status!='HELD',Group.expires_at>now())))
+        Reservation.active))
     count=session.scalar(select(func.count()).select_from(Unit).where(Unit.type_id==type_id,Unit.active,Unit.condition=='NORMAL',~overlap))
     return {'type_id': type_id, 'available': count}
 
@@ -288,14 +278,13 @@ def save_result(session, operation_id, body, result):
     return result
 
 
-@app.post('/internal/holds', dependencies=[Depends(internal)])
+@app.post('/internal/reservations', dependencies=[Depends(internal)])
 def hold(data: HoldInput, session=Depends(db)):
     body = data.model_dump(mode='json')
     if body.get('expected_rates') is None: body.pop('expected_rates', None)
     old = cached(session, data.operation_id, body)
     if old is not None:
         return old
-    expire(session)
     snapshots, allocations = [], []
     for item in sorted(data.items, key=lambda i: i.type_id):
         t = session.get(EquipmentType, item.type_id, with_for_update=True)
@@ -309,44 +298,30 @@ def hold(data: HoldInput, session=Depends(db)):
         candidates = session.scalars(available_query(t.id, data.start_at, data.end_at).with_for_update()).all()
         if len(candidates) < item.quantity:
             raise HTTPException(409, f'Không đủ thiết bị: {t.name}')
-        snapshots.append(dict(type_id=t.id, name=t.name, quantity=item.quantity, daily_rate=t.daily_rate))
+        snapshots.append(dict(type_id=t.id, name=t.name, quantity=item.quantity, daily_rate=t.daily_rate, category_id=category.id, category_name=category.name))
         for unit in candidates[:item.quantity]:
             allocations.append(dict(unit_id=unit.id, type_id=t.id, code=unit.code))
-    group = Group(id=data.operation_id, order_id=data.order_id, expires_at=now() + timedelta(minutes=10), snapshot={'items': snapshots, 'allocations': allocations})
+    group = Group(id=data.operation_id, order_id=data.order_id, expires_at=None, status='CONFIRMED', snapshot={'items': snapshots, 'allocations': allocations})
     session.add(group)
     session.flush()
     for unit in allocations:
         session.add(Reservation(group_id=group.id, unit_id=unit['unit_id'], start_at=data.start_at, end_at=data.end_at))
-    result = {**group.snapshot, 'group_id': group.id, 'expires_at': group.expires_at.isoformat(), 'status': 'HELD'}
+    result = {**group.snapshot, 'group_id': group.id, 'status': 'CONFIRMED'}
     return save_result(session, data.operation_id, body, result)
 
 
 @app.get('/internal/groups/{group_id}', dependencies=[Depends(internal)])
 def get_group(group_id: str, session=Depends(db)):
-    expire(session)
     g = session.get(Group, group_id)
     if not g:
         raise HTTPException(404, 'Không có giữ chỗ')
-    result = {**g.snapshot, 'status': g.status, 'expires_at': g.expires_at.isoformat()}
+    result = {**g.snapshot, 'status': g.status, 'expires_at': g.expires_at.isoformat() if g.expires_at else None}
     session.commit()
     return result
 
 
 class Action(BaseModel):
     operation_id: str = Field(min_length=8, max_length=100)
-
-
-@app.post('/internal/groups/{group_id}/confirm', dependencies=[Depends(internal)])
-def confirm(group_id: str, data: Action, session=Depends(db)):
-    body = {'group_id': group_id, 'action': 'confirm'}
-    old = cached(session, data.operation_id, body)
-    if old is not None:
-        return old
-    g = session.get(Group, group_id, with_for_update=True)
-    if not g or g.status not in ('HELD', 'CONFIRMED') or (g.status == 'HELD' and g.expires_at <= now()):
-        raise HTTPException(409, 'Giữ chỗ hết hạn hoặc đã giải phóng')
-    g.status = 'CONFIRMED'
-    return save_result(session, data.operation_id, body, {'status': g.status})
 
 
 @app.post('/internal/orders/{order_id}/release', dependencies=[Depends(internal)])
@@ -365,7 +340,7 @@ def release(order_id: str, data: Action, session=Depends(db)):
 
 @app.get('/admin/schedule', dependencies=[Depends(admin)])
 def schedule(page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),search:str=Query(default='',max_length=150),session=Depends(db)):
-    query=select(Reservation,Unit.code,EquipmentType.name).join(Unit).join(EquipmentType).where(Reservation.active)
+    query=select(Reservation,Unit.code,EquipmentType.name).select_from(Reservation).join(Unit,Unit.id==Reservation.unit_id).join(EquipmentType,EquipmentType.id==Unit.type_id).where(Reservation.active)
     if search:query=query.where(or_(Unit.code.ilike(search_pattern(search)),EquipmentType.name.ilike(search_pattern(search))))
     query=query.order_by(Reservation.start_at,Reservation.id)
     return paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,unit_id=row[0].unit_id,unit_code=row[1],type_name=row[2],group_id=row[0].group_id,start_at=row[0].start_at,end_at=row[0].end_at))
@@ -380,43 +355,6 @@ def order_reservations(session, order_id):
     groups = session.scalars(select(Group).where(Group.order_id == order_id, Group.status == 'CONFIRMED').order_by(Group.id).with_for_update()).all()
     ids = [g.id for g in groups]
     return session.scalars(select(Reservation).where(Reservation.group_id.in_(ids), Reservation.active).order_by(Reservation.unit_id, Reservation.start_at).with_for_update()).all()
-
-
-class ExtensionInput(Action):
-    end_at: datetime
-
-
-@app.post('/internal/orders/{order_id}/extend', dependencies=[Depends(internal)])
-def extend(order_id: str, data: ExtensionInput, session=Depends(db)):
-    body = {'order_id': order_id, **data.model_dump(mode='json'), 'action': 'extend'}
-    old = cached(session, data.operation_id, body)
-    if old is not None:
-        return old
-    expire(session)
-    reservations = order_reservations(session, order_id)
-    if not reservations:
-        raise HTTPException(409, 'Không có lịch đã xác nhận')
-    latest = {}
-    for r in reservations:
-        if r.unit_id not in latest or latest[r.unit_id].end_at < r.end_at:
-            latest[r.unit_id] = r
-    start = max(r.end_at for r in latest.values())
-    if not data.end_at.tzinfo or data.end_at <= start:
-        raise HTTPException(422, 'Hạn trả mới không hợp lệ')
-    # Unit row locks cover all schedules while exclusion constraint is the final guard.
-    for unit_id in sorted(latest):
-        u = session.get(Unit, unit_id, with_for_update=True)
-        if not u.active or u.condition != 'NORMAL':
-            raise HTTPException(409, 'Thiết bị không thể gia hạn')
-        conflict = session.scalar(select(Reservation.id).where(Reservation.unit_id == unit_id, Reservation.active, Reservation.start_at < data.end_at, Reservation.end_at > start).limit(1))
-        if conflict:
-            raise HTTPException(409, 'Gia hạn xung đột lịch')
-    group = Group(id=data.operation_id, order_id=order_id, expires_at=now() + timedelta(minutes=10), snapshot={'units': sorted(latest)})
-    session.add(group)
-    session.flush()
-    for unit_id in sorted(latest):
-        session.add(Reservation(group_id=group.id, unit_id=unit_id, start_at=start, end_at=data.end_at))
-    return save_result(session, data.operation_id, body, {'group_id': group.id, 'expires_at': group.expires_at.isoformat(), 'status': 'HELD'})
 
 
 class ReplaceInput(Action):
@@ -482,7 +420,7 @@ def handover(order_id: str, data: HandoverInput, session=Depends(db)):
     for u in units:
         u.custody_order = order_id
         session.add(History(unit_id=u.id, actor=data.actor, action='HANDOVER', detail=body))
-    return save_result(session, data.operation_id, body, {'status': 'HANDED_OVER', 'unit_ids': ids})
+    return save_result(session, data.operation_id, body, {'status': 'HANDED_OVER', 'unit_ids': ids, 'actual_at': now().isoformat()})
 
 
 class ConditionItem(BaseModel):
@@ -516,7 +454,7 @@ def return_all(order_id: str, data: ReturnInput, session=Depends(db)):
         session.add(History(unit_id=u.id, actor=data.actor, action='RETURN', detail={'condition': item.condition, 'note': item.note, 'compensation_snapshot': amount}))
     for r in order_reservations(session, order_id):
         r.active = False
-    return save_result(session, data.operation_id, body, {'status': 'RETURNED', 'charges': charges})
+    return save_result(session, data.operation_id, body, {'status': 'RETURNED', 'charges': charges, 'actual_at': now().isoformat()})
 
 
 @app.post('/internal/groups/{group_id}/release', dependencies=[Depends(internal)])

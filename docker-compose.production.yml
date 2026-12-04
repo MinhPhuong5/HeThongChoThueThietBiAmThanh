@@ -11,7 +11,6 @@ services:
       ALERT_DISK_CRITICAL_PERCENT: ${ALERT_DISK_CRITICAL_PERCENT:-90}
       ALERT_ERROR_RATE: ${ALERT_ERROR_RATE:-0.05}
       ALERT_BACKUP_HOURS: ${ALERT_BACKUP_HOURS:-26}
-      ALERT_REFUND_DELIVERY_SECONDS: ${ALERT_REFUND_DELIVERY_SECONDS:-300}
     volumes:
       - ${SECRETS_DIR:?Set a server secrets directory}/public.pem:/keys/public.pem:ro
       - ${SECRETS_DIR:?Set a server secrets directory}/private.pem:/keys/private.pem:ro
@@ -20,14 +19,10 @@ services:
     command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8002","--no-access-log","--root-path","/api/equipment"]
     volumes:
       - ${SECRETS_DIR:?Set a server secrets directory}/public.pem:/keys/public.pem:ro
-  payment:
-    image: echo-rent-payment:${APP_VERSION:?Set an immutable release version}
-    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8003","--no-access-log","--root-path","/api/payment"]
-    environment:
-      ALERT_REFUND_PROCESSING_HOURS: ${ALERT_REFUND_PROCESSING_HOURS:-24}
-      ALERT_REFUND_WAITING_HOURS: ${ALERT_REFUND_WAITING_HOURS:-48}
+  revenue:
+    image: echo-rent-revenue:${APP_VERSION:?Set an immutable release version}
+    command: ["uvicorn","app.main:app","--host","0.0.0.0","--port","8003","--no-access-log","--root-path","/api/revenue"]
     volumes:
-      - payment-refund-evidence:/data/refund-evidence
       - ${SECRETS_DIR:?Set a server secrets directory}/public.pem:/keys/public.pem:ro
   frontend:
     image: echo-rent-frontend:${APP_VERSION:?Set an immutable release version}

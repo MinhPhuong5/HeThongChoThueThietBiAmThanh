@@ -78,7 +78,7 @@ def test_disable_blocks_new_holds_but_preserves_existing_group(category, equipme
     start = datetime.now(timezone.utc) + timedelta(days=4)
     payload = dict(operation_id=uuid.uuid4().hex, order_id=uuid.uuid4().hex, start_at=start.isoformat(),
                    end_at=(start + timedelta(days=1)).isoformat(), items=[{'type_id': t['id'], 'quantity': 1}])
-    held = equipment.post('/internal/holds', headers=internal_headers, json=payload)
+    held = equipment.post('/internal/reservations', headers=internal_headers, json=payload)
     assert held.status_code == 200
     group_id = held.json()['group_id']
     disabled = equipment.patch('/admin/categories/' + category['id'] + '/status', headers=headers, json={'status': 'INACTIVE'})
@@ -88,9 +88,8 @@ def test_disable_blocks_new_holds_but_preserves_existing_group(category, equipme
     assert equipment.get('/catalog/' + t['id']).status_code == 404
     assert equipment.get('/availability', params={'type_id': t['id'], 'start_at': payload['start_at'], 'end_at': payload['end_at']}).status_code == 404
     new = {**payload, 'operation_id': uuid.uuid4().hex, 'order_id': uuid.uuid4().hex}
-    assert equipment.post('/internal/holds', headers=internal_headers, json=new).status_code == 409
-    assert equipment.post('/internal/holds', headers=internal_headers, json=payload).json() == held.json()
-    assert equipment.post('/internal/groups/' + group_id + '/confirm', headers=internal_headers, json={'operation_id': uuid.uuid4().hex}).status_code == 200
+    assert equipment.post('/internal/reservations', headers=internal_headers, json=new).status_code == 409
+    assert equipment.post('/internal/reservations', headers=internal_headers, json=payload).json() == held.json()
     existing = equipment.get('/internal/groups/' + group_id, headers=internal_headers).json()
     assert existing['items'] == held.json()['items'] and existing['status'] == 'CONFIRMED'
     assert equipment.patch('/admin/categories/' + category['id'] + '/status', headers=headers, json={'status': 'ACTIVE'}).status_code == 200

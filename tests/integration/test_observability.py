@@ -4,7 +4,7 @@ from common.runtime import settings
 def test_admin_technical_health_and_metrics_not_public(rental,equipment,headers,internal_headers):
     response=rental.get('/admin/system',headers=headers)
     assert response.status_code==200,response.text
-    data=response.json();assert set(data['services'])=={'rental','equipment','payment'}
+    data=response.json();assert set(data['services'])=={'rental','equipment','revenue'}
     assert all(v['status']=='ok' and v['database_connections']>0 for v in data['services'].values())
     assert all('query_timing' in v and v['query_timing']['samples']>=0 for v in data['services'].values())
     assert data['gateway'] is True and data['thresholds']['disk_warning_percent']==80

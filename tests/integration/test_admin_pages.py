@@ -9,7 +9,7 @@ from app.models import User,Order,Obligation,Receipt,Saga,Record
 
 @pytest.fixture(scope='module')
 def dataset():
-    assert settings.vnpay_tmn_code=='TESTONLY','Refuse fixture outside isolated tests'
+    assert settings.test_mode,'Refuse fixture outside isolated tests'
     key=uuid.uuid4().hex[:10];owner=str(uuid.uuid4());order_ids=[]
     with Session.begin() as db:
         for i in range(215):
@@ -21,8 +21,6 @@ def dataset():
             db.add(Order(id=oid,user_id=owner,status=('HANDED_OVER' if i==0 else 'RETURN_PENDING' if i==1 else 'RETURNED'),start_at=now(),end_at=now()+timedelta(days=1),total=100,daily_total=100))
         db.flush()
         for i,oid in enumerate(order_ids):
-            db.add(Obligation(user_id=owner,order_id=oid,kind='DAMAGED',amount=100,status='UNPAID',detail={'note':'pagination fixture'}))
-            db.add(Receipt(user_id=owner,payment_id=f'page-{key}-{i}',snapshot={'amount':100,'kind':'RENTAL','customer':key}))
             db.add(Saga(id=f'page-{key}-{i:03}',user_id=owner,order_id=oid,kind='RETURN',state='COMPLETED',step='START',fingerprint='0'*64,payload={},error=None))
             db.add(Record(order_id=order_ids[0],actor=owner,kind='RETURN',detail={}))
     return key,owner,order_ids
@@ -42,12 +40,10 @@ def test_admin_customer_aggregate_search_sort_and_large_pagination(rental,header
     rows=pages(rental,'/admin/customers',headers,{'search':key,'sort_by':'name','sort_order':'asc'})
     assert [r['name'] for r in rows]==sorted(r['name'] for r in rows)
     detail=rental.get('/admin/customers/'+owner,headers=headers).json()
-    assert (detail['total_orders'],detail['active_orders'],detail['outstanding'])==(215,2,21500)
+    assert (detail['total_orders'],detail['active_orders'])==(215,2)
     assert not {'password_hash','password','token','payload'}&detail.keys()
-    assert rental.get('/admin/customers',headers=headers,params={'search':key,'has_debt':'true'}).json()['total']==1
-    assert rental.get('/admin/customers',headers=headers,params={'search':key,'has_debt':'false'}).json()['total']==214
 
-@pytest.mark.parametrize('path',['/rentals','/debts','/receipts'])
+@pytest.mark.parametrize('path',['/rentals'])
 def test_historical_lists_past_200(rental,headers,dataset,path):
     _,owner,_=dataset
     pages(rental,path,headers,{'customer_id':owner})
@@ -68,6 +64,6 @@ def test_customer_cannot_query_admin_or_foreign_scope(rental,headers,dataset):
     auth={'Authorization':'Bearer '+login['access_token']}
     for path in ['/admin/customers','/admin/customers/'+owner,'/admin/operations','/admin/operations/page-'+key+'-001']:
         assert rental.get(path,headers=auth).status_code==403
-    for path in ['/rentals','/debts','/receipts']:
+    for path in ['/rentals']:
         assert rental.get(path,headers=auth,params={'customer_id':owner}).status_code==403
     assert rental.get(f'/rentals/{ids[0]}/history',headers=auth).status_code==404

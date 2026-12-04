@@ -1,4 +1,4 @@
-import {Refunds} from './refunds';
+import {Revenue} from './revenue';
 import {Customers,Operations,SystemHealth} from './administration';
 import {useEffect,useState,type FormEvent,type ReactNode} from 'react';
 import {BrowserRouter,Link,NavLink,Navigate,Route,Routes,useNavigate,useLocation} from 'react-router-dom';
@@ -9,10 +9,10 @@ import {login,registerAccount,currentUser,AuthError} from './auth-api';
 import {useWorkspaceState,safeReturnPath,lastRoute,rememberRoute} from './workspace-state';
 import {AppContext,useApp} from './context';
 import {Catalog,Cart} from './catalog';
-import {Debts,Receipts,Rentals} from './rentals';
+import {Rentals} from './rentals';
 import {Categories} from './categories';
 import {IntentRecovery} from './intent-recovery';
-import {Dashboard,Finance,Inventory,Schedule} from './admin';
+import {Dashboard,Inventory,Schedule} from './admin';
 import {ErrorBox} from './components';
 import './styles.css';
 import './auth.css';
@@ -23,10 +23,10 @@ function Shell(){
  const {user,setUser,cart,setCart,setRentalWindow}=useApp();
  const location=useLocation();
  useEffect(()=>{if(user)rememberRoute(user.id,location.pathname+location.search);},[user?.id,location.pathname,location.search]);const [menu,setMenu]=useState(false);const isAdmin=user?.role==='ADMIN';const navigate=useNavigate();
- const nav=[{path:'/',label:'Khám phá thiết bị',icon:Headphones},{path:'/rentals',label:isAdmin?'Quản lý đơn thuê':'Đơn thuê của tôi',icon:ClipboardList},{path:'/debts',label:isAdmin?'Quản lý công nợ':'Công nợ của tôi',icon:Wallet},{path:'/receipts',label:'Chứng từ thanh toán',icon:FileText},{path:'/refunds',label:'Hoàn tiền',icon:Wallet}];
- const adminNav=[{path:'/admin/system',label:'Sức khỏe hệ thống',icon:LayoutDashboard},{path:'/admin/customers',label:'Khách hàng',icon:ClipboardList},{path:'/admin/operations',label:'Thao tác hệ thống',icon:LayoutDashboard},{path:'/admin/categories',label:'Danh mục sản phẩm',icon:Package},{path:'/admin',label:'Tổng quan',icon:LayoutDashboard},{path:'/rentals',label:'Quản lý đơn thuê',icon:ClipboardList},{path:'/debts',label:'Quản lý công nợ',icon:Wallet},{path:'/receipts',label:'Chứng từ thanh toán',icon:FileText},{path:'/admin/equipment',label:'Thiết bị & bảng giá',icon:Package},{path:'/admin/schedule',label:'Lịch thuê thiết bị',icon:CalendarDays},{path:'/refunds',label:'Hoàn tiền',icon:Wallet},{path:'/admin/finance',label:'Thanh toán',icon:Wallet}];
+ const nav=[{path:'/',label:'Khám phá thiết bị',icon:Headphones},{path:'/rentals',label:isAdmin?'Quản lý đơn thuê':'Đơn thuê của tôi',icon:ClipboardList}];
+ const adminNav=[{path:'/admin',label:'Tổng quan',icon:LayoutDashboard},{path:'/admin/system',label:'Sức khỏe hệ thống',icon:LayoutDashboard},{path:'/admin/customers',label:'Khách hàng',icon:ClipboardList},{path:'/admin/operations',label:'Thao tác hệ thống',icon:LayoutDashboard},{path:'/admin/categories',label:'Danh mục sản phẩm',icon:Package},{path:'/rentals',label:'Quản lý đơn thuê',icon:ClipboardList},{path:'/admin/equipment',label:'Thiết bị & bảng giá',icon:Package},{path:'/admin/schedule',label:'Lịch thuê thiết bị',icon:CalendarDays},{path:'/admin/revenue',label:'Quản lý doanh thu',icon:Wallet}];
  return <div className="app-shell"><aside className={`sidebar ${menu?'open':''}`}><Link className="brand" to={isAdmin?'/admin':'/'} onClick={()=>setMenu(false)}><span><AudioLines/></span><div>Echo Rent</div></Link><button className="mobile-close icon-button" aria-label="Đóng menu" onClick={()=>setMenu(false)}><X/></button><div className="sidebar-content"><nav aria-label={isAdmin?'Chức năng quản trị':'Chức năng khách hàng'}>{(isAdmin?adminNav:nav).map(n=><NavLink key={n.path} to={n.path} end onClick={()=>setMenu(false)}><n.icon size={19}/>{n.label}</NavLink>)}</nav></div><div className="account">{user?<><div className="avatar">{user.name.slice(0,1).toUpperCase()}</div><div className="grow"><strong>{user.name}</strong><small>{isAdmin?'Quản trị viên':'Khách hàng'}</small></div><button className="logout-button" aria-label="Đăng xuất" onClick={()=>{setToken(null);setCart([]);setRentalWindow?.({start:'',end:''});setUser(null);navigate('/login',{replace:true});}}><LogOut size={18}/><span>Đăng xuất</span></button></>:<Link to="/login">Đăng nhập tài khoản <ChevronRight size={16}/></Link>}</div></aside>{menu&&<div className="mobile-backdrop" onClick={()=>setMenu(false)}/>}
- <div className="workspace"><header className={`topbar ${isAdmin?'admin-topbar':''}`}><button className="mobile-menu icon-button" aria-label="Mở menu" onClick={()=>setMenu(true)}><Menu/></button>{!isAdmin&&<><Link to="/cart" className="cart-link"><ShoppingBag size={19}/><span>Giỏ thuê</span><b>{cart.reduce((s,i)=>s+i.quantity,0)}</b></Link></>}</header><main className="main"><IntentRecovery/><Routes><Route path="/" element={isAdmin?<Navigate to="/admin" replace/>:<Catalog/>}/><Route path="/cart" element={isAdmin?<Navigate to="/admin" replace/>:<Cart/>}/><Route path="/rentals" element={<Guard><Rentals/></Guard>}/><Route path="/debts" element={<Guard><Debts/></Guard>}/><Route path="/receipts" element={<Guard><Receipts/></Guard>}/><Route path="/refunds" element={<Guard><Refunds/></Guard>}/><Route path="/admin" element={<Guard admin><Dashboard/></Guard>}/><Route path="/admin/system" element={<Guard admin><SystemHealth/></Guard>}/><Route path="/admin/customers" element={<Guard admin><Customers/></Guard>}/><Route path="/admin/operations" element={<Guard admin><Operations/></Guard>}/><Route path="/admin/categories" element={<Guard admin><Categories/></Guard>}/><Route path="/admin/equipment" element={<Guard admin><Inventory/></Guard>}/><Route path="/admin/schedule" element={<Guard admin><Schedule/></Guard>}/><Route path="/admin/finance" element={<Guard admin><Finance/></Guard>}/><Route path="/payment-return" element={<PaymentReturn/>}/><Route path="*" element={<div className="empty"><h1>Không tìm thấy trang</h1><Link to="/">Về danh mục thiết bị</Link></div>}/></Routes></main></div></div>;
+ <div className="workspace"><header className={`topbar ${isAdmin?'admin-topbar':''}`}><button className="mobile-menu icon-button" aria-label="Mở menu" onClick={()=>setMenu(true)}><Menu/></button>{!isAdmin&&<><Link to="/cart" className="cart-link"><ShoppingBag size={19}/><span>Giỏ thuê</span><b>{cart.reduce((s,i)=>s+i.quantity,0)}</b></Link></>}</header><main className="main" aria-label={(isAdmin?adminNav:nav).find(n=>n.path===location.pathname)?.label||(location.pathname==='/cart'?'Giỏ thuê':'Echo Rent')}><IntentRecovery/><Routes><Route path="/" element={isAdmin?<Navigate to="/admin" replace/>:<Catalog/>}/><Route path="/cart" element={isAdmin?<Navigate to="/admin" replace/>:<Cart/>}/><Route path="/rentals" element={<Guard><Rentals/></Guard>}/><Route path="/admin" element={<Guard admin><Dashboard/></Guard>}/><Route path="/admin/system" element={<Guard admin><SystemHealth/></Guard>}/><Route path="/admin/customers" element={<Guard admin><Customers/></Guard>}/><Route path="/admin/operations" element={<Guard admin><Operations/></Guard>}/><Route path="/admin/categories" element={<Guard admin><Categories/></Guard>}/><Route path="/admin/equipment" element={<Guard admin><Inventory/></Guard>}/><Route path="/admin/schedule" element={<Guard admin><Schedule/></Guard>}/><Route path="/admin/revenue" element={<Guard admin><Revenue/></Guard>}/><Route path="*" element={<Navigate to={isAdmin?"/admin":"/"} replace/>}/></Routes></main></div></div>;
 }
 
 function AuthLayout({children}:{children:ReactNode}){
@@ -44,7 +44,7 @@ export function Auth({initialMode='login'}:{initialMode?:'login'|'register'}){
  function destination(account:User){
   const requested=safeReturnPath(location.state?.from)||lastRoute(account.id);
   const path=requested?.split(/[?#]/)[0];
-  if(account.role==='ADMIN')return requested&&(path==='/admin'||path?.startsWith('/admin/')||['/rentals','/debts','/receipts','/refunds'].includes(path||''))?requested:'/admin';
+  if(account.role==='ADMIN')return requested&&(path==='/admin'||path?.startsWith('/admin/')||['/rentals'].includes(path||''))?requested:'/admin';
   return requested&&path!=='/admin'&&!path?.startsWith('/admin/')?requested:'/';
  }
  const [register,setRegister]=useState(initialMode==='register');
@@ -73,7 +73,7 @@ export function Auth({initialMode='login'}:{initialMode?:'login'|'register'}){
  </section>;
 }
 
-function PaymentReturn(){return <section className="panel payment-return"><Wallet size={42}/><h1>Đã quay về từ VNPAY</h1><p>Hệ thống đang chờ xác minh giao dịch từ cổng thanh toán. Kết quả trên trình duyệt không được dùng để xác nhận đã thu tiền.</p><Link className="button primary" to="/rentals">Kiểm tra trạng thái đơn thuê</Link><Link className="button" to="/debts">Xem công nợ</Link></section>;}
+
 
 export default function App(){
  const [user,setUser]=useState<User|null>(null),[loading,setLoading]=useState(true),[restoreError,setRestoreError]=useState(''),[attempt,setAttempt]=useState(0);

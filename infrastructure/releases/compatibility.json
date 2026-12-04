@@ -1,14 +1,38 @@
 {
   "2026.12.02-rc1": {
-    "rental": ["0004"],
-    "equipment": ["0007"],
-    "payment": ["0002"],
+    "rental": [
+      "0004"
+    ],
+    "equipment": [
+      "0007"
+    ],
+    "payment": [
+      "0002"
+    ],
     "notes": "Manual bank refunds only. Never roll back payment schema 0002 to automatic gateway-refund code. Forward migration or verified isolated restore only."
   },
   "2026.11.29-rc1": {
-    "rental": ["0003"],
-    "equipment": ["0005"],
-    "payment": ["0001"],
+    "rental": [
+      "0003"
+    ],
+    "equipment": [
+      "0005"
+    ],
+    "payment": [
+      "0001"
+    ],
     "notes": "Only additive columns and indexes since the prior local release. No automatic DB downgrade."
+  },
+  "2026.12.03-revenue1": {
+    "rental": [
+      "0005"
+    ],
+    "equipment": [
+      "0008"
+    ],
+    "revenue": [
+      "rev0001"
+    ],
+    "notes": "Offline revenue only. Legacy payment releases require isolated archive restore; no downgrade."
   }
 }

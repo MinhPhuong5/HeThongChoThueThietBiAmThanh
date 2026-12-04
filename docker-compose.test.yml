@@ -1,28 +1,27 @@
-# Separate project/volumes. Signed IPNs are simulated; no gateway network calls.
+# Isolated test volumes; no external payment infrastructure.
 services:
   rental:
     environment:
-      VNPAY_TMN_CODE: TESTONLY
-      VNPAY_HASH_SECRET: ${TEST_GATEWAY_SECRET:?Run test bootstrap}
+      TEST_MODE: "true"
     volumes:
       - ./tests:/tests:ro
-  frontend:
-    volumes:
-      - products:/usr/share/nginx/html/demo/products:ro
   equipment:
     environment:
-      VNPAY_TMN_CODE: TESTONLY
+      TEST_MODE: "true"
     volumes:
       - products:/data/products
       - ./tests:/tests:ro
-  payment:
+  revenue:
     environment:
-      VNPAY_TMN_CODE: TESTONLY
-      VNPAY_HASH_SECRET: ${TEST_GATEWAY_SECRET:?Run test bootstrap}
-      GATEWAY_NETWORK_ENABLED: "false"
+      TEST_MODE: "true"
     volumes:
       - ./tests:/tests:ro
+      - ./infrastructure/legacy/payment-service/alembic:/legacy-schema:ro
+      - ./infrastructure/scripts/revenue_cutover.py:/cutover.py:ro
+  frontend:
+    volumes:
+      - products:/usr/share/nginx/html/demo/products:ro
   nginx:
     volumes:
       - ./infrastructure/nginx/test.conf:/etc/nginx/conf.d/default.conf:ro
-    ports: !override ["18090:80"]
+    ports: !override ["${TEST_APP_PORT:-18094}:80"]

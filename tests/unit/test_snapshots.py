@@ -84,6 +84,7 @@ def test_invalid_retention_cannot_remove_all_verified_backups(tmp_path):
 def test_stream_cipher_remains_compatible_and_includes_refund_evidence(tmp_path):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     folder=tmp_path/'source';folder.mkdir();data=source(folder)
+    (folder/'revenue.dump').rename(folder/'payment.dump')
     with tarfile.open(folder/'refund-evidence.tar','w') as archive:
         item=tarfile.TarInfo('private-proof.webp');item.size=4;archive.addfile(item,io.BytesIO(b'test'))
     data['files']['refund-evidence']=snapshots.tar_inventory(folder/'refund-evidence.tar')

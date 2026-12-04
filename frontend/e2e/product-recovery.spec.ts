@@ -2,7 +2,7 @@ import {test,expect,type Page} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 const root=resolve(import.meta.dirname,'../..');
-const compose=['compose','-p','audio-rental-tests','--env-file','.env','--env-file','.secrets/test-gateway.env','-f','docker-compose.yml','-f','docker-compose.test.yml'];
+const compose=['compose','-p','echo-revenue-tests','--env-file','.env','--env-file','.secrets/test-gateway.env','-f','docker-compose.yml','-f','docker-compose.test.yml'];
 let data:any;
 test.beforeEach(()=>{data=JSON.parse(execFileSync('docker',[...compose,'exec','-T','rental','python','/tests/browser_fixture.py','prepare'],{cwd:root,encoding:'utf8'}));});
 async function login(page:Page){await page.goto('/login');await page.getByLabel('Email',{exact:true}).fill(data.admin.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(data.admin.password);await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();await expect(page).toHaveURL(/\/admin(?:\/equipment)?$/);await page.goto('/admin/equipment');}
