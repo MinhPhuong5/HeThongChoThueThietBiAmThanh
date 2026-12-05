@@ -520,3 +520,42 @@ Các plan cũ chuyển vào storage/operations/catalog-before-real-20261204; doc
 - [ ] Xóa toàn bộ .test-artifacts và frontend/dist sau kiểm thử: bộ kiểm duyệt tự động của công cụ từ chối cả lệnh xóa có kiểm tra đường dẫn và cách xóa từng file đã liệt kê, chỉ trả lý do “blocked by policy”. Hai thư mục vẫn tồn tại; không thử vượt chặn. Chúng là file tạm/build output, không nằm trong runtime đã triển khai.
 
 Giữ dữ liệu/ảnh thật, .env/.secrets, dependencies, công cụ backup/restore và bộ test hiện hành. GitHub không bị thay đổi bởi đợt dọn local này.
+
+## Địa chỉ giao hàng, phí cố định và sắp xếp admin — 05/12/2026
+
+- [x] Đưa Tổng quan và các mục kinh doanh lên trước; Thao tác hệ thống, Sức khỏe hệ thống ở cuối menu admin.
+- [x] Bắt buộc địa chỉ giao hàng 10–500 ký tự, lưu bản nháp theo tài khoản và lưu snapshot trên đơn; hiển thị cho khách/admin.
+- [x] Phí cố định 30.000 đ/đơn do backend tính, không miễn phí, không cho client sửa; tách tiền thuê, ship và tổng.
+- [x] Doanh thu ghi ship đúng một lần khi bàn giao; trả/retry không tính lại. Phân bổ ship theo sản phẩm, không tăng lượt thuê hay doanh thu cho thuê. Excel có địa chỉ và phí giao hàng.
+- [x] Migration Rental 0006/Revenue rev0002 được triển khai; dữ liệu lịch sử giữ nguyên, không sửa sự kiện bất biến.
+- [x] Thay bộ doanh thu mẫu cũ bằng DEMO-SHIP-20261105-20261203: 100 mã đơn báo cáo có địa chỉ, 193 sự kiện, 455 dòng; ship 3.000.000 đ, tổng 192.731.665 đ. Giữ 80 sản phẩm/240 unit và tài khoản. Đây là dữ liệu báo cáo mẫu, không phải đơn thuê thực.
+- [x] Kiểm thử: frontend 84/84; migration 9/9; Saga 15 ca (không gồm pha outage); stabilization 11/11; Rental DB 8/8; Revenue DB 2/2; infrastructure 14/14. Kiểm tra outage/restart phục hồi đạt. Bổ sung chạy lại delivery 2/2 và rankings 1/1 sau sửa lọc SHIPPING.
+- [x] Browser đặt/hủy, lưu địa chỉ, bàn giao/trả, doanh thu/Excel: bốn ca duy nhất trên desktop/mobile đạt; UI bản chính 1366/390 không tràn ngang. Đọc độc lập Excel: 7 sheet, 455 dòng, toàn bộ có địa chỉ; phí ship đúng 100 đơn và các tổng khớp DB.
+- [x] Backup sau thay đổi đã xác minh: backups/echo-20261205T033434438134-audio-rental.erbackup. Bản trước migration vẫn giữ: echo-20261204T143402472606-audio-rental.erbackup.
+
+## Sửa lịch giỏ thuê theo thời gian thực — 05/12/2026
+
+- [x] Thay mốc bản nháp hết hạn bằng hiện tại + 60 phút, làm tròn lên 00/30 trong giờ mở cửa theo giờ Việt Nam; giữ lịch tương lai hợp lệ.
+- [x] Vô hiệu hóa ngày/giờ nhận đã qua giới hạn, trả trước giờ nhận + 24 tiếng; chặn cả nhập ngày cũ thủ công. Đổi ngày nhận tự điều chỉnh ngày trả.
+- [x] Cập nhật giới hạn khi quay lại cửa sổ và mỗi 15 giây; không thay dữ liệu đang gửi đơn. Backend cũng bắt buộc thuê ít nhất 24 tiếng.
+- [x] Kiểm thử frontend 87/87, policy 19/19, API quote/delivery 6/6; build production đạt.
+- [x] Browser bản chính 1366/390: bản nháp 28/11 tự chuyển về lịch hiện tại hợp lệ; min ngày và các option giờ cũ bị chặn, đổi ngày nhận đẩy ngày trả, không có cảnh báo lịch/tràn ngang. Đã cập nhật cổng 8001.
+
+## Điều hướng giỏ thuê — 05/12/2026
+
+- [x] Nút Quay lại ở trên cùng bên trái cho cả giỏ trống/có thiết bị, về trang chủ. Bỏ CTA Khám phá thiết bị/Tiếp tục chọn thiết bị trong giỏ.
+- [x] Thông tin thanh toán khi nhận hàng có icon, nền xanh nhạt, tiêu đề đậm và giải thích trả trực tiếp cho nhân viên giao hàng.
+- [x] Build đạt; kiểm tra browser bốn trường hợp giỏ trống/có thiết bị trên 1366/390: nút về đúng trang chủ, không tràn ngang. Đã cập nhật cổng 8001.
+
+- [x] Giỏ thuê hiển thị ảnh thật theo image_url của sản phẩm, contain không cắt ảnh, fallback khi ảnh lỗi; căn riêng cho mobile. Build và browser 1366/390 xác minh đúng URL/ảnh tải được, không tràn ngang; đã cập nhật cổng 8001. Dòng phụ dưới Thanh toán khi nhận hàng đã bỏ theo yêu cầu.
+
+## Số lượng còn lại trong danh mục — 05/12/2026
+
+- [x] Rút gọn thành Còn a sản phẩm, bao gồm số 0. Danh mục luôn kiểm tra availability: lịch đã chọn nếu hợp lệ, hoặc lịch mặc định hiện tại + 60 phút và trả sau ít nhất 24 giờ.
+- [x] Không ẩn dòng số lượng khi chưa có lịch hoặc khi API lỗi; có trạng thái đang kiểm tra/chưa tải được. Lỗi từng sản phẩm không làm mất số lượng toàn danh sách. Tự tải lại mỗi 30 giây và khi quay lại cửa sổ.
+- [x] Frontend 88/88, build đạt; browser 1366/390 với bản nháp rỗng/hết hạn và đổi danh mục đều hiện đủ số lượng 20 sản phẩm/trang. Đã cập nhật cổng 8001.
+
+## Điều chỉnh số lượng theo tồn kho vật lý — 05/12/2026
+
+- [x] Thay logic theo lịch ở mục trước bằng stock_count do Equipment tính từ DB: active, NORMAL, chưa bàn giao. Danh mục/detail trả kèm số lượng, bao gồm 0, không cần lịch trong giỏ.
+- [x] Bỏ toàn bộ request availability theo lịch trong trang danh mục; số lượng trả cùng sản phẩm, tải lại mỗi 30 giây/khi quay lại cửa sổ. Booking vẫn kiểm lịch và tránh cấp phát trùng như cũ.

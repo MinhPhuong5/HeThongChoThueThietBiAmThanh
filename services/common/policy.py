@@ -22,6 +22,8 @@ def validate_booking(start, end, current):
         raise ValueError('Cần đặt trước tối thiểu 60 phút')
     if end <= start:
         raise ValueError('Hạn trả phải sau giờ nhận')
+    if end < start + timedelta(days=1):
+        raise ValueError('Thời gian thuê tối thiểu là 24 giờ kể từ giờ nhận thiết bị')
 
 
 def days(start, end):

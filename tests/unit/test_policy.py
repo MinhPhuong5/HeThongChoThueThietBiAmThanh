@@ -25,7 +25,7 @@ def test_invalid_slot(start, hour, minute):
 
 
 def test_exact_lead_and_2130_allowed(start):
-    end = start.replace(hour=21, minute=30)
+    end = (start + timedelta(days=1)).replace(hour=21, minute=30)
     validate_booking(start, end, start - timedelta(hours=1))
 
 
@@ -49,3 +49,9 @@ def test_utc_conversion_preserves_policy(start):
 
 def test_microsecond_over_grace_uses_exact_decimal(start):
     assert late_fee(240000,start,start+timedelta(hours=2,microseconds=1))==10000
+
+
+def test_minimum_rental_is_24_hours(start):
+    with pytest.raises(ValueError, match="24"):
+        validate_booking(start, start + timedelta(hours=23, minutes=30), start - timedelta(hours=2))
+    validate_booking(start, start + timedelta(days=1), start - timedelta(hours=2))

@@ -6,7 +6,7 @@ Cấu hình `.env`: APP_PORT, RENTAL_DB_PASSWORD, EQUIPMENT_DB_PASSWORD, REVENUE
 
 `/admin/system` đo ba service, DB connections/query timing, worker Rental/Equipment, disk, retry queue và trạng thái backup. Revenue không có periodic worker vì ghi nhận là REST đồng bộ vào ledger; retry nằm ở Rental REVENUE_SYNC. `/admin/operations` lọc Đồng bộ doanh thu để xem pending/retry. Không bấm bàn giao/trả lại khi Revenue tắt; chờ worker đồng bộ. Payload/fingerprint/secret không đưa ra diagnostics.
 
-Migration phải đi tới Rental 0005, Equipment 0008, Revenue rev0001. `release.py` dùng compatibility.json và từ chối rollback sang kiến trúc Payment trước khi dừng writers. Database chỉ forward migration, không downgrade. Bản triển khai cũ cần `revenue_cutover.py` với config nguồn được bảo vệ và backup cũ đã xác thực; công cụ từ chối pending legacy, không tự hủy/xác nhận.
+Migration phải đi tới Rental 0006, Equipment 0008, Revenue rev0002. `release.py` dùng compatibility.json và từ chối rollback sang kiến trúc Payment trước khi dừng writers. Database chỉ forward migration, không downgrade. Bản triển khai cũ cần `revenue_cutover.py` với config nguồn được bảo vệ và backup cũ đã xác thực; công cụ từ chối pending legacy, không tự hủy/xác nhận.
 
 Backup: `python infrastructure/scripts/backup/snapshots.py backup --project audio-rental --compose docker-compose.yml`. Công cụ dừng ingress và writers, dump ba DB (cả legacy_payment), snapshot ảnh, pin image, xác thực AES-GCM/checksum, rồi khởi động lại writers kể cả khi lỗi. Giữ khóa `.secrets/backup.key` và cặp RSA an toàn, tách bản sao lưu khóa khỏi archive. Không gửi bí mật vào chat/log.
 

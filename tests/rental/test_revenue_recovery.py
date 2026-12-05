@@ -49,6 +49,6 @@ def test_remote_commit_ack_loss_and_durable_revenue_delivery(monkeypatch):
         return result
     monkeypatch.setattr(sagas,'call',revenue_ack_loss)
     sagas.run(opid+'-revenue');sagas.run(opid+'-revenue')
-    recorded=events(headers,o['id']);assert len(recorded)==1 and recorded[0]['amount']==o['total']
+    recorded=events(headers,o['id']);assert len(recorded)==2 and sum(e['amount'] for e in recorded)==o['total']
     returned(r,headers,o)
     r.close();eq.close()

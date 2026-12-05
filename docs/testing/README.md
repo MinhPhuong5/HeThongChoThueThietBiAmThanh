@@ -45,16 +45,24 @@ Bộ mẫu cũ đã được thay theo yêu cầu ngày 04/12/2026. Có 80 sản
 
 Danh sách đối chiếu nguồn trang sản phẩm, trang danh mục, URL ảnh gốc, SHA-256, ảnh đã lưu và giá tạm nằm trong `infrastructure/data/web-products-20261204.json`. Ảnh được lấy từ các trang công khai của Thomann, không dùng ảnh AI. UI hiển thị toàn bộ ảnh bằng object-fit: contain để không cắt thiết bị.
 
-Đã xóa 54 sản phẩm cũ, 146 unit cũ, 13 đơn thuê mẫu và các lịch/Saga liên quan, 193 sự kiện/256 dòng doanh thu mẫu cũ; bỏ danh mục DEMO_WORKFLOW. Giữ 12 tài khoản đăng nhập và schema tài chính legacy. Hai snapshot local hiện giữ: `backups/echo-20261204T141249156730-audio-rental.erbackup` (80 sản phẩm, 256 dòng doanh thu) và `backups/echo-20261204T134315783643-audio-rental.erbackup` (danh mục mới trước nạp doanh thu). Các snapshot cũ/test đã dọn bỏ.
+Đã xóa 54 sản phẩm cũ, 146 unit cũ, 13 đơn thuê mẫu và các lịch/Saga liên quan, 193 sự kiện/256 dòng doanh thu mẫu cũ; bỏ danh mục DEMO_WORKFLOW. Giữ 12 tài khoản đăng nhập và schema tài chính legacy. Snapshot trước thay đổi giao hàng: `backups/echo-20261204T141249156730-audio-rental.erbackup` (80 sản phẩm, 256 dòng doanh thu) và `backups/echo-20261204T134315783643-audio-rental.erbackup` (danh mục mới trước nạp doanh thu). Snapshot sau bổ sung giao hàng đã xác minh: `backups/echo-20261205T033434438134-audio-rental.erbackup`.
 
-Doanh thu mẫu mới dùng 80 sản phẩm thật trong DB, giai đoạn 05/11–03/12/2026. Vào Quản lý doanh thu, chọn khoảng này, tìm `DEMO-REAL-20261105-20261203`, bấm Lọc. Đây là dữ liệu báo cáo mẫu lưu thật trong Revenue DB, không phải đơn đặt thuê thực của khách và không tạo lịch giữ thiết bị.
+Doanh thu mẫu mới dùng 80 sản phẩm thật trong DB, giai đoạn 05/11–03/12/2026. Vào Quản lý doanh thu, chọn khoảng này, tìm `DEMO-SHIP-20261105-20261203`, bấm Lọc. Đây là dữ liệu báo cáo mẫu lưu thật trong Revenue DB, không phải đơn đặt thuê thực của khách và không tạo lịch giữ thiết bị.
 
-Đối chiếu toàn khoảng: tiền thuê 170.890.000 đ; quá hạn 1.651.665 đ; doanh thu cho thuê 172.541.665 đ; bồi thường 17.190.000 đ; tổng ghi nhận 189.731.665 đ. Có 100 mã đơn báo cáo mẫu, 193 sự kiện, 256 dòng chi tiết; Excel bảy sheet phải khớp tổng và đầy đủ các dòng. Chọn Ngày có 29 mốc, Tháng có tháng 11 và tháng 12; Quý/Năm không đổi tổng trong cùng khoảng.
+Đối chiếu toàn khoảng: tiền thuê 170.890.000 đ; quá hạn 1.651.665 đ; doanh thu cho thuê 172.541.665 đ; bồi thường 17.190.000 đ; phí giao hàng 3.000.000 đ; tổng ghi nhận 192.731.665 đ. Có 100 mã đơn báo cáo mẫu, 193 sự kiện, 455 dòng chi tiết; Excel bảy sheet phải khớp tổng và đầy đủ các dòng. Chọn Ngày có 29 mốc, Tháng có tháng 11 và tháng 12; Quý/Năm không đổi tổng trong cùng khoảng.
 
 Nút Lọc mới áp dụng lựa chọn; Excel dùng bộ lọc đã áp dụng và tên file mô tả khoảng ngày, cách gộp, phạm vi và giờ xuất Việt Nam. Chọn danh mục chỉ hiện sản phẩm có lịch sử doanh thu trong danh mục đó; sản phẩm từng chuyển danh mục có thể thuộc cả hai danh mục lịch sử.
 
 Để thử nghiệp vụ thật, đăng nhập CUSTOMER rồi tự tạo đơn với sản phẩm mới; ADMIN theo dõi lịch, bàn giao khi đến giờ và nhận trả theo quy trình. Các tài khoản demo.user01@echo-rent.local đến demo.user04@echo-rent.local vẫn đăng nhập được bằng mật khẩu trong `.secrets/workflow-demo-accounts.json`, nhưng các đơn mẫu cũ của họ đã xóa.
 
-Plan doanh thu hiện hành nằm tại `storage/operations/revenue-demo-audio-rental-2026-11-05-2026-12-03.json`, prefix DEMO-REAL. Chạy lại seed doanh thu với cùng plan có kiểm replay, không nhân đôi sự kiện. Các plan/snapshot bộ cũ, công cụ reset danh mục một lần, bộ seed sản phẩm giả và báo cáo lịch sử đã dọn bỏ. Công cụ tải nguồn ảnh còn giữ để có thể tải lại theo manifest; không chạy tự động từ start.bat. Một ảnh SVG fixture vẫn dùng trong browser test; catalogue thật chỉ dùng ảnh đã upload.
+Plan doanh thu hiện hành nằm tại `storage/operations/revenue-demo-audio-rental-2026-11-05-2026-12-03.json`, prefix DEMO-SHIP. Chạy lại seed doanh thu với cùng plan có kiểm replay, không nhân đôi sự kiện. Các plan/snapshot bộ cũ, công cụ reset danh mục một lần, bộ seed sản phẩm giả và báo cáo lịch sử đã dọn bỏ. Công cụ tải nguồn ảnh còn giữ để có thể tải lại theo manifest; không chạy tự động từ start.bat. Một ảnh SVG fixture vẫn dùng trong browser test; catalogue thật chỉ dùng ảnh đã upload.
 
 Backup ngoài máy là tùy chọn: khi chưa cấu hình sẽ không hiện cảnh báo. Các cảnh báo backup local lỗi/quá hạn hoặc bản sao ngoài máy đã cấu hình nhưng chưa xác minh vẫn hoạt động.
+
+## Kiểm tra địa chỉ và giao hàng (05/12/2026)
+
+Bộ báo cáo mẫu trước đã được thay bằng bộ có địa chỉ cho đủ 100 mã đơn; mỗi HANDOVER có shipping_fee=30000, RETURN không tính lại ship. Có 199 dòng phân bổ SHIPPING theo sản phẩm, tổng 3.000.000 đ; đây vẫn chỉ là 100 khoản phí theo đơn. Excel hiện có bảy sheet, 455 dòng chi tiết; mọi dòng có địa chỉ mẫu và tổng 192.731.665 đ. Dữ liệu mẫu không phải đơn đặt thuê thực.
+
+Để thử luồng thật: CUSTOMER thêm sản phẩm vào giỏ, chọn lịch, nhập địa chỉ (10–500 ký tự), kiểm tra tiền thuê + 30.000 đ rồi xác nhận. Tải lại giỏ trước khi đặt phải giữ địa chỉ theo tài khoản; user khác không dùng chung bản nháp. Thiếu địa chỉ hoặc cố gửi shipping_fee=0 qua API bị từ chối. ADMIN xem địa chỉ/phí trong Quản lý đơn thuê, bàn giao khi đến giờ; Revenue ghi ship một lần. Nhận trả và retry không tạo thêm phí giao hàng.
+
+Các ca này nằm trong tests/integration/test_delivery.py, test_offline_revenue.py, frontend/src/cart-quote.test.tsx, intents.test.ts và browser offline-revenue.spec.ts.

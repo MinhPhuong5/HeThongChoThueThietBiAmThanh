@@ -51,7 +51,7 @@ Test chạy trong project `echo-revenue-tests`, gateway 18094, volume riêng. `T
 
 ## Dữ liệu và vận hành
 
-Migration mới: Rental `0005`, Equipment `0008`, Revenue `rev0001`. Cài cũ cần backup và kiểm tra pending trước khi chuyển đổi; không chỉ đổi tên service rồi chạy trên volume cũ. Công cụ `revenue_cutover.py` kiểm tra snapshot, đóng writers, từ chối đơn/thao tác cũ chưa giải quyết và bảo toàn số dòng. Snapshot trước chuyển đổi đã được giữ lại.
+Migration mới: Rental `0006`, Equipment `0008`, Revenue `rev0002`. Cài cũ cần backup và kiểm tra pending trước khi chuyển đổi; không chỉ đổi tên service rồi chạy trên volume cũ. Công cụ `revenue_cutover.py` kiểm tra snapshot, đóng writers, từ chối đơn/thao tác cũ chưa giải quyết và bảo toàn số dòng. Snapshot trước chuyển đổi đã được giữ lại.
 
 Payment DB cũ được đổi tên thành revenue_db trên cùng volume; toàn bộ bảng cũ nằm trong schema `legacy_payment` chỉ đọc. Tên vật lý volume `_payment-db` và `_payment-refund-evidence` được giữ để tránh bỏ mất dữ liệu; đây không phải service đang chạy. Các bảng tài chính/gia hạn cũ của Rental cũng được giữ, không tạo doanh thu mới từ lịch sử.
 

@@ -10,7 +10,7 @@ suites={
  'equipment-db':('equipment',['equipment']),
  'rental-db':('rental',['rental']),
  'revenue-db':('revenue',['revenue']),
- 'sagas':('rental',['integration/test_offline_revenue.py','integration/test_business_replay.py']),
+ 'sagas':('rental',['integration/test_offline_revenue.py','integration/test_business_replay.py','integration/test_delivery.py']),
 }
 p=argparse.ArgumentParser();p.add_argument('session',choices=['up','migration','recovery',*suites]);a=p.parse_args()
 if a.session=='up':raise SystemExit(subprocess.call([*compose,'up','-d','--build','--wait'],cwd=root))

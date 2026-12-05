@@ -9,7 +9,20 @@ from common.policy import VN
 
 def body(type_id):
     start=(datetime.now(VN)+timedelta(days=3)).replace(hour=10,minute=0,second=0,microsecond=0)
-    return dict(start_at=start.isoformat(),end_at=(start+timedelta(days=1)).isoformat(),items=[dict(type_id=type_id,quantity=1)])
+    return dict(delivery_address="12 Đường Kiểm Thử, Phường Demo, TP. Hồ Chí Minh",start_at=start.isoformat(),end_at=(start+timedelta(days=1)).isoformat(),items=[dict(type_id=type_id,quantity=1)])
+
+
+def test_booking_and_quote_require_at_least_24_hours(stock,equipment,rental,headers):
+    product,_=stock(1)
+    data=body(product)
+    start=datetime.fromisoformat(data['start_at'])
+    short={**data,'end_at':(start+timedelta(hours=23,minutes=30)).isoformat()}
+    quote=equipment.post('/cart/quote',json=short).json()
+    assert not quote['valid'] and '24' in quote['schedule_issue']
+    valid=equipment.post('/cart/quote',json=data).json()
+    assert valid['valid']
+    response=rental.post('/rentals',headers=headers,json={**short,'quote_token':valid['quote_token'],'operation_id':uuid.uuid4().hex})
+    assert response.status_code==422,response.text
 
 
 def test_quote_refreshes_prices_status_and_binds_acceptance(stock,equipment,rental,headers):
@@ -17,7 +30,7 @@ def test_quote_refreshes_prices_status_and_binds_acceptance(stock,equipment,rent
     data=body(t)
     original=equipment.post('/cart/quote',json=data).json()
     assert original['valid'] and original['daily_total']==240000
-    assert original['total']==240000 and 'available' not in original['items'][0]
+    assert original['total']==270000 and original['shipping_fee']==30000 and original['rental_total']==240000 and 'available' not in original['items'][0]
     product=next(p for p in all_rows(equipment, '/admin/types', headers=headers) if p['id']==t)
     update={key:product[key] for key in ('name','category_id','brand','specifications','description','image_url','daily_rate','damaged_rate','lost_rate','active')}
     update['daily_rate']=350000

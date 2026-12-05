@@ -68,6 +68,7 @@ describe('Route authorization',()=>{
    fireEvent.click(screen.getByRole('link',{name:/Giỏ thuê/}));
    expect(await screen.findByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
    expect(screen.getByLabelText('Số lượng Giỏ đã lưu')).toHaveValue(2);
+   fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
@@ -102,6 +103,7 @@ describe('Route authorization',()=>{
    expect(window.location.pathname).toBe('/cart');
    expect(screen.getByLabelText('Số lượng Loa đã chọn')).toHaveValue(2);
    expect(screen.getByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
+   fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
@@ -201,6 +203,7 @@ describe('API and payment display',()=>{
    // Accessibility/autofill can update the DOM value before dispatching input.
    start.value='2027-01-10';fireEvent.input(start);fireEvent.change(screen.getByLabelText('Giờ nhận'),{target:{value:'10:00'}});
    end.value='2027-01-11';fireEvent.input(end);fireEvent.change(screen.getByLabelText('Giờ trả'),{target:{value:'10:00'}});
+   fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });

@@ -7,8 +7,9 @@ const item={type:{id:'speaker',name:'Loa thử',description:'',image_url:'',dail
 
 it('restores cart quantities and dates after reload and isolates drafts by account',async()=>{
  const first=renderHook(()=>useWorkspaceState('user-a'));
- act(()=>{first.result.current.setCart([item]);first.result.current.setRentalWindow({start:'2027-01-10T10:00',end:'2027-01-11T10:00'});});
+ act(()=>{first.result.current.setCart([item]);first.result.current.setRentalWindow({start:'2027-01-10T10:00',end:'2027-01-11T10:00',deliveryAddress:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'});});
  await waitFor(()=>expect(JSON.parse(localStorage.getItem('echo-rent:draft:user-a')!).cart[0].quantity).toBe(2));
+ await waitFor(()=>expect(JSON.parse(localStorage.getItem('echo-rent:draft:user-a')!).rentalWindow.deliveryAddress).toBe('12 Đường Kiểm Thử, TP. Hồ Chí Minh'));
  first.unmount();
  const next=renderHook(({id})=>useWorkspaceState(id),{initialProps:{id:'user-a'}});
  expect(next.result.current.cart).toEqual([item]);

@@ -25,7 +25,7 @@ def wait(rental,headers,response):
     return op
 def book(rental,equipment,headers,items,start=None,end=None):
     s,e=period();s=start or s;e=end or e
-    body=dict(start_at=s.isoformat(),end_at=e.isoformat(),items=items)
+    body=dict(delivery_address="12 Đường Kiểm Thử, Phường Demo, TP. Hồ Chí Minh",start_at=s.isoformat(),end_at=e.isoformat(),items=items)
     quote=equipment.post('/cart/quote',json=body)
     assert quote.status_code==200,quote.text
     assert quote.json()['valid'],quote.text
@@ -64,12 +64,14 @@ def test_handover_and_return_idempotent(rental,equipment,headers,stock):
     b=hand(rental,headers,o)
     wait(rental,headers,rental.post('/admin/rentals/'+o['id']+'/handover',headers=headers,json=b))
     entries=events(headers,o['id']);assert sum(e['amount'] for e in entries)==o['total']
-    assert [e['kind'] for e in entries]==['RENTAL']
+    assert {e['kind'] for e in entries}=={'RENTAL','SHIPPING'}
+    assert sum(e['amount'] for e in entries if e['kind']=='SHIPPING')==30000
+    assert all(e['delivery_address']==o['delivery_address'] for e in entries)
     assert rental.post('/rentals/'+o['id']+'/cancel',headers=headers,json={'operation_id':uid()}).status_code==409
     r,b=returned(rental,headers,o)
     wait(rental,headers,rental.post('/admin/rentals/'+o['id']+'/return',headers=headers,json=b))
     assert r['status']=='RETURNED' and r['overdue_amount']==0 and r['returned_at']
-    assert len(events(headers,o['id']))==1
+    assert len(events(headers,o['id']))==2
 
 def test_final_overdue_and_exact_product_apportionment(rental,equipment,headers,stock):
     t,_=stock(1);t2,_=stock(1);o=book(rental,equipment,headers,[dict(type_id=t,quantity=1),dict(type_id=t2,quantity=1)])
@@ -79,7 +81,7 @@ def test_final_overdue_and_exact_product_apportionment(rental,equipment,headers,
     r,_=returned(rental,headers,o)
     assert r['overdue_amount']==40000 and r['overdue_seconds']>=3*3600
     entries=events(headers,o['id']);assert sum(e['amount'] for e in entries if e['kind']=='OVERDUE')==40000
-    assert sum(e['amount'] for e in entries if e['kind']=='RENTAL')==o['total']
+    assert sum(e['amount'] for e in entries if e['kind']=='RENTAL')==o['rental_total']
     with Session() as db:assert not db.scalar(select(Obligation.id).where(Obligation.order_id==o['id']))
 
 def test_grace_period(rental,equipment,headers,stock):

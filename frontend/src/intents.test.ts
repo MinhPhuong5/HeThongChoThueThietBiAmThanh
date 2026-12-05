@@ -6,6 +6,15 @@ vi.mock('./api',()=>({api:vi.fn(),post:vi.fn(),token:vi.fn()}));
 afterEach(()=>{localStorage.clear();vi.resetAllMocks();});
 const pending={operation_id:'',order_id:'order',kind:'BOOKING',state:'PENDING',step:'START',error:null,result:{}};
 
+it('does not submit another address while the previous booking outcome is unknown',async()=>{
+ vi.mocked(post).mockRejectedValueOnce(new TypeError('Response lost'));
+ vi.mocked(api).mockRejectedValue(new HttpError('Not found',404));
+ const body={start_at:'2027-01-10T03:00:00Z',end_at:'2027-01-11T03:00:00Z',items:[{type_id:'p',quantity:1}],delivery_address:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'};
+ await expect(executeIntent('address-owner','BOOKING','new','/rentals',body)).rejects.toThrow('Response lost');
+ await expect(executeIntent('address-owner','BOOKING','new','/rentals',{...body,delivery_address:'99 Đường Kiểm Thử, TP. Hồ Chí Minh'})).rejects.toThrow('Kiểm tra kết quả');
+ expect(post).toHaveBeenCalledTimes(1);
+});
+
 it('reuses the original ID and exact payload when a committed request loses its response',async()=>{
  vi.mocked(post).mockRejectedValueOnce(new TypeError('Network response lost'));
  await expect(executeIntent('lost-response','BOOKING','new','/rentals',{items:[{type_id:'a',quantity:1}]})).rejects.toThrow('lost');

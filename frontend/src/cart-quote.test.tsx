@@ -5,12 +5,27 @@ import {MemoryRouter,Routes,Route} from 'react-router-dom';
 import {AppContext,type CartItem} from './context';
 import {Cart} from './catalog';
 
-afterEach(()=>{cleanup();vi.unstubAllGlobals();localStorage.clear();sessionStorage.clear();});
-function Harness(){
+afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();localStorage.clear();sessionStorage.clear();});
+it('repairs an expired draft, follows the live clock and moves return when pickup changes',async()=>{
+ let now=Date.parse('2026-12-05T13:04:15+07:00');vi.spyOn(Date,'now').mockImplementation(()=>now);
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>quote(100000)}));
+ const product={id:'product',name:'Loa',description:'',image_url:'',active:true,daily_rate:100000};
+ render(<AppContext.Provider value={{user:null,setUser:()=>{},cart:[{type:product,quantity:1}],setCart:()=>{},rentalWindow:{start:'2026-11-28T20:30',end:'2026-11-30T14:00'}}}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
+ expect(screen.getByLabelText('Ngày nhận')).toHaveValue('2026-12-05');expect(screen.getByLabelText('Giờ nhận')).toHaveValue('14:30');
+ expect(screen.getByLabelText('Ngày trả')).toHaveValue('2026-12-06');expect(screen.getByLabelText('Giờ trả')).toHaveValue('14:30');
+ now=Date.parse('2026-12-05T14:00:01+07:00');fireEvent.focus(window);
+ await waitFor(()=>expect(screen.getByLabelText('Giờ nhận')).toHaveValue('15:30'));
+ expect(screen.getByLabelText('Giờ trả')).toHaveValue('15:30');
+ fireEvent.change(screen.getByLabelText('Ngày nhận'),{target:{value:'2026-12-09'}});
+ await waitFor(()=>expect(screen.getByLabelText('Ngày trả')).toHaveValue('2026-12-10'));
+ expect(screen.getByLabelText('Ngày trả')).toHaveAttribute('min','2026-12-10');
+ expect(screen.getByLabelText('Giờ trả').querySelector('option[value="15:00"]')).toBeDisabled();
+});
+function Harness({address='12 Đường Kiểm Thử, TP. Hồ Chí Minh'}:{address?:string}={}){
  const [cart,setCart]=useState<CartItem[]>([{type:{id:'product',name:'Loa cũ',description:'',image_url:'',active:true,daily_rate:100000},quantity:2}]);
- return <AppContext.Provider value={{user:{id:'quote-customer',name:'Customer',email:'customer@example.test',role:'CUSTOMER'},setUser:()=>{},cart,setCart,rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00'}}}><MemoryRouter initialEntries={['/cart']}><Routes><Route path="/cart" element={<Cart/>}/><Route path="/rentals" element={<p>Đơn đã nhận</p>}/></Routes></MemoryRouter></AppContext.Provider>;
+ return <AppContext.Provider value={{user:{id:'quote-customer',name:'Customer',email:'customer@example.test',role:'CUSTOMER'},setUser:()=>{},cart,setCart,rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00',deliveryAddress:address}}}><MemoryRouter initialEntries={['/cart']}><Routes><Route path="/cart" element={<Cart/>}/><Route path="/rentals" element={<p>Đơn đã nhận</p>}/></Routes></MemoryRouter></AppContext.Provider>;
 }
-function quote(price:number,valid=true){return {items:[{type_id:'product',name:'Loa hiện tại',image_url:'',daily_rate:price,active:true,quantity:2,rentable:valid,issue:valid?null:'Danh mục đã ngừng hoạt động.'}],valid,quote_token:valid?'signed-'+price:null,daily_total:price*2,total:price*2,rental_days:1};}
+function quote(price:number,valid=true){return {items:[{type_id:'product',name:'Loa hiện tại',image_url:'',daily_rate:price,active:true,quantity:2,rentable:valid,issue:valid?null:'Danh mục đã ngừng hoạt động.'}],valid,quote_token:valid?'signed-'+price:null,daily_total:price*2,rental_total:price*2,shipping_fee:30000,total:price*2+30000,rental_days:1};}
 
 it('requires explicit acceptance for stale prices and rechecks immediately before creating the order',async()=>{
  let currentPrice=200000;
@@ -29,6 +44,8 @@ it('requires explicit acceptance for stale prices and rechecks immediately befor
  expect(await screen.findByText('Đơn đã nhận')).toBeInTheDocument();
  const request=fetcher.mock.calls.find(([url])=>url==='/api/rental/rentals')!;
  const payload=JSON.parse(request[1].body);
+ expect(payload.delivery_address).toBe('12 Đường Kiểm Thử, TP. Hồ Chí Minh');
+ expect(payload).not.toHaveProperty('shipping_fee');
  expect(payload.quote_token).toBe('signed-300000');
  expect(payload.start_at).toBe('2027-01-10T03:00:00.000Z');
 });
@@ -56,4 +73,14 @@ it('ignores a quote response after the cart was unmounted',async()=>{
  const view=render(<AppContext.Provider value={{user:{id:'old-owner',name:'Old',email:'old@example.test',role:'CUSTOMER'},setUser:()=>{},cart:[{type:{id:'product',name:'Old',description:'',image_url:'',active:true,daily_rate:100000},quantity:2}],setCart,rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00'}}}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
  view.unmount();finish({ok:true,json:async()=>quote(200000)});
  await new Promise(resolve=>setTimeout(resolve,0));expect(setCart).not.toHaveBeenCalled();
+});
+
+it('requires a full delivery address and shows exactly one flat shipping charge',async()=>{
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>quote(100000)}));render(<Harness address=""/>);
+ await screen.findByText('30.000 ₫');expect(screen.getByText('230.000 ₫')).toBeInTheDocument();
+ expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeDisabled();
+ fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'     '}});expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeDisabled();
+ fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
+ expect(screen.getAllByText('30.000 ₫')).toHaveLength(1);
 });

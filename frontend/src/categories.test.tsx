@@ -62,23 +62,24 @@ it('checks availability in the rental cart and prevents booking unavailable quan
  expect(await screen.findByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
 });
 
-it('requires correcting old unsupported minutes without showing a warning by the booking button',async()=>{
+it('repairs unsupported old draft times without showing a warning by the booking button',async()=>{
  vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string,options:RequestInit)=>({ok:true,json:async()=>url.endsWith('/cart/quote')?quoteFixture(options):{available:4}})));
  const product={id:'item',name:'Sản phẩm thử',description:'',image_url:'',daily_rate:120000,active:true};
  render(<AppContext.Provider value={{user:null,setUser:vi.fn(),cart:[{type:product,quantity:1}],setCart:vi.fn(),rentalWindow:{start:'2027-01-10T15:34',end:'2027-01-11T10:00'}}}><MemoryRouter><Cart/></MemoryRouter></AppContext.Provider>);
- expect(screen.getByLabelText('Giờ nhận')).toHaveValue('');
+ expect((screen.getByLabelText('Giờ nhận') as HTMLSelectElement).value).toMatch(/:(00|30)$/);
  expect(await screen.findByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
  fireEvent.change(screen.getByLabelText('Giờ nhận'),{target:{value:'16:00'}});
- await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
+ fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
+   await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
  expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
 });
 
-it('shows remaining quantities only in the product catalogue for the saved rental interval',async()=>{
- const product={id:'item',name:'Sản phẩm thử',description:'',image_url:'',daily_rate:120000,active:true};
- vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.includes('/availability?')?{available:3}:url.endsWith('/categories')?[category]:[product]})));
+it('shows physical stock in the catalogue regardless of the saved rental interval',async()=>{
+ const product={id:'item',stock_count:3,name:'Sản phẩm thử',description:'',image_url:'',daily_rate:120000,active:true};
+ vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[category]:[product]})));
  render(<AppContext.Provider value={{user:null,setUser:vi.fn(),cart:[],setCart:vi.fn(),rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00'}}}><MemoryRouter><Catalog/></MemoryRouter></AppContext.Provider>);
- expect(await screen.findByText('Còn 3 thiết bị theo lịch đã chọn')).toBeInTheDocument();
+ expect(await screen.findByText('Còn 3 sản phẩm')).toBeInTheDocument();
  expect(screen.queryByLabelText('Ngày nhận')).not.toBeInTheDocument();
 });
 
@@ -91,4 +92,13 @@ it('uses category IDs from the API when editing a product and preserves its spec
  fireEvent.change(screen.getByLabelText('Danh mục sản phẩm'),{target:{value:'another'}});
  fireEvent.click(screen.getByRole('button',{name:'Lưu loại thiết bị'}));
  await waitFor(()=>expect(fetcher.mock.calls.some(([url,options])=>url==='/api/equipment/admin/types/item'&&options.method==='PUT'&&JSON.parse(options.body as string).category_id==='another'&&JSON.parse(options.body as string).specifications.Kênh==='2')).toBe(true));
+});
+
+
+it('shows zero and positive physical stock without requesting calendar availability',async()=>{
+ const products=[{id:'first',stock_count:0,name:'Loa một',description:'',image_url:'',daily_rate:120000,active:true},{id:'second',stock_count:3,name:'Loa hai',description:'',image_url:'',daily_rate:100000,active:true}];
+ const fetcher=vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[category]:products}));vi.stubGlobal('fetch',fetcher);
+ render(<AppContext.Provider value={{user:null,setUser:vi.fn(),cart:[],setCart:vi.fn(),rentalWindow:{start:'invalid',end:'invalid'}}}><MemoryRouter><Catalog/></MemoryRouter></AppContext.Provider>);
+ expect(await screen.findByText('Còn 0 sản phẩm')).toBeInTheDocument();expect(screen.getByText('Còn 3 sản phẩm')).toBeInTheDocument();
+ expect(fetcher.mock.calls.some(([url])=>url.includes('/availability'))).toBe(false);
 });

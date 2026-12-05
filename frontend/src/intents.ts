@@ -13,7 +13,7 @@ function canonical(value:unknown):string{
 }
 export function sameBusinessPayload(kind:string,left:Record<string,unknown>,right:Record<string,unknown>){
  if(kind!=='BOOKING')return canonical(left)===canonical(right);
- const terms=(body:Record<string,unknown>)=>({start_at:body.start_at,end_at:body.end_at,items:[...((body.items||[]) as {type_id:string;quantity:number}[])].sort((a,b)=>a.type_id.localeCompare(b.type_id))});
+ const terms=(body:Record<string,unknown>)=>({delivery_address:String(body.delivery_address||'').trim(),start_at:body.start_at,end_at:body.end_at,items:[...((body.items||[]) as {type_id:string;quantity:number}[])].sort((a,b)=>a.type_id.localeCompare(b.type_id))});
  return canonical(terms(left))===canonical(terms(right));
 }
 export function listIntents(owner:string){

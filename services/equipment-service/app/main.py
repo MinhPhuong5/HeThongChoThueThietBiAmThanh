@@ -72,6 +72,15 @@ def public_type(t):
     return {k: getattr(t, k) for k in ('id', 'name', 'category_id', 'brand', 'specifications', 'description', 'image_url', 'daily_rate', 'active')}
 
 
+def catalog_stock(session, products):
+    # Physical rentable stock, independent of any customer's draft rental dates.
+    ids=[t.id for t in products]
+    counts=dict(session.execute(select(Unit.type_id,func.count(Unit.id)).where(
+        Unit.type_id.in_(ids),Unit.active,Unit.condition=='NORMAL',Unit.custody_order.is_(None)
+    ).group_by(Unit.type_id)).all()) if ids else {}
+    return [{**public_type(t),'stock_count':counts.get(t.id,0)} for t in products]
+
+
 def product_query(category_id, q, public=True):
     query = select(EquipmentType)
     if public:
@@ -87,7 +96,7 @@ def product_query(category_id, q, public=True):
 @app.get('/catalog')
 def catalog(category_id:str|None=None,q:str=Query(default='',max_length=150),search:str=Query(default='',max_length=150),page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),sort_by:str='name',sort_order:str='asc',session=Depends(db)):
     query=sorted_query(product_query(category_id,search or q),{'name':EquipmentType.name,'daily_rate':EquipmentType.daily_rate,'brand':EquipmentType.brand},sort_by,sort_order,EquipmentType.id)
-    return paginate(session,query,page,page_size,lambda row:public_type(row[0]))
+    return paginate(session,query,page,page_size,batch=lambda rows:catalog_stock(session,[row[0] for row in rows]))
 
 
 @app.get('/catalog/{type_id}')
@@ -95,7 +104,7 @@ def type_detail(type_id: str, session=Depends(db)):
     t = session.scalar(product_query(None, '').where(EquipmentType.id == type_id))
     if not t:
         raise HTTPException(404, 'Không tìm thấy loại thiết bị')
-    return public_type(t)
+    return catalog_stock(session,[t])[0]
 
 
 @app.get('/admin/types', dependencies=[Depends(admin)])

@@ -4,7 +4,7 @@
 
 ```mermaid
 sequenceDiagram
- Customer->>Rental: Đặt thuê + quote + operation_id
+ Customer->>Rental: Đặt thuê + địa chỉ + quote + operation_id
  Rental->>Rental: RESERVING + Saga/outbox
  Rental->>Equipment: POST /internal/reservations
  Equipment->>Equipment: Khóa unit, kiểm lịch, CONFIRMED (không TTL)
@@ -15,7 +15,7 @@ sequenceDiagram
  Rental->>Rental: CANCELLED
 ```
 
-Không ghi doanh thu khi đặt/hủy. Không phí hủy/hoàn tiền. Giữ thời gian cửa hàng 08:00–21:30, phút 00/30, đặt trước ít nhất 60 phút, chu kỳ giá 24 giờ làm tròn lên, giá chốt khi đặt.
+Không ghi doanh thu khi đặt/hủy. Không phí hủy/hoàn tiền. Giữ thời gian cửa hàng 08:00–21:30, phút 00/30, đặt trước ít nhất 60 phút, thuê tối thiểu 24 giờ, chu kỳ giá 24 giờ làm tròn lên, giá chốt khi đặt.
 
 ## Bàn giao và ghi doanh thu
 
@@ -27,7 +27,7 @@ sequenceDiagram
  Equipment-->>Rental: Kết quả bền vững + actual_at
  Rental->>Rental: Commit HANDED_OVER + biên bản + revenue obligation
  Rental-->>Admin: Bàn giao hoàn tất
- Rental->>Revenue: HANDOVER event / RENTAL lines
+ Rental->>Revenue: HANDOVER event / RENTAL + SHIPPING lines
  Revenue->>Revenue: Chống trùng + commit fact
  Revenue-->>Rental: Accepted (replay trả cùng kết quả)
 ```
@@ -66,3 +66,15 @@ Nếu Revenue tắt: bàn giao/trả vẫn hoàn tất, nghĩa vụ còn PENDING
 9. ADMIN lọc ngày/tháng/quý/năm, danh mục, top số thiết bị thuê/doanh thu và xuất Excel.
 
 Time travel và tài khoản giả chỉ được dùng trong Compose test có TEST_MODE. Không đổi ngày đơn thật để demo. Thanh toán trực tiếp bên ngoài; hệ thống không xác nhận tiền thực thu.
+
+## Giao hàng cố định và địa chỉ
+
+Đơn mới bắt buộc có địa chỉ giao hàng đầy đủ. Phí giao hàng 30.000 đ/đơn, không miễn phí và không tăng theo ngày thuê hoặc số lượng. Tổng khi đặt = tiền thuê + phí giao hàng. Phí được chốt vào đơn ở backend và ghi nhận một lần cùng tiền thuê khi bàn giao; hủy trước bàn giao không tạo doanh thu. Nhận trả không tính lại phí ship. Phí quá hạn chỉ dựa trên tiền thuê mỗi ngày, không bao gồm ship.
+
+Địa chỉ hiển thị cho chủ đơn và admin, có trong dữ liệu doanh thu/Excel. Phân bổ phí giao hàng trong báo cáo theo tỷ trọng sản phẩm giúp lọc danh mục đúng tổng, không tăng số lượt thuê và không trộn ship vào top doanh thu cho thuê. Dữ liệu lịch sử trước migration giữ nguyên (địa chỉ null/phí 0); không tự sửa phí của đơn cũ.
+
+Menu admin ưu tiên Tổng quan, đơn thuê, khách hàng, danh mục, thiết bị/bảng giá, lịch thuê và doanh thu. Thao tác hệ thống và Sức khỏe hệ thống nằm cuối, ngăn cách bằng đường kẻ.
+
+Lịch giỏ thuê tự sửa bản nháp hết hạn theo giờ Việt Nam: lấy hiện tại + 60 phút rồi làm tròn lên mốc 00/30 trong 08:00–21:30. Hết giờ nhận trong ngày thì chuyển 08:00 ngày sau. Ngày/giờ trước giới hạn bị vô hiệu hóa. Giờ trả tối thiểu bằng giờ nhận + 24 tiếng; đổi giờ nhận sẽ đẩy giờ trả nếu cần. Giỏ cập nhật giới hạn mỗi 15 giây và khi quay lại cửa sổ; khoảng tương lai còn hợp lệ và địa chỉ vẫn được giữ. Backend kiểm lại lead time và tối thiểu 24 giờ khi báo giá/đặt đơn.
+
+Danh mục hiển thị stock_count: số unit đang hoạt động, NORMAL và chưa bàn giao cho khách (custody_order rỗng). Không dùng lịch trong giỏ hay availability theo khoảng ngày để hiển thị tồn kho. Đơn đặt trước trong tương lai không làm giảm tồn vật lý; khi đặt thuê vẫn phải kiểm tra lịch/cấp phát để tránh trùng thiết bị.

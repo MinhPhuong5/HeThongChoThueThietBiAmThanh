@@ -55,10 +55,12 @@ def build_plan(start,end,products,categories,project):
             weights=[p['daily_rate']*q for p,q in zip(selected,quantities)]
             def line(p,kind,amount,quantity=0):
                 return dict(kind=kind,product_id=p['id'],product_name=p['name'],category_id=p['category_id'],category_name=categories[p['category_id']],daily_rate=p['daily_rate'],quantity=quantity,amount=amount)
+            address=f'{number%90+1} Đường Kiểm Thử, Phường Demo {number%5+1}, TP. Hồ Chí Minh'
             def event(stage,at,lines):
-                return dict(source_id=f'{order_id}-{stage}',order_id=order_id,customer_id=f'DEMO-CUSTOMER-{number%12+1:02d}',stage=stage,occurred_at=at.isoformat(),total=sum(l['amount'] for l in lines),lines=lines)
+                return dict(delivery_address=address,shipping_fee=30000 if stage=='HANDOVER' else 0,source_id=f'{order_id}-{stage}',order_id=order_id,customer_id=f'DEMO-CUSTOMER-{number%12+1:02d}',stage=stage,occurred_at=at.isoformat(),total=sum(l['amount'] for l in lines),lines=lines)
             rental=[line(p,'RENTAL',w*duration,q) for p,w,q in zip(selected,weights,quantities)]
-            events.append(event('HANDOVER',handover,rental))
+            shipping=[line(p,'SHIPPING',amount) for p,amount in zip(selected,allocate(30000,weights)) if amount]
+            events.append(event('HANDOVER',handover,[*rental,*shipping]))
             late_hours=3+number%3 if number%4==0 else 0
             returned=handover+timedelta(days=duration,hours=late_hours)
             if returned<=limit:
@@ -68,8 +70,8 @@ def build_plan(start,end,products,categories,project):
                     product=selected[0];rate='lost_rate' if number%18==0 else 'damaged_rate'
                     if product[rate]:charges.append(line(product,'COMPENSATION',product[rate]))
                 events.append(event('RETURN',returned,charges))
-    totals={kind:sum(l['amount'] for e in events for l in e['lines'] if l['kind']==kind) for kind in ('RENTAL','OVERDUE','COMPENSATION')}
-    return dict(version=1,project=project,start=start.isoformat(),end=end.isoformat(),prefix=prefix,orders=sequence,events=events,expected=totals)
+    totals={kind:sum(l['amount'] for e in events for l in e['lines'] if l['kind']==kind) for kind in ('RENTAL','OVERDUE','COMPENSATION','SHIPPING')}
+    return dict(version=2,project=project,start=start.isoformat(),end=end.isoformat(),prefix=prefix,orders=sequence,events=events,expected=totals)
 
 def deliver(compose,events):
     code="""import json,sys,httpx;from common.runtime import settings

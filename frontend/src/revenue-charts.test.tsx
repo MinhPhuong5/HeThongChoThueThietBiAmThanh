@@ -32,6 +32,6 @@ it('keeps exact composition amounts and displays a neutral ring with no data',()
  expect(arcs[1].getAttribute('stroke-dashoffset')).toBe('-80');
  rerender(<RevenueComposition amounts={{rental:0,overdue:0,compensation:0,total:0}}/>);
  expect(container.innerHTML).not.toMatch(/NaN|Infinity/);
- expect(screen.getAllByText('0%')).toHaveLength(3);
+ expect(screen.getAllByText('0%')).toHaveLength(4);
 });
 

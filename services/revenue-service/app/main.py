@@ -102,7 +102,7 @@ def report(session,terms,grain):
         key=p['product_id'];r=ranking.setdefault(key,{**p,**{k:0 for k in ('quantity','rental','overdue','compensation','shipping','rental_revenue','total')}})
         if r['category_id']!=p['category_id']:r['category_id']='';r['category_name']='Nhiều danh mục'
         for k in ('quantity','rental','overdue','compensation','shipping','rental_revenue','total'):r[k]+=p[k]
-    return dict(summary=summary,periods=periods,products=products,categories=categories,top_quantity=sorted(ranking.values(),key=lambda p:(-p['quantity'],p['product_id']))[:10],top_revenue=sorted(ranking.values(),key=lambda p:(-p['rental_revenue'],p['product_id']))[:10],timezone='Asia/Ho_Chi_Minh',grain=grain)
+    return dict(summary=summary,periods=periods,products=products,categories=categories,top_quantity=sorted((p for p in ranking.values() if p['quantity']>0),key=lambda p:(-p['quantity'],p['product_id']))[:10],top_revenue=sorted((p for p in ranking.values() if p['rental_revenue']>0),key=lambda p:(-p['rental_revenue'],p['product_id']))[:10],timezone='Asia/Ho_Chi_Minh',grain=grain)
 
 @app.get('/admin/report',dependencies=[Depends(admin)])
 def overview(grain:Literal['day','month','quarter','year']='day',terms=Depends(filters),session=Depends(db)):

@@ -61,3 +61,22 @@ def test_availability_counts_effective_holds_without_expiration_writes(session):
     assert availability(u.type_id,r.end_at,r.end_at+timedelta(days=1),session)['available']==1, 'Half-open intervals remain adjacent'
     u.condition='DAMAGED';session.flush()
     assert availability(u.type_id,r.end_at,r.end_at+timedelta(days=1),session)['available']==0
+
+
+def test_catalog_physical_stock_is_independent_of_draft_or_future_reservations(session):
+    from app.main import catalog_stock
+    _,unit,_=setup(session)
+    product=session.get(EquipmentType,unit.type_id)
+    def stock():
+        session.flush()
+        return catalog_stock(session,[product])[0]['stock_count']
+    assert stock()==1  # A future booking does not change physical stock today.
+    unit.custody_order=str(uuid.uuid4())
+    assert stock()==0
+    unit.custody_order=None
+    assert stock()==1
+    for condition in ('DAMAGED','LOST','MAINTENANCE'):
+        unit.condition=condition
+        assert stock()==0
+    unit.condition='NORMAL';unit.active=False
+    assert stock()==0
