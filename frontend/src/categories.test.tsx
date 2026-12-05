@@ -4,11 +4,34 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {Categories} from './categories';
 import {Catalog,Cart} from './catalog';
-import {AppContext} from './context';
+import {AppContext,type CartItem} from './context';
 import {Inventory} from './admin';
+import {useState} from 'react';
 
 afterEach(()=>{cleanup();vi.unstubAllGlobals();localStorage.clear();sessionStorage.clear();});
 const category={id:'cat-id',code:'TEST',name:'Danh mục thử',description:'',status:'ACTIVE',product_count:3,created_at:'',updated_at:''};
+
+it('rejects excessive detail quantities until corrected and counts existing cart items',async()=>{
+ const product={id:'item',stock_count:2,name:'Loa giới hạn',description:'',image_url:'',daily_rate:120000,active:true};
+ vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[category]:[product]})));
+ function Harness(){const [cart,setCart]=useState<CartItem[]>([{type:product,quantity:1}]);return <AppContext.Provider value={{user:null,setUser:vi.fn(),cart,setCart}}><MemoryRouter><Catalog/><output aria-label="Trong giỏ">{cart[0].quantity}</output></MemoryRouter></AppContext.Provider>;}
+ render(<Harness/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Chi tiết Loa giới hạn'}));
+ expect(screen.getByLabelText('Số lượng')).toHaveAttribute('max','1');
+ fireEvent.change(screen.getByLabelText('Số lượng'),{target:{value:'6'}});
+ expect(screen.getByLabelText('Số lượng')).toHaveValue(6);
+ expect(screen.getByRole('alert')).toHaveTextContent('Số lượng không được lớn hơn 1 sản phẩm.');
+ expect(screen.getByRole('button',{name:'Thêm vào giỏ thuê'})).toBeDisabled();
+ expect(screen.getByLabelText('Trong giỏ')).toHaveTextContent('1');
+ fireEvent.change(screen.getByLabelText('Số lượng'),{target:{value:'1'}});
+ expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button',{name:'Thêm vào giỏ thuê'}));
+ expect(screen.getByLabelText('Trong giỏ')).toHaveTextContent('2');
+ expect(screen.getByRole('button',{name:'Thêm Loa giới hạn vào giỏ'})).toBeDisabled();
+ fireEvent.click(screen.getByRole('button',{name:'Chi tiết Loa giới hạn'}));
+ expect(screen.getByLabelText('Số lượng')).toBeDisabled();
+ expect(screen.getByRole('button',{name:'Thêm vào giỏ thuê'})).toBeDisabled();
+});
 
 it('shows server counts, searches and sends category activation updates through the gateway',async()=>{
  const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>[category]});vi.stubGlobal('fetch',fetcher);
@@ -33,7 +56,7 @@ it('keeps the category form open and displays duplicate code validation from the
 });
 
 it('keeps date selection out of the catalogue and allows choosing product quantity',async()=>{
- const product={id:'item',category_id:'cat-id',name:'Sản phẩm thử',description:'Mô tả',brand:'Demo',specifications:{Kênh:'2'},image_url:'/demo/test.svg',daily_rate:120000,active:true};
+ const product={id:'item',stock_count:3,category_id:'cat-id',name:'Sản phẩm thử',description:'Mô tả',brand:'Demo',specifications:{Kênh:'2'},image_url:'/demo/test.svg',daily_rate:120000,active:true};
  const fetcher=vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[category]:[product]}));
  vi.stubGlobal('fetch',fetcher);
  const setCart=vi.fn();

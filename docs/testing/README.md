@@ -41,7 +41,7 @@ Số liệu đạt thực tế và giới hạn chưa kiểm chứng xem KE_HOAC
 
 ## Danh mục sản phẩm thật và dữ liệu báo cáo hiện tại
 
-Bộ mẫu cũ đã được thay theo yêu cầu ngày 04/12/2026. Có 80 sản phẩm thật thuộc 8 danh mục kinh doanh, mỗi danh mục 10 mẫu; 80 ảnh web lưu trong kho ảnh hệ thống, 3 unit mỗi mẫu (240 unit). Tên, model và ảnh cùng một sản phẩm nguồn. Giá thuê 30.000–290.000 đ/24 giờ là giá tạm, có thể sửa ở Thiết bị & bảng giá. Không lấy giá bán trên web làm giá thuê.
+Bộ mẫu cũ đã được thay theo yêu cầu ngày 04/12/2026. Có 80 sản phẩm thật thuộc 8 danh mục kinh doanh, mỗi danh mục 10 mẫu; 80 ảnh web lưu trong kho ảnh hệ thống, Số lượng kho đã điều chỉnh ngày 05/12/2026: 354 unit đang hoạt động; loa/micro/phụ kiện 5–10 chiếc/mẫu, nhóm còn lại 2–4 chiếc/mẫu, riêng ba mẫu có 1 chiếc để thử hết hàng. Tên, model và ảnh cùng một sản phẩm nguồn. Giá thuê 30.000–290.000 đ/24 giờ là giá tạm, có thể sửa ở Thiết bị & bảng giá. Không lấy giá bán trên web làm giá thuê.
 
 Danh sách đối chiếu nguồn trang sản phẩm, trang danh mục, URL ảnh gốc, SHA-256, ảnh đã lưu và giá tạm nằm trong `infrastructure/data/web-products-20261204.json`. Ảnh được lấy từ các trang công khai của Thomann, không dùng ảnh AI. UI hiển thị toàn bộ ảnh bằng object-fit: contain để không cắt thiết bị.
 
@@ -66,3 +66,9 @@ Bộ báo cáo mẫu trước đã được thay bằng bộ có địa chỉ ch
 Để thử luồng thật: CUSTOMER thêm sản phẩm vào giỏ, chọn lịch, nhập địa chỉ (10–500 ký tự), kiểm tra tiền thuê + 30.000 đ rồi xác nhận. Tải lại giỏ trước khi đặt phải giữ địa chỉ theo tài khoản; user khác không dùng chung bản nháp. Thiếu địa chỉ hoặc cố gửi shipping_fee=0 qua API bị từ chối. ADMIN xem địa chỉ/phí trong Quản lý đơn thuê, bàn giao khi đến giờ; Revenue ghi ship một lần. Nhận trả và retry không tạo thêm phí giao hàng.
 
 Các ca này nằm trong tests/integration/test_delivery.py, test_offline_revenue.py, frontend/src/cart-quote.test.tsx, intents.test.ts và browser offline-revenue.spec.ts.
+
+## Mô tả thiết bị (05/12/2026)
+
+80 sản phẩm hiện hành có mô tả tiếng Việt 73–87 từ/model, tham khảo trang thông tin thực tế tương ứng. Nội dung và URL đối chiếu lưu ở infrastructure/data/product-descriptions-20261205.json. Nội dung lưu trong equipment_types.description hiện có, không tạo cột hay service mới, không tự nhập lại khi khởi động.
+
+CUSTOMER mở chi tiết sản phẩm để xem phần Mô tả sản phẩm dưới giá thuê, trước thông số. ADMIN vào Thiết bị & bảng giá, Chỉnh sửa, ô Mô tả để cập nhật; form Thêm loại thiết bị cũng có ô này. API hiện hành hỗ trợ chuỗi tối đa 5000 ký tự. Chỉ sửa description trong đợt bổ sung; ảnh, giá, trạng thái, thông số, kho và dữ liệu nghiệp vụ giữ nguyên.

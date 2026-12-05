@@ -1,0 +1,646 @@
+{
+  "language": "vi",
+  "scope": "Existing products; descriptions only",
+  "products": [
+    {
+      "product_id": "0b6aff18-a041-4765-8997-b8d0958a0676",
+      "name": "Behringer Xenyx X2222USB",
+      "description": "Behringer Xenyx X2222USB là bàn trộn analog dùng để gom tiếng micro, nhạc cụ và nguồn nhạc trong cùng hệ thống. Thiết bị có tám ngõ micro, EQ, compressor trên kênh micro, hiệu ứng tích hợp và kết nối USB. Phù hợp thuê cho hội nghị nhiều người phát biểu, ban nhạc hoặc sự kiện có nhiều nguồn âm. Cần kết hợp loa hoặc bộ khuếch đại phù hợp để phát âm thanh.",
+      "word_count": 73,
+      "source_url": "https://www.thomann.de/de/behringer_xenyx_x2222_usb.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "534cab33-b6d6-4494-a7ff-68cfd24acd3a",
+      "name": "Behringer Xenyx X1204 USB",
+      "description": "Behringer Xenyx X1204 USB giúp trộn tiếng nói, giọng hát và nhạc nền cho một hệ thống âm thanh nhỏ. Bốn ngõ micro có EQ, compressor và nguồn phantom; bộ hiệu ứng tích hợp hỗ trợ xử lý giọng, còn USB kết nối với máy tính. Thiết bị phù hợp thuê cho hội họp, biểu diễn acoustic hoặc buổi ghi âm đơn giản. Đây là bàn trộn, cần phối hợp với hệ thống loa để sử dụng.",
+      "word_count": 77,
+      "source_url": "https://www.thomann.de/de/behringer_xenyx_x1204_usb.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "38b8020b-f032-47dd-8f7c-c2d0cb8048a1",
+      "name": "the t.mix xmix 1202 FX USB",
+      "description": "the t.mix xmix 1202 FX USB là bàn trộn dùng khi cần kết nối nhiều micro cùng nguồn nhạc stereo. Thiết bị có sáu ngõ micro XLR, EQ ba dải, bộ hiệu ứng và giao tiếp USB stereo cho tín hiệu tổng. Phù hợp thuê cho nhóm nhạc nhỏ, hội thảo hoặc chương trình văn nghệ. Khi chuẩn bị, nên xác định số micro và đường loa cần dùng để bố trí dây kết nối phù hợp.",
+      "word_count": 77,
+      "source_url": "https://www.thomann.de/de/the_t.mix_xmix_1202_fx_usb.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "0dd90f61-315e-4bf6-be88-af5456607fa0",
+      "name": "SSL Big SiX",
+      "description": "SSL Big SiX là bàn trộn analog thiên về thu âm và phối trộn, có tiền khuếch đại SuperAnalogue, EQ và xử lý nén tín hiệu. Giao tiếp USB nhiều kênh giúp kết nối với máy tính, trong khi phần kiểm âm hỗ trợ theo dõi bản thu. Phù hợp thuê cho buổi thu ban nhạc, sản xuất âm nhạc hoặc phiên trộn cần thao tác trực tiếp. Nên chuẩn bị phần mềm thu và hệ thống kiểm âm tương thích.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/ssl_big_six.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "5b99c31d-7cb8-4029-bb1a-e21cbfaae072",
+      "name": "Yamaha MG20 XU",
+      "description": "Yamaha MG20 XU là bàn trộn dùng cho hệ thống có nhiều micro và nhạc cụ. Thiết bị cung cấp EQ, compressor trên một số kênh, hiệu ứng SPX, các đường gửi AUX và kết nối USB. Phù hợp thuê cho hội nghị, sân khấu hoặc ban nhạc cần nhiều nguồn tín hiệu. Người vận hành có thể cân chỉnh từng nguồn và chia tín hiệu cho loa chính, loa kiểm âm theo cách bố trí chương trình.",
+      "word_count": 78,
+      "source_url": "https://www.thomannmusic.com/yamaha_mg20_xu.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "5ce1d11b-07f7-4fd2-a0cd-38a9c917b84d",
+      "name": "Dynacord CMS1000-3",
+      "description": "Dynacord CMS1000-3 là bàn trộn kết hợp các ngõ micro, nguồn stereo và bộ hiệu ứng kép trong một thiết bị. EQ và nhiều đường AUX hỗ trợ cân chỉnh tín hiệu, bố trí kiểm âm; giao tiếp USB phục vụ phát hoặc ghi âm với máy tính. Phù hợp thuê cho chương trình biểu diễn, hội nghị hoặc nhóm nhạc cần điều khiển tập trung. Cần phối ghép với loa và thiết bị khuếch đại phù hợp.",
+      "word_count": 78,
+      "source_url": "https://www.thomannmusic.com/dynacord_cms10003.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "d3a718ad-312b-44b4-a402-8ba7568390bf",
+      "name": "the t.mix xmix 802 USB",
+      "description": "the t.mix xmix 802 USB là bàn trộn cho các buổi sử dụng ít nguồn âm, với bốn ngõ micro và các ngõ stereo. EQ ba dải, đường AUX, ngõ tai nghe và cổng USB hỗ trợ trộn, theo dõi tín hiệu. Phù hợp thuê cho họp nhóm, lớp học hoặc biểu diễn acoustic nhỏ. Có thể kết nối micro và nguồn nhạc về bàn trộn trước khi đưa tín hiệu sang hệ thống loa.",
+      "word_count": 75,
+      "source_url": "https://www.thomannmusic.com/the_t.mix_xmix_802_usb.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "2edb4ae1-4441-4560-8586-374611385ef6",
+      "name": "Mackie ProFX16v3",
+      "description": "Mackie ProFX16v3 là bàn trộn phục vụ biểu diễn và thu âm với nhiều nguồn micro, nhạc cụ và nhạc nền. Thiết bị có EQ, compressor một nút trên một số kênh, hiệu ứng GigFX và giao tiếp USB. Các đường AUX và nhóm tín hiệu hỗ trợ bố trí hệ thống linh hoạt. Phù hợp thuê cho ban nhạc, hội nghị hoặc sự kiện có người vận hành âm thanh và cần kiểm soát riêng từng nguồn.",
+      "word_count": 78,
+      "source_url": "https://www.thomannmusic.com/mackie_profx16v3.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "e768088c-8d78-46b8-ac7c-8438cb847cff",
+      "name": "Soundcraft Notepad-12FX",
+      "description": "Soundcraft Notepad-12FX là bàn trộn nhỏ gọn có ngõ micro, nguồn stereo và hiệu ứng Lexicon. Kết nối USB hỗ trợ ghi và phát âm thanh với máy tính, còn EQ trên kênh micro giúp chỉnh giọng nói hoặc nhạc cụ. Phù hợp thuê cho buổi trò chuyện, biểu diễn acoustic hoặc ghi âm nhóm nhỏ. Nên kiểm tra số nguồn cần kết nối và chuẩn bị dây USB, dây âm thanh phù hợp trước khi sử dụng.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/soundcraft_notepad_12fx.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "8abbfd24-caf3-48a6-b8fb-8768e3469a9e",
+      "name": "Tascam Model 2400",
+      "description": "Tascam Model 2400 kết hợp bàn trộn analog, máy ghi nhiều track trên thẻ nhớ và giao tiếp âm thanh USB. Thiết bị có nhiều ngõ micro, EQ, compressor, hiệu ứng cùng các đường gửi phục vụ kiểm âm. Phù hợp thuê cho buổi thu ban nhạc hoặc biểu diễn cần lưu riêng các nguồn để xử lý sau. Nên chuẩn bị thẻ nhớ tương thích và thống nhất cách chia kênh trước buổi diễn hoặc ghi âm.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/tascam_model_2400.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "5dc89f32-4847-4181-869c-49f82fec695e",
+      "name": "Bose S1 Pro Plus",
+      "description": "Bose S1 Pro Plus là loa liền công suất có pin, dùng cho phát nhạc, tiếng nói hoặc làm loa kiểm âm cá nhân. Bàn trộn ba kênh tích hợp hỗ trợ EQ, reverb và phát nhạc Bluetooth. Phù hợp thuê cho biểu diễn acoustic, thuyết trình hoặc hoạt động cần di chuyển gọn nhẹ. Nên xác nhận số micro và nguồn nhạc cần kết nối; khả năng dùng pin phụ thuộc mức âm lượng và điều kiện vận hành.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/bose_s1_pro_566835.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "db0cd23b-5b80-471a-b4ee-1cadf4715d01",
+      "name": "EV Everse 8",
+      "description": "EV Everse 8 là loa liền công suất dùng pin, có bàn trộn số tích hợp và kết nối Bluetooth. Người vận hành có thể điều chỉnh âm thanh qua ứng dụng QuickSmart Mobile, kết nối micro và nguồn nhạc trực tiếp. Phù hợp thuê cho diễn thuyết, acoustic hoặc sự kiện lưu động. Cần chọn vị trí đặt loa phù hợp với khu vực nghe và kiểm tra mức pin trước chương trình, nhất là khi không có nguồn điện gần đó.",
+      "word_count": 83,
+      "source_url": "https://www.thomann.de/de/ev_everse_8.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "131dc689-a351-4658-ba64-863479e609b8",
+      "name": "the box MA120 MKII",
+      "description": "the box MA120 MKII là loa kiểm âm sân khấu liền công suất, có ngõ micro, ngõ line và EQ ba dải. Kiểu thùng cho phép đặt nghiêng để hướng âm thanh về phía người biểu diễn. Phù hợp thuê cho ca sĩ, nhạc công hoặc người dẫn chương trình cần nghe rõ tín hiệu tại vị trí đứng. Cần cân chỉnh mức loa và hướng micro để giảm nguy cơ hú khi sử dụng trên sân khấu.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/the_box_ma120_mk_ii.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "380549b3-61ed-41e5-8a41-af17e7541bf7",
+      "name": "EV ZLX 12P G2",
+      "description": "EV ZLX 12P G2 là loa liền công suất có bàn trộn số tích hợp, hiệu ứng và Bluetooth. Bộ xử lý QuickSmart DSP hỗ trợ EQ, nén tín hiệu và kiểm soát phản hồi âm; ứng dụng di động giúp điều chỉnh thiết bị. Phù hợp thuê cho hội nghị, phát nhạc hoặc biểu diễn. Loa có thể dùng ở vị trí phát chính hoặc kiểm âm, tùy cách đặt và yêu cầu phủ âm của chương trình.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/ev_zlx_12p_g2.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "80ae3c82-a1ec-47c0-95e9-ae7bf6d86432",
+      "name": "Alto TS 415",
+      "description": "Alto TS 415 là loa toàn dải liền công suất với củ loa bass 15 inch, bàn trộn hai kênh và kết nối Bluetooth. Ứng dụng điều khiển hỗ trợ chỉnh mức âm lượng, EQ và thiết lập phân tần. Phù hợp thuê cho phát nhạc sự kiện, tiếng nói hoặc biểu diễn cần loa hoạt động độc lập với nguồn tín hiệu phù hợp. Nên kiểm tra không gian sử dụng và số lượng loa cần bố trí trước khi thuê.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/alto_ts_415.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "c3c81058-a304-4ddc-8df6-c82afb2c7f50",
+      "name": "Alto TS 408",
+      "description": "Alto TS 408 là loa liền công suất có củ loa bass 8 inch, bàn trộn hai kênh và phát nhạc Bluetooth. Người dùng có thể điều chỉnh EQ và một số thiết lập qua ứng dụng. Phù hợp thuê cho thuyết trình, phát nhạc hoặc hệ thống âm thanh nhỏ cần thiết bị dễ bố trí. Có thể kết nối micro hay tín hiệu từ bàn trộn; nên xác định nhu cầu âm trầm để cân nhắc phối hợp thêm loa sub.",
+      "word_count": 83,
+      "source_url": "https://www.thomann.de/de/alto_ts_408.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "82d4c7ea-8fe9-4305-b4e3-ffce98271c0e",
+      "name": "Behringer B205D",
+      "description": "Behringer B205D là loa kiểm âm nhỏ có bộ khuếch đại và bàn trộn ba kênh tích hợp. Các ngõ micro, nhạc cụ, line và nguồn stereo giúp gom tín hiệu tại chỗ; EQ ba dải hỗ trợ cân chỉnh âm thanh. Phù hợp thuê làm loa nghe gần cho người biểu diễn hoặc phát tiếng nói ở phạm vi nhỏ. Thiết bị có thể gắn lên chân micro phù hợp, cần bố trí chắc chắn khi sử dụng.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/behringer_b_205d.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "bbb618d8-108e-4f8e-a008-15f7a11aee52",
+      "name": "RCF Art 715-A MK V",
+      "description": "RCF Art 715-A MK V là loa toàn dải liền công suất, sử dụng củ bass 15 inch và bộ xử lý DSP. Công nghệ FiRPHASE, limiter cùng các thiết lập âm thanh hỗ trợ vận hành trong hệ thống sự kiện. Phù hợp thuê cho tiếng nói, phát nhạc hoặc biểu diễn khi phối ghép với bàn trộn phù hợp. Có thể đặt loa trên chân hoặc dùng vị trí kiểm âm theo thiết kế thùng và nhu cầu chương trình.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/rcf_art_715_a_mk_v.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "942fa2db-24ef-41b5-90bf-9aae397d2630",
+      "name": "the box pro DSX 112",
+      "description": "the box pro DSX 112 là loa toàn dải liền công suất với thùng gỗ, củ bass 12 inch và bộ xử lý DSP tích hợp. Các preset cùng chức năng low cut giúp chọn cách vận hành phù hợp, hai ngõ vào hỗ trợ kết nối nguồn âm. Phù hợp thuê cho hội nghị, phát nhạc và sân khấu nhỏ. Khi phối hợp loa sub, cần thống nhất cách chia dải tần và mức tín hiệu giữa các thiết bị.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/the_box_pro_dsx_112.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "cca008c2-21bc-44c5-8744-6c8064df2d14",
+      "name": "the box pro Achat 104 A",
+      "description": "the box pro Achat 104 A là loa liền công suất cỡ nhỏ với ngõ vào và ra XLR. Thùng loa gọn phù hợp bố trí tại điểm nghe gần hoặc bổ sung âm thanh ở khu vực phụ. Có thể thuê cho gian trưng bày, quầy thông tin hay phòng họp nhỏ cần phát tiếng nói và nhạc nền. Nên xác nhận vị trí lắp đặt và phương án gá đỡ; loa này không thay thế hệ thống âm thanh sân khấu lớn.",
+      "word_count": 84,
+      "source_url": "https://www.thomann.de/de/the_box_pro_achat_104_a.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "cbec9dc4-1171-403e-b069-de755e42b420",
+      "name": "Shure SM58 LC",
+      "description": "Shure SM58 LC là micro dynamic có dây, hướng thu cardioid, thường dùng cho giọng hát và phát biểu. Lưới bảo vệ, bộ lọc gió tích hợp và hệ thống giảm rung hỗ trợ sử dụng khi cầm tay. Phù hợp thuê cho người dẫn chương trình, hội nghị hoặc sân khấu. Cần kết nối với bàn trộn hay loa có ngõ micro; vị trí cầm và hướng loa vẫn cần được bố trí để hạn chế hú.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/shure_sm58.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "bafeebe4-1310-4513-af56-3855c48b188a",
+      "name": "Shure SM58S",
+      "description": "Shure SM58S là phiên bản micro dynamic có dây với công tắc bật tắt trên thân. Hướng thu cardioid, bộ lọc gió và cấu trúc giảm rung phù hợp cho giọng hát hoặc lời nói. Có thể thuê cho hội họp, dẫn chương trình và hoạt động cần chủ động ngắt tiếng tại micro. Khi vận hành, nên kiểm tra trạng thái công tắc và mức tín hiệu trên bàn trộn trước khi bắt đầu chương trình.",
+      "word_count": 77,
+      "source_url": "https://www.thomann.de/de/shure_sm58s.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "d9f8de51-b3f3-4464-92e5-7f2dd33717ff",
+      "name": "the t.bone MB85 Beta",
+      "description": "the t.bone MB85 Beta là micro dynamic có hướng thu supercardioid, dùng cho giọng hát hoặc thu âm nhạc cụ. Model này không có công tắc trên thân, phù hợp khi muốn điều khiển mức tiếng từ bàn trộn. Có thể thuê cho biểu diễn, phòng tập hoặc thu tiếng ampli guitar và trống theo cách bố trí phù hợp. Nên chú ý hướng đặt micro với loa kiểm âm để kiểm soát tiếng hú và âm lọt.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/the_tbone_mb85_beta.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "87004ca4-545f-47eb-ac8e-e3da5aa18083",
+      "name": "Sennheiser E 945",
+      "description": "Sennheiser E 945 là micro dynamic có dây dành cho giọng hát, với hướng thu supercardioid tập trung vào nguồn âm phía trước. Thiết bị phù hợp thuê cho ca sĩ, người dẫn chương trình hoặc sân khấu có nhiều nguồn tiếng xung quanh. Khi sử dụng cần kết nối qua ngõ micro phù hợp và căn vị trí hát ổn định. Hướng đặt loa kiểm âm cần được tính toán theo đặc tính thu của micro để hạn chế phản hồi âm.",
+      "word_count": 83,
+      "source_url": "https://www.thomann.de/de/sennheiser_e945_gesangsmikrofon.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "ee1e5701-e761-43c1-9aa8-21e15d201be0",
+      "name": "Sennheiser E 935",
+      "description": "Sennheiser E 935 là micro dynamic hướng thu cardioid, được thiết kế cho giọng hát và có thể dùng với bộ gõ. Thân kim loại, kết cấu treo capsule và cuộn bù nhiễu hỗ trợ sử dụng trong môi trường biểu diễn. Phù hợp thuê cho ca sĩ, nhóm nhạc hoặc người phát biểu. Cần chọn dây kết nối và bàn trộn phù hợp, đồng thời bố trí khoảng cách micro với người dùng và loa để tiếng rõ hơn.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/sennheiser_e935_dynamisches_mikrofon.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "14e21ee9-f0e2-4dcd-9821-2d3331424b02",
+      "name": "sE Electronics V8 Black",
+      "description": "sE Electronics V8 Black là micro dynamic dành cho giọng hát với hướng thu supercardioid và hệ thống treo chống rung tích hợp. Thiết kế tập trung thu tiếng phía trước giúp giảm âm lọt từ các vị trí ngoài trục thu. Phù hợp thuê cho biểu diễn trực tiếp, người hát chính hoặc chương trình có nhiều nguồn âm. Khi dùng nên giữ hướng micro ổn định và phối hợp cân chỉnh trên bàn trộn, không xem khả năng chống hú là tuyệt đối.",
+      "word_count": 85,
+      "source_url": "https://www.thomann.de/de/se_electronics_v8_black.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "e18fead0-5b91-4590-9dcb-d3d843545612",
+      "name": "sE Electronics V7 Black",
+      "description": "sE Electronics V7 Black là micro dynamic có dây, hướng thu supercardioid, tích hợp lọc hơi và giá treo đàn hồi cho capsule. Lưới thép cùng đầu nối XLR phục vụ sử dụng cho giọng hát trên sân khấu. Phù hợp thuê cho nhóm nhạc, phòng tập hoặc chương trình văn nghệ. Cần phối hợp dây XLR, ngõ micro phù hợp và bố trí loa kiểm âm đúng vị trí để giảm âm lọt, tiếng rung và nguy cơ hú.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/se_electronics_v7_black.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "d9965f19-1f35-41bf-ad37-6c5b64f90742",
+      "name": "the t.bone MB 88U Dual",
+      "description": "the t.bone MB 88U Dual là micro dynamic có cả kết nối XLR và USB, hướng thu cardioid. Người dùng có thể kết nối USB với máy tính hoặc dùng ngõ XLR trong hệ thống âm thanh phù hợp. Thiết bị phù hợp thuê cho thu lời nói, học trực tuyến, làm nội dung hoặc giọng hát. Nên chọn trước kiểu kết nối sẽ sử dụng và kiểm tra thiết lập thu âm trên máy tính trước buổi ghi.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/the_tbone_mb88u_dual.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "92668105-828b-4a74-9bfc-c454a5266b94",
+      "name": "beyerdynamic M 88",
+      "description": "beyerdynamic M 88 là micro dynamic hướng thu hypercardioid, có thể dùng cho giọng hát và nhiều nhạc cụ như trống hoặc kèn. Dải thu rộng và cuộn bù nhiễu hỗ trợ các tình huống thu âm khác nhau. Phù hợp thuê cho buổi diễn hoặc phiên ghi cần micro nhạc cụ linh hoạt. Cần xác định nguồn âm, khoảng cách và hướng đặt micro trước khi dùng; đặc tính thu hẹp đòi hỏi chú ý vị trí loa và nguồn âm phía sau.",
+      "word_count": 84,
+      "source_url": "https://www.thomann.de/de/beyerdynamic_m_88_2023.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "dcab6dea-abaf-467b-a4e8-b034621b33de",
+      "name": "Telefunken M80 Standard",
+      "description": "Telefunken M80 Standard là micro dynamic có dây với hướng thu supercardioid. Thiết bị dùng để đưa giọng nói hoặc giọng hát vào bàn trộn, phù hợp thuê cho ca sĩ, người dẫn chương trình và các buổi biểu diễn trực tiếp. Hướng thu tập trung giúp lựa chọn vùng âm cần lấy, nhưng vẫn cần bố trí loa hợp lý. Khi chuẩn bị, nên kiểm tra dây XLR, chân hoặc kẹp micro và cân chỉnh mức tiếng theo người sử dụng.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/telefunken_m80_standard.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "e1eba642-ac7a-4258-b416-15c7e4d5c2ea",
+      "name": "Millenium MS 2003",
+      "description": "Millenium MS 2003 là chân micro có cần ngang và chân đế gập, dùng để giữ micro ở vị trí ổn định. Chiều cao cùng góc cần có thể điều chỉnh, phù hợp khi đứng hát hoặc vừa chơi nhạc cụ vừa sử dụng micro. Có thể thuê cho hội nghị, phòng tập hoặc sân khấu nhỏ. Cần kiểm tra ren và kẹp micro tương thích, mở chân đế chắc chắn và đặt cần cân bằng trước khi sử dụng.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/millenium_ms2003.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "15580e09-a68a-4359-8c8b-414e324ed571",
+      "name": "K&M 210/9 Black",
+      "description": "K&M 210/9 Black là chân micro ba chân với cần ngang rút dài, chiều cao điều chỉnh được. Kết cấu đế đúc và chân gập hỗ trợ bố trí, vận chuyển cho các buổi biểu diễn. Phù hợp thuê cho ca sĩ, người chơi guitar hoặc thu âm nhạc cụ khi cần đặt micro lệch khỏi thân chân. Nên chọn kẹp micro đúng ren và cân đối độ vươn cần để giữ thiết bị ổn định trong suốt chương trình.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/km_210-9_stativ.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "93371349-d06a-4079-8918-306cfe41a2e1",
+      "name": "Fun Generation Mic Stand",
+      "description": "Fun Generation Mic Stand là chân micro có cần ngang, cho phép chỉnh chiều cao và hướng đưa micro đến người dùng. Thiết kế phù hợp các buổi hát, phòng tập hoặc sinh hoạt nhóm cần giải phóng tay khỏi việc cầm micro. Khi thuê nên kiểm tra kẹp micro tương thích với đầu ren, bố trí chân đế trên mặt phẳng chắc và tránh kéo dây gây nghiêng chân. Micro và dây tín hiệu cần được chuẩn bị theo cấu hình sử dụng.",
+      "word_count": 84,
+      "source_url": "https://www.thomann.de/de/fun_generation_mic_stand.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "45951edd-9394-42e7-8e85-37586bebccf2",
+      "name": "Millenium MS 2005",
+      "description": "Millenium MS 2005 là chân micro có cần ngang, chân đế gập và vị trí hỗ trợ gắn thêm micro gần cụm khóa cần. Thiết bị giúp bố trí micro cho người hát hoặc nhạc cụ theo hướng mong muốn. Phù hợp thuê cho phòng tập, sân khấu hoặc phiên thu cần cách đặt linh hoạt. Cần xác nhận kẹp gắn phù hợp, cân bằng các micro nếu dùng nhiều vị trí và kiểm tra khóa chỉnh trước chương trình.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/millenium_ms2005_mic_stand.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "f65acd58-30b4-4c8a-8f8e-a687ada68c29",
+      "name": "Gravity MS 4322 B Microphone Stand",
+      "description": "Gravity MS 4322 B là chân micro ba chân có cần ngang rút dài và hai vít khóa cần. Đế đúc nặng cùng khả năng điều chỉnh chiều cao phù hợp việc bố trí micro cho hát hoặc nhạc cụ. Có thể thuê cho sân khấu, phòng tập và buổi ghi âm. Nên kiểm tra kẹp micro, khóa các vị trí chỉnh chắc chắn và đặt dây gọn để hạn chế tác động vào chân trong lúc biểu diễn.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/gravity_ms_4322_b_microphone_stand.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "e5d909b3-58c9-43ad-b4ea-259a145c7aa4",
+      "name": "K&M 26050 Black Large",
+      "description": "K&M 26050 Black Large là chân micro đứng thẳng bằng thép với phần chỉnh chiều cao dài và đế tròn. Kiểu chân này phù hợp khi cần đặt micro trước người đứng phát biểu hoặc hát mà không cần vươn ngang. Có thể thuê cho bục phát biểu, hội nghị hoặc sân khấu. Cần kiểm tra kẹp micro tương thích và bố trí đế tránh lối đi; chỉnh độ cao theo người dùng trước khi bắt đầu chương trình.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/km_26050_black.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "607967b8-3299-48a3-a4ae-35df532a4907",
+      "name": "Superlux MS 200",
+      "description": "Superlux MS 200 là chân micro overhead bằng thép, có cần ngang rút dài và khả năng nâng micro lên cao. Thiết bị phù hợp thuê khi cần đặt micro phía trên bộ trống, nhóm biểu diễn hoặc vùng thu âm rộng. Đây là chân đỡ, không phải micro hay thiết bị xử lý âm thanh. Khi bố trí cần tính không gian, tải đặt trên cần và độ cân bằng, đồng thời kiểm tra các khóa chỉnh trước khi sử dụng.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/superlux_ms_200.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "64712123-1391-4d97-8466-bee42112bc42",
+      "name": "Gravity MS 231 HB Microphone Stand",
+      "description": "Gravity MS 231 HB là chân micro đứng thẳng, đế tròn nặng và có cơ chế chỉnh chiều cao bằng một tay. Thiết kế không có cần ngang phù hợp khi người dùng cần thay đổi độ cao micro trong quá trình tập hoặc biểu diễn. Có thể thuê cho giọng hát, hội nghị và người dẫn chương trình. Nên kiểm tra kẹp micro tương thích, đặt đế chắc chắn và bố trí dây tránh vướng khi thao tác.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/gravity_ms_231_hb_microphone_stand.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "68cff35c-0411-441b-ab01-d129ae406bac",
+      "name": "Roadworx Slim Line Mic Stand",
+      "description": "Roadworx Slim Line Mic Stand là chân micro có cần ngang, có thể gập gọn khi vận chuyển và điều chỉnh chiều cao theo vị trí sử dụng. Khớp cần được khóa bằng một vít giúp bố trí micro cho hát hoặc nhạc cụ. Phù hợp thuê cho chương trình lưu động, phòng tập và sân khấu nhỏ. Trước khi dùng cần kiểm tra khóa khớp, kẹp micro đúng ren và độ cân bằng khi kéo cần ra xa.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/roadworx_slim_line_mic_stand.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "a2cd771d-e678-4967-91fb-ce773b19c1e3",
+      "name": "Superlux MS-108E",
+      "description": "Superlux MS-108E là chân micro bằng thép có cần ngang và phần chân mở rộng để hỗ trợ độ ổn định. Chiều cao điều chỉnh được giúp bố trí micro cho người hát, nhạc cụ hoặc bàn làm việc phù hợp. Có thể thuê cho phòng tập, phiên thu hoặc chương trình nhỏ. Cần kiểm tra kẹp micro tương thích, mở chân đúng cách và không kéo cần vượt mức cân bằng khi lắp micro, dây tín hiệu.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/superlux_ms_108e.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "b221fa0c-7578-4272-ac35-14afa3a39c65",
+      "name": "the t.amp E-400",
+      "description": "the t.amp E-400 là cục đẩy công suất stereo dùng để khuếch đại tín hiệu từ bàn trộn cho loa thụ động. Thiết bị có các ngõ vào XLR, jack và RCA, limiter cùng mạch bảo vệ. Phù hợp thuê cho hệ thống tiếng nói, nhạc nền hoặc bộ loa cần nguồn khuếch đại rời. Trước khi ghép nối cần xác định trở kháng, công suất loa và dây loa phù hợp; không dùng ngõ ra công suất như tín hiệu line.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/the_tamp_e400.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "c52b648f-b6c6-40e6-bc69-a7eff1a72ba1",
+      "name": "the t.amp TSA 4-700",
+      "description": "the t.amp TSA 4-700 là bộ khuếch đại công suất bốn kênh với nguồn xung, ngõ tín hiệu XLR và ngõ loa Speaker Twist. Thiết bị có limiter và các mạch bảo vệ nhiệt, ngắn mạch. Phù hợp thuê cho hệ thống dùng nhiều loa thụ động hoặc các đường kiểm âm riêng. Cần lên phương án chia kênh, ghép trở kháng và công suất loa trước khi vận hành, đặc biệt khi sử dụng chế độ cầu.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/the_tamp_tsa_4700.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "69644acc-c3dc-4d16-ad74-e91a363a2eb5",
+      "name": "the t.racks DSP 4x4 Amp 4.250",
+      "description": "the t.racks DSP 4x4 Amp 4.250 kết hợp bộ khuếch đại bốn kênh và xử lý DSP trong thiết bị dạng rack. Ngõ vào XLR, ngõ loa Speaker Twist và các preset hỗ trợ cấu hình hệ thống nhiều đường loa. Phù hợp thuê cho bố trí âm thanh nhiều khu vực hoặc bộ loa cần xử lý riêng từng đường. Việc lập trình qua USB dùng Windows; nên chuẩn bị cấu hình và kiểm tra khả năng phối ghép trước khi lắp đặt.",
+      "word_count": 84,
+      "source_url": "https://www.thomann.de/de/the_t_racks_dsp_4x4_amp_4.250.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "251f756c-1a4d-4f67-a68c-2839895b9d5a",
+      "name": "Crown XLS 1502",
+      "description": "Crown XLS 1502 là bộ khuếch đại công suất hai kênh dùng công nghệ DriveCore và mạch Class D. Bộ phân tần tích hợp, limiter và màn hình phía trước hỗ trợ thiết lập khi ghép với loa thụ động. Phù hợp thuê cho hệ thống phát nhạc, hội nghị hoặc sân khấu sử dụng cục đẩy rời. Cần chọn chế độ stereo, mono cầu hay Y theo sơ đồ âm thanh và kiểm tra trở kháng loa trước khi kết nối.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/crown_xls_1502.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "02267993-870f-44e9-be48-8a3cf1ccc0be",
+      "name": "Sirus Z-Amp 4.250T",
+      "description": "Sirus Z-Amp 4.250T là bộ khuếch đại bốn vùng dành cho hệ thống phân phối âm thanh. Thiết bị hỗ trợ đường loa 70/100 V hoặc tải trở kháng thấp phù hợp, có ngõ micro, nguồn nhạc và bộ phát USB, Bluetooth. Có thể thuê cho triển lãm, hội nghị hoặc không gian cần chia khu vực nghe. Cần kiểm tra kiểu loa và cách đấu từng vùng, không ghép lẫn các chuẩn kết nối khi chưa xác định cấu hình.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/sirus_z_amp_4.250t.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "d4cc2e72-29f7-42c9-b8b3-eb585b3de063",
+      "name": "Swissonic SA 125",
+      "description": "Swissonic SA 125 là ampli trộn dùng cho tiếng nói và nhạc nền, với các ngõ micro/line, AUX và phần chỉnh âm tổng. Thiết bị hỗ trợ hệ loa đường dây 100 V hoặc loa trở kháng thấp phù hợp. Có thể thuê cho phòng họp, gian trưng bày hoặc chương trình cần hệ thống phát thông báo đơn giản. Trước khi sử dụng cần kiểm tra chuẩn loa, tổng tải và sơ đồ đấu nối để chọn đúng ngõ ra.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/swissonic_sa_125.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "dd7bccee-84d7-4515-8e35-38827eee1fb1",
+      "name": "Crown XLS 1002",
+      "description": "Crown XLS 1002 là cục đẩy công suất hai kênh có mạch Class D, bộ phân tần và limiter tích hợp. Ngõ vào XLR, jack, RCA cùng ngõ ra loa hỗ trợ phối ghép với nhiều hệ thống phù hợp. Thiết bị có thể thuê cho bộ loa thụ động dùng trong hội nghị, phát nhạc hoặc biểu diễn. Cần căn chỉnh mức tín hiệu và chọn chế độ khuếch đại theo trở kháng, công suất loa đã chuẩn bị.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/crown_xls_1002.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "00b302e7-2c5f-4fc8-91f6-b9e144cb418c",
+      "name": "Behringer NX6000",
+      "description": "Behringer NX6000 là bộ khuếch đại công suất Class D hai kênh, có ngõ vào XLR/jack và ngõ loa Speaker Twist. Phân tần và limiter tích hợp hỗ trợ phối ghép trong hệ thống âm thanh dùng loa thụ động. Phù hợp thuê cho bộ loa sân khấu hoặc phát nhạc cần cục đẩy rời. Cần kiểm tra công suất, trở kháng và dây loa; model NX6000 này không được mặc định có các chức năng của phiên bản NX6000D.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/behringer_nx6000.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "2ca3c857-7afb-491e-a640-30b66f05dc9b",
+      "name": "Behringer A800",
+      "description": "Behringer A800 là bộ khuếch đại hai kênh có thiết kế làm mát đối lưu, không dùng quạt. Các ngõ vào XLR, jack và RCA hỗ trợ nhận tín hiệu từ thiết bị âm thanh phù hợp; ngõ ra dành cho loa thụ động. Phù hợp thuê cho nghe kiểm âm, phòng thu hoặc hệ thống cần hạn chế tiếng quạt. Cần chọn loa có trở kháng và công suất tương thích, kiểm tra mức tín hiệu trước khi sử dụng.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/behringer_a800.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "7edb4427-5291-4cc5-a983-023b0dcd0901",
+      "name": "the t.racks DSP 4x4 Mini Amp",
+      "description": "the t.racks DSP 4x4 Mini Amp là ampli nhỏ gọn kết hợp bốn kênh công suất và bốn kênh xử lý DSP. Ngõ vào jack cân bằng, ngõ loa dạng cọc đấu và lập trình qua USB hỗ trợ cấu hình hệ thống nhỏ. Có thể thuê cho gian trưng bày hoặc bố trí nhiều điểm nghe với loa phù hợp. Cần chuẩn bị máy Windows để cấu hình và kiểm tra cách đấu loa; thiết bị không hỗ trợ chế độ cầu.",
+      "word_count": 83,
+      "source_url": "https://www.thomann.de/de/the_t.racks_dsp_4x4_mini_amp.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "51624f27-e431-4393-91be-3e56b3b0078c",
+      "name": "Teenage Engineering EP/BC–1",
+      "description": "Teenage Engineering EP/BC–1 là đầu phát CD có điều chỉnh tốc độ, điểm cue và bánh jog để tìm vị trí phát. Thiết bị hỗ trợ đĩa MP3, Bluetooth, ngõ line stereo và pin sạc tích hợp. Phù hợp thuê cho phần trình diễn dùng đĩa, phát nhạc hoặc thử nghiệm âm thanh. Trước chương trình nên kiểm tra loại đĩa, cách đưa tín hiệu vào bàn trộn và những chức năng thực sự cần dùng trong phần biểu diễn.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/teenage_engineering_ep_bc1.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "6bbecc7a-e5bd-4c10-a75b-6dfaab6c4f95",
+      "name": "Tascam CD-400U DAB",
+      "description": "Tascam CD-400U DAB là đầu phát nhiều nguồn, hỗ trợ CD, thẻ SD, USB, Bluetooth và thu radio DAB+/FM. Các chế độ phát cùng ngõ ra XLR, RCA giúp kết nối vào hệ thống âm thanh phù hợp. Có thể thuê cho hội nghị, lớp học hoặc chương trình cần phát nhạc từ nhiều định dạng. Nên kiểm tra sẵn file và thiết bị lưu trữ; khả năng thu radio còn phụ thuộc tín hiệu tại địa điểm sử dụng.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/tascam_cd_400u_dab.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "dd1ca9dd-08f9-4549-a5e0-cfa3f92ab912",
+      "name": "Omnitronic XDP-1502 CD-MP3 Player",
+      "description": "Omnitronic XDP-1502 là đầu phát CD/MP3 dạng rack, hỗ trợ USB, chọn cue, chỉnh tốc độ và tạo vòng lặp. Ngõ ra RCA đưa tín hiệu sang bàn trộn hoặc hệ thống nhận phù hợp. Thiết bị có thể thuê cho chương trình cần phát nhạc từ đĩa hay USB và thao tác trực tiếp trên đầu phát. Nên kiểm tra định dạng file, dung lượng USB được hỗ trợ và sắp xếp thứ tự bài trước chương trình.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/omnitronic_xdp_1502_cd_mp3_player.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "67bef920-2557-4341-8208-723c31818508",
+      "name": "Tascam CD-A580 V2",
+      "description": "Tascam CD-A580 V2 kết hợp đầu CD, bộ đọc băng cassette và ghi/phát USB. Thiết bị có thể ghi nội dung từ CD, cassette hoặc ngõ line sang USB dưới định dạng MP3. Phù hợp thuê cho hoạt động phát tư liệu, hội thảo hoặc chuyển nội dung âm thanh từ băng, đĩa sang file. Cần kiểm tra tình trạng vật mang tin và thiết bị lưu trữ trước khi dùng, đồng thời chuẩn bị đường kết nối RCA phù hợp.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/tascam_cd_a580_v2.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "2b32d2bd-75f1-4626-81e9-9109e929307f",
+      "name": "Omnitronic XMT-1400 MK2",
+      "description": "Omnitronic XMT-1400 MK2 là đầu phát để bàn hỗ trợ CD, USB và thẻ SD, có bánh jog, chỉnh tốc độ cùng các chức năng loop và cue. Thiết bị đưa tín hiệu stereo qua ngõ RCA để phối hợp với bàn trộn. Phù hợp thuê cho buổi tập hoặc phần biểu diễn cần thao tác phát nhạc trực tiếp. Nên thử trước loại file, thiết bị lưu trữ và cách chọn chế độ jog theo nhu cầu sử dụng.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/omnitronic_xmt_1400_mk2.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "9a12bb81-d71f-413b-b9fc-e9cc4a6c863d",
+      "name": "Tascam CD-6010",
+      "description": "Tascam CD-6010 là đầu phát CD dùng cho vận hành chương trình, có điểm cue, chức năng phát sẵn và loa nghe kiểm tra tích hợp ở mặt trước. Thiết bị hỗ trợ đĩa âm thanh cùng dữ liệu MP3, WAV phù hợp. Có thể thuê cho hội nghị, sân khấu hoặc công việc phát tư liệu cần vào bài có chuẩn bị. Nên thiết lập điểm bắt đầu, chế độ phát và kiểm tra nội dung từng đĩa trước buổi sử dụng.",
+      "word_count": 83,
+      "source_url": "https://www.thomann.de/de/tascam_cd_6010.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "368f84dd-d997-4943-a025-63b34faee55f",
+      "name": "Tascam CD-200",
+      "description": "Tascam CD-200 là đầu phát CD dạng rack, đọc đĩa âm thanh cùng file MP3 và WAV trên đĩa phù hợp. Các chế độ phát liên tục, ngẫu nhiên, lập trình và lặp hỗ trợ bố trí nội dung chương trình. Ngõ ra RCA và S/PDIF phục vụ kết nối hệ thống âm thanh tương thích. Có thể thuê cho hội nghị, hoạt động đào tạo hoặc phát tư liệu; nên thử đĩa và kiểm tra ngõ nhận trước chương trình.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/tascam_cd200.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "ac8b6b78-3c27-49a1-a48a-b868b84fbf15",
+      "name": "Omnitronic XDP-3002 Dual-CD-MP3 Player",
+      "description": "Omnitronic XDP-3002 là bộ đầu phát CD/MP3 đôi với hai đường đọc nội dung, hỗ trợ CD, USB và SD. Bánh jog, cue, chỉnh tốc độ cùng loop giúp chuẩn bị và chuyển giữa các đoạn nhạc. Phù hợp thuê cho chương trình hoặc buổi tập cần vận hành hai nguồn phát trong cùng bộ thiết bị. Nên kiểm tra định dạng file, sắp xếp thư viện và phối hợp với bàn trộn phù hợp trước khi sử dụng.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/omnitronic_xdp_3002_dual_cd_mp3_player.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "662e8d15-7521-4b53-9ac7-dfab3514a429",
+      "name": "Omnitronic XDP-3001 Dual CD-MP3 Player",
+      "description": "Omnitronic XDP-3001 là đầu phát CD/MP3 đôi dạng rack, kết hợp cụm điều khiển và cụm đọc đĩa, có hỗ trợ USB. Chức năng cue, loop và chỉnh tốc độ hỗ trợ điều khiển nội dung phát trực tiếp. Phù hợp thuê cho chương trình cần hai nguồn nhạc hoặc người vận hành chủ động vào bài. Cần chuẩn bị bàn trộn và kết nối RCA phù hợp, đồng thời kiểm tra đĩa, file nhạc trước khi bắt đầu.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/omnitronic_xdp_3001_dual_cd_mp3_player.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "2cd57576-7a2c-4987-bc95-d6a62dc021cd",
+      "name": "Tascam BD-MP1 MKII",
+      "description": "Tascam BD-MP1 MKII là đầu phát Blu-ray và đa phương tiện, hỗ trợ đĩa quang, thẻ SD cùng thiết bị USB. Ngõ HDMI phục vụ hình ảnh, âm thanh; các ngõ XLR và RCA hỗ trợ phối hợp hệ thống tiếng. Phù hợp thuê cho hội thảo, trình chiếu hoặc phát nội dung sự kiện. Nên kiểm tra định dạng nội dung, màn hình và đường âm thanh trước chương trình, nhất là khi cần dùng âm thanh đa kênh.",
+      "word_count": 80,
+      "source_url": "https://www.thomann.de/de/tascam_bd_mp1_mkii.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "c63f1dd7-bd5b-4ec3-8343-89d2a6bcac48",
+      "name": "Focusrite Scarlett Solo 3rd Gen",
+      "description": "Focusrite Scarlett Solo 3rd Gen là giao tiếp âm thanh USB có một ngõ micro và một ngõ nhạc cụ/line. Chức năng Air, nguồn phantom cùng ngõ tai nghe và line hỗ trợ thu, nghe kiểm tra bằng máy tính. Phù hợp thuê cho thu giọng nói, hát hoặc guitar cá nhân. Cần chuẩn bị phần mềm ghi âm, dây và tai nghe phù hợp; đây là thiết bị kết nối thu/phát, không phải máy ghi âm độc lập.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/focusrite_scarlett_solo_3rd_gen.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "8fed1986-e804-4939-a747-6c9152e6da43",
+      "name": "RME Fireface UCX II",
+      "description": "RME Fireface UCX II là giao tiếp âm thanh USB với nhiều đường kết nối analog, digital và phần định tuyến TotalMix. Chức năng DURec hỗ trợ ghi trực tiếp ra thiết bị lưu trữ USB, bên cạnh việc sử dụng với máy tính. Phù hợp thuê cho phiên thu nhiều nguồn hoặc hệ thống biểu diễn có yêu cầu chia tín hiệu. Nên chuẩn bị sơ đồ ngõ vào, ngõ ra và kiểm tra phương án lưu bản thu trước buổi làm việc.",
+      "word_count": 84,
+      "source_url": "https://www.thomann.de/de/rme_fireface_ucx_ii.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "31753779-a9d6-46c0-8ac2-bb9754a629b0",
+      "name": "Rode Rodecaster Pro II",
+      "description": "Rode Rodecaster Pro II là bộ sản xuất âm thanh dùng cho podcast, phát trực tiếp và ghi nội dung. Bốn ngõ micro/nhạc cụ, các fader, xử lý giọng và SMART pad giúp điều khiển cuộc trò chuyện cùng âm thanh chèn. Thiết bị hỗ trợ USB, Bluetooth và ghi nhiều track theo cấu hình phù hợp. Có thể thuê cho tọa đàm hoặc thu nhóm; nên chuẩn bị micro, tai nghe và kiểm tra cách tách nguồn trước buổi ghi.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/rode_rodecaster_pro_ii.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "2228f8b8-69e6-4d9d-bbff-0448ea8e56df",
+      "name": "Focusrite Scarlett 2i2 4th Generation",
+      "description": "Focusrite Scarlett 2i2 4th Generation là giao tiếp USB có hai tiền khuếch đại micro, ngõ nhạc cụ và tai nghe. Các chức năng Auto Gain, Clip Safe, Air và loopback hỗ trợ thiết lập mức thu, phối hợp nguồn âm trên máy tính. Phù hợp thuê cho phỏng vấn hai người, thu hát và nhạc cụ hoặc làm nội dung. Nên kiểm tra phần mềm, driver và cách nghe kiểm âm trước khi bắt đầu ghi.",
+      "word_count": 77,
+      "source_url": "https://www.thomann.de/de/focusrite_scarlett_2i2_4th_generation.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "fd80835a-ac4c-4d12-8274-4396871b62c9",
+      "name": "RME Fireface UFX III",
+      "description": "RME Fireface UFX III là giao tiếp âm thanh USB 3.0 dạng rack dành cho hệ thống nhiều kênh. Thiết bị có kết nối MADI, bộ trộn TotalMix FX, DSP và chức năng DURec ghi trực tiếp ra USB. Phù hợp thuê cho thu âm lớn, biểu diễn hoặc hệ thống cần định tuyến nhiều nguồn. Cần chuẩn bị sơ đồ kết nối analog, digital tương thích và kiểm tra đồng bộ, lưu trữ trước phiên làm việc.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/rme_fireface_ufx_iii.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "5cc15bc4-b4e5-4d4c-9c04-7117671d6f28",
+      "name": "Audient iD2+",
+      "description": "Audient iD2+ là giao tiếp âm thanh USB có hai tiền khuếch đại micro, Smartgain và hiệu ứng DSP tích hợp. Các kết nối insert, ADAT, ngõ kiểm âm và tai nghe giúp phối hợp hệ thống thu linh hoạt. Phù hợp thuê cho thu giọng, nhạc cụ hoặc sản xuất nội dung cần nghe kiểm tra trực tiếp. Nên kiểm tra phần mềm điều khiển, nguồn kết nối và thiết bị mở rộng thực tế có trong cấu hình thuê.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/audient_id2_658571.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "d41598a7-5e36-4ba1-b3b9-084599ea6301",
+      "name": "MOTU M4",
+      "description": "MOTU M4 là giao tiếp âm thanh USB-C với ngõ micro/nhạc cụ, ngõ line bổ sung, MIDI và màn hình hiển thị mức tín hiệu. Chức năng loopback hỗ trợ đưa nguồn âm từ máy tính vào nội dung ghi hoặc phát trực tiếp. Phù hợp thuê cho thu giọng, nhạc cụ hoặc hệ thống làm nội dung nhỏ. Cần kiểm tra phần mềm, cách chia ngõ ra và tai nghe trước buổi làm việc để tránh nhầm đường tín hiệu.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/motu_m4.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "91c53a3e-3bde-426c-b351-a1e1df9c28b2",
+      "name": "Behringer UMC404HD",
+      "description": "Behringer UMC404HD là giao tiếp USB audio/MIDI có bốn ngõ micro/line với tiền khuếch đại MIDAS. Ngõ insert, MIDI và chức năng nghe trực tiếp hỗ trợ thu nhiều nguồn cùng phối hợp thiết bị ngoài. Phù hợp thuê cho nhóm trò chuyện, thu nhạc cụ hoặc buổi ghi cần nhiều micro. Cần chuẩn bị máy tính, phần mềm thu và nguồn điện phù hợp, đồng thời kiểm tra từng kênh trước khi bắt đầu ghi.",
+      "word_count": 76,
+      "source_url": "https://www.thomann.de/de/behringer_umc404hd.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "63edf03a-8a4f-4f5a-a433-8ff8c38b9845",
+      "name": "Audient iD14 MKII",
+      "description": "Audient iD14 MKII là giao tiếp USB-C có hai tiền khuếch đại micro, ngõ nhạc cụ JFET và ngõ vào quang để mở rộng với thiết bị tương thích. Phần điều khiển kiểm âm và ngõ tai nghe hỗ trợ theo dõi âm thanh khi thu. Phù hợp thuê cho giọng hát, guitar hoặc sản xuất nội dung tại bàn. Cần chuẩn bị máy tính, phần mềm điều khiển và xác nhận thiết bị mở rộng nếu muốn dùng thêm kênh.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/audient_id14_mkii.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "696efed1-dbc8-456e-862c-a4f51f03bfd5",
+      "name": "Elektron Outbox 8",
+      "description": "Elektron Outbox 8 là hộp xuất tám đường audio hoặc CV, dùng để đưa từng track hay submix từ thiết bị tương thích ra ngoài. Kết nối USB hỗ trợ phối hợp máy tính, thiết bị di động và hệ Elektron tương thích. Phù hợp thuê cho biểu diễn nhạc điện tử hoặc chia tín hiệu sang bàn trộn. Đây là thiết bị thiên về ngõ ra, không có ngõ micro để thu trực tiếp; cần kiểm tra tương thích trước khi thuê.",
+      "word_count": 83,
+      "source_url": "https://www.thomann.de/de/elektron_outbox_8.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "e8838de8-ce49-436c-90b8-c44cdf95b8f5",
+      "name": "Boss VE-22 Vocal Performer",
+      "description": "Boss VE-22 Vocal Performer là bộ xử lý giọng hát dạng pedal, có EQ, compressor, reverb, delay, chỉnh cao độ và tạo bè. Ngõ micro XLR, ngõ ra và kết nối USB hỗ trợ phối hợp hệ thống biểu diễn hoặc ghi âm. Phù hợp thuê cho ca sĩ, nhóm acoustic hoặc phần trình diễn cần đổi hiệu ứng trực tiếp. Nên chuẩn bị preset, kiểm tra nguồn điện và cân chỉnh hiệu ứng trước khi lên sân khấu.",
+      "word_count": 79,
+      "source_url": "https://www.thomann.de/de/boss_ve_22_vocal_performer.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "ab042d78-0198-48e6-b4f8-ec95f12d5e8f",
+      "name": "SSL Fusion",
+      "description": "SSL Fusion là bộ xử lý stereo analog dành cho phối trộn và mastering. Các phần Vintage Drive, EQ, nén vùng cao, xử lý độ rộng stereo và transformer cho phép điều chỉnh màu sắc tín hiệu. Phù hợp thuê cho phiên hoàn thiện bản nhạc hoặc thử cấu hình phòng thu với thiết bị ngoài. Cần phối ghép đúng mức line và đường insert; thiết bị này không phải bàn trộn hay bộ khuếch đại loa.",
+      "word_count": 77,
+      "source_url": "https://www.thomann.de/de/ssl_fusion.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "20dcbc5f-4297-4dd2-b578-cf90c1bbc07a",
+      "name": "the t.racks DSP 408",
+      "description": "the t.racks DSP 408 là bộ quản lý loa số với bốn ngõ vào và tám ngõ ra XLR. Các giao tiếp USB, mạng và cổng điều khiển hỗ trợ cấu hình, đưa tín hiệu tới nhiều đường trong hệ thống âm thanh. Phù hợp thuê cho sân khấu hoặc sự kiện cần tổ chức các nhóm loa riêng. Nên có người vận hành hiểu cấu hình hệ thống và kiểm tra preset, sơ đồ kết nối trước khi phát tín hiệu.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/the_t.racks_dsp_408.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "8a0507a9-942a-4bde-923a-ffd2d2ad1e55",
+      "name": "TC-Helicon VoiceLive Play",
+      "description": "TC-Helicon VoiceLive Play là pedal xử lý giọng hát với hiệu ứng reverb, tạo bè, nhân đôi giọng và chỉnh cao độ. Looper, ngõ micro XLR, ngõ ra stereo cùng kết nối USB hỗ trợ biểu diễn và luyện tập. Phù hợp thuê cho ca sĩ hoặc nhóm acoustic muốn thay đổi màu giọng trong chương trình. Nên thử preset, cách nhận tông bài và mức hiệu ứng với phần nhạc đệm trước buổi diễn.",
+      "word_count": 75,
+      "source_url": "https://www.thomann.de/de/tchelicon_voicelive_play.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "5feb1460-dbe6-48df-a072-3a9439365e69",
+      "name": "Audota AVE-100 Vocal Multi Effects",
+      "description": "Audota AVE-100 là bộ hiệu ứng giọng hát dạng pedal, hỗ trợ chỉnh cao độ, tạo bè, reverb, delay và looper. KeyLearn nhận tông qua nguồn âm phù hợp; ngõ micro XLR và các ngõ kết nối phục vụ phối hợp hệ thống biểu diễn. Có thể thuê cho hát acoustic, tập luyện hoặc làm nội dung. Nên chuẩn bị tông bài, kiểm tra nguồn điện và thử mức hiệu ứng trước khi sử dụng trong chương trình.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/audota_ave_100_vocal_multi_effects.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "8d832dcd-a0e6-49a1-b444-41ef51d68355",
+      "name": "Dateq SPL-2 MKII",
+      "description": "Dateq SPL-2 MKII là bộ limiter hai kênh dùng để kiểm soát mức tín hiệu trong hệ thống âm thanh. Các núm Threshold, Output và khả năng niêm phong thiết lập phù hợp khi cần giữ cấu hình vận hành đã thống nhất. Có thể thuê cho chương trình hoặc địa điểm cần kiểm soát mức phát qua hệ thống. Cần người phụ trách âm thanh căn chỉnh với chuỗi thiết bị thực tế; limiter không tự thay thế việc bố trí và theo dõi âm lượng.",
+      "word_count": 87,
+      "source_url": "https://www.thomann.de/de/dateq_spl2.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "3e4bb131-a495-42bf-a057-b2b69261482d",
+      "name": "SSL Bus Compressor Classic",
+      "description": "SSL Bus Compressor Classic là bộ nén stereo analog cho bus tổng, có điều chỉnh threshold, attack, release, tỷ lệ nén và bù mức. Bộ lọc sidechain cùng VCA Drive hỗ trợ kiểm soát cách xử lý tín hiệu. Phù hợp thuê cho phiên trộn hoặc mastering cần thao tác trên phần cứng. Nên kết nối qua đường line hoặc insert phù hợp, kiểm tra mức vào ra và so sánh bản xử lý với tín hiệu gốc.",
+      "word_count": 78,
+      "source_url": "https://www.thomann.de/de/ssl_bus_compressor_classic.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "ad12a7ba-a021-4915-9c6a-4d0573302ee4",
+      "name": "the t.racks FIR DSP 408",
+      "description": "the t.racks FIR DSP 408 là bộ quản lý loa số với bốn ngõ vào, tám ngõ ra và hỗ trợ bộ lọc FIR. Ngõ XLR, giao tiếp USB cùng mạng giúp cấu hình, phối hợp nhiều đường loa trong hệ thống sự kiện. Phù hợp thuê khi cần thiết lập hệ thống có người phụ trách kỹ thuật. Nên xác nhận cấu hình bộ lọc, thiết bị điều khiển và sơ đồ tín hiệu trước khi đưa vào vận hành.",
+      "word_count": 81,
+      "source_url": "https://www.thomann.de/de/the_t.racks_fir_dsp_408.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "2b63621f-53e6-4321-9bdf-c3aa804e112c",
+      "name": "Endorphin.es Evil Pet",
+      "description": "Endorphin.es Evil Pet là bộ xử lý granular stereo có thể kết hợp tổng hợp âm, ghi và phát vật liệu âm thanh. Thiết bị nhận nguồn line, nhạc cụ, micro tích hợp hoặc mẫu từ thẻ nhớ, đồng thời hỗ trợ điều khiển MIDI. Phù hợp thuê cho biểu diễn nhạc điện tử, thiết kế âm thanh hoặc thử nghiệm hiệu ứng. Cần chuẩn bị nguồn tín hiệu, thẻ nhớ tương thích và làm quen cách lưu, gọi thiết lập trước buổi diễn.",
+      "word_count": 84,
+      "source_url": "https://www.thomann.de/de/endorphines_evil_pet.htm",
+      "verified_on": "2026-12-05"
+    },
+    {
+      "product_id": "67cdf80e-9143-43a9-b5e8-abd915941984",
+      "name": "Behringer DEQ2496 Ultra-Curve Pro",
+      "description": "Behringer DEQ2496 Ultra-Curve Pro là bộ xử lý EQ và động học dành cho hệ thống PA hoặc công việc hoàn thiện âm thanh. Thiết bị có EQ đồ họa, EQ tham số, phân tích phổ RTA, limiter và các phần xử lý stereo. Phù hợp thuê khi cần cân chỉnh hệ thống hoặc kiểm tra đáp ứng tín hiệu. Nên có người vận hành kỹ thuật; các chức năng đo, tự cân chỉnh cần cấu hình và phụ kiện phù hợp.",
+      "word_count": 82,
+      "source_url": "https://www.thomann.de/de/behringer_deq2496_ultracurve_pro.htm",
+      "verified_on": "2026-12-05"
+    }
+  ]
+}

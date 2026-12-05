@@ -85,7 +85,7 @@ def test_customer_catalog_contains_no_physical_identity(equipment, stock):
     t, units = stock(1)
     response = equipment.get('/catalog/' + t)
     assert response.status_code == 200
-    assert set(response.json()) == {'id', 'name', 'category_id', 'brand', 'specifications', 'description', 'image_url', 'daily_rate', 'active'}
+    assert set(response.json()) == {'id', 'name', 'category_id', 'brand', 'specifications', 'description', 'image_url', 'daily_rate', 'active', 'stock_count'}
     assert units[0]['id'] not in response.text and units[0]['code'] not in response.text
 
 

@@ -230,7 +230,7 @@ def maintenance(unit_id: str, data: MaintenanceInput, actor=Depends(admin), sess
 
 def available_query(type_id, start, end):
     overlap = exists(select(Reservation.id).where(Reservation.unit_id == Unit.id, Reservation.active, Reservation.start_at < end, Reservation.end_at > start))
-    return select(Unit).where(Unit.type_id == type_id, Unit.active, Unit.condition == 'NORMAL', ~overlap).order_by(Unit.code)
+    return select(Unit).where(Unit.type_id == type_id, Unit.active, Unit.condition == 'NORMAL', Unit.custody_order.is_(None), ~overlap).order_by(Unit.code)
 
 
 @app.get('/availability')
@@ -245,7 +245,7 @@ def availability(type_id: str, start_at: datetime, end_at: datetime, session=Dep
     overlap=exists(select(Reservation.id).join(Group).where(Reservation.unit_id==Unit.id,Reservation.active,
         Reservation.start_at<end_at,Reservation.end_at>start_at,
         Reservation.active))
-    count=session.scalar(select(func.count()).select_from(Unit).where(Unit.type_id==type_id,Unit.active,Unit.condition=='NORMAL',~overlap))
+    count=session.scalar(select(func.count()).select_from(Unit).where(Unit.type_id==type_id,Unit.active,Unit.condition=='NORMAL',Unit.custody_order.is_(None),~overlap))
     return {'type_id': type_id, 'available': count}
 
 

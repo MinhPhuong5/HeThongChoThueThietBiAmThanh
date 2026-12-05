@@ -41,12 +41,14 @@ def quote(data: QuoteInput, session=Depends(db)):
             schedule_issue = str(error)
     ids = [i.type_id for i in data.items]
     products = {t.id: (t, c) for t, c in session.execute(select(EquipmentType, EquipmentCategory).join(EquipmentCategory).where(EquipmentType.id.in_(ids)))}
+    stock = dict(session.execute(select(Unit.type_id, func.count()).where(Unit.type_id.in_(ids), Unit.active,
+        Unit.condition == 'NORMAL', Unit.custody_order.is_(None)).group_by(Unit.type_id)).all())
     counts = {}
     if has_schedule and not schedule_issue:
         overlap = exists(select(Reservation.id).join(Group).where(Reservation.unit_id == Unit.id, Reservation.active,
             Reservation.start_at < data.end_at, Reservation.end_at > data.start_at,
             Reservation.active))
-        counts = dict(session.execute(select(Unit.type_id, func.count()).where(Unit.type_id.in_(ids), Unit.active, Unit.condition == 'NORMAL', ~overlap).group_by(Unit.type_id)).all())
+        counts = dict(session.execute(select(Unit.type_id, func.count()).where(Unit.type_id.in_(ids), Unit.active, Unit.condition == 'NORMAL', Unit.custody_order.is_(None), ~overlap).group_by(Unit.type_id)).all())
     rows, rates = [], {}
     for item in data.items:
         pair = products.get(item.type_id)
@@ -54,9 +56,10 @@ def quote(data: QuoteInput, session=Depends(db)):
             rows.append(dict(type_id=item.type_id, quantity=item.quantity, rentable=False, issue='Sản phẩm không còn tồn tại.'))
             continue
         t, category = pair
-        issue = 'Sản phẩm đã ngừng hoạt động.' if not t.active else 'Danh mục đã ngừng hoạt động.' if category.status != 'ACTIVE' else 'Không đủ thiết bị cho số lượng và lịch đã chọn.' if has_schedule and not schedule_issue and counts.get(t.id, 0) < item.quantity else None
+        maximum = min(stock.get(t.id,0), counts.get(t.id,0)) if has_schedule and not schedule_issue else stock.get(t.id,0)
+        issue = 'Sản phẩm đã ngừng hoạt động.' if not t.active else 'Danh mục đã ngừng hoạt động.' if category.status != 'ACTIVE' else f'Chỉ còn {maximum} sản phẩm có thể thuê. Vui lòng giảm số lượng.' if maximum < item.quantity else None
         rows.append(dict(type_id=t.id, name=t.name, image_url=t.image_url, category_id=t.category_id, category_status=category.status,
-                         active=t.active, daily_rate=t.daily_rate, quantity=item.quantity, rentable=issue is None, issue=issue))
+                         active=t.active, daily_rate=t.daily_rate, stock_count=stock.get(t.id,0), max_quantity=maximum, quantity=item.quantity, rentable=issue is None, issue=issue))
         rates[t.id] = t.daily_rate
     valid = has_schedule and not schedule_issue and all(row['rentable'] for row in rows)
     rental_days = days(data.start_at, data.end_at) if has_schedule else 1

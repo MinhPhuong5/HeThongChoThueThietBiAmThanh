@@ -81,3 +81,21 @@ def test_quote_without_schedule_refreshes_metadata_and_returns_no_booking_token(
     assert quote['items'][0]['daily_rate']==240000
     assert not quote['valid'] and quote['quote_token'] is None
     assert quote['availability_checked'] is False
+
+
+def test_quantity_cannot_exceed_stock_even_without_a_schedule(stock,equipment,rental,headers,internal_headers):
+    product,_=stock(2)
+    data=body(product)
+    excessive={**data,'items':[dict(type_id=product,quantity=6)]}
+    for payload in (excessive,dict(items=excessive['items'])):
+        quoted=equipment.post('/cart/quote',json=payload).json()
+        assert not quoted['valid'] and quoted['quote_token'] is None
+        assert quoted['items'][0]['max_quantity']==2
+        assert not quoted['items'][0]['rentable'] and '2' in quoted['items'][0]['issue']
+    normal={**data,'items':[dict(type_id=product,quantity=2)]}
+    quoted=equipment.post('/cart/quote',json=normal).json()
+    assert quoted['valid'] and quoted['items'][0]['max_quantity']==2
+    response=rental.post('/rentals',headers=headers,json={**excessive,'quote_token':quoted['quote_token'],'operation_id':uuid.uuid4().hex})
+    assert response.status_code==409,response.text
+    reservation=equipment.post('/internal/reservations',headers=internal_headers,json={k:v for k,v in dict(**excessive,operation_id=uuid.uuid4().hex,order_id=str(uuid.uuid4())).items() if k!='delivery_address'})
+    assert reservation.status_code==409,reservation.text

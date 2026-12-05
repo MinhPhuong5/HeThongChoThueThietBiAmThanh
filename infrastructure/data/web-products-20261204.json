@@ -36,7 +36,7 @@
       "product_id": "534cab33-b6d6-4494-a7ff-68cfd24acd3a",
       "stored_image_url": "/api/equipment/media/products/47436426f3354c3b0116da5b42a7f5b7893bf28f728aebb6dbf10fe92445557b.webp",
       "temporary_daily_rate_vnd": 160000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "the t.mix xmix 1202 FX USB",
@@ -54,7 +54,7 @@
       "product_id": "38b8020b-f032-47dd-8f7c-c2d0cb8048a1",
       "stored_image_url": "/api/equipment/media/products/ae33d5b01e7fb90f3f49e09405c3c01245c850d5eda75f7754e6e52ca71f6e1f.webp",
       "temporary_daily_rate_vnd": 170000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "SSL Big SiX",
@@ -108,7 +108,7 @@
       "product_id": "5ce1d11b-07f7-4fd2-a0cd-38a9c917b84d",
       "stored_image_url": "/api/equipment/media/products/b8b0db1f344da86a3e8925aa37889c074cabcc1f7da5693daea6a6c2fe1d54cb.webp",
       "temporary_daily_rate_vnd": 200000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "the t.mix xmix 802 USB",
@@ -126,7 +126,7 @@
       "product_id": "d3a718ad-312b-44b4-a402-8ba7568390bf",
       "stored_image_url": "/api/equipment/media/products/9a4cfa4bcdcde7249fc7490de9510af2f1fd2bd0c6039dbd69b4efcf89c1101e.webp",
       "temporary_daily_rate_vnd": 210000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Mackie ProFX16v3",
@@ -144,7 +144,7 @@
       "product_id": "2edb4ae1-4441-4560-8586-374611385ef6",
       "stored_image_url": "/api/equipment/media/products/aef074adf829198c463d3243d25145b8d7f9fd4aa31817b5469abee8d5f93550.webp",
       "temporary_daily_rate_vnd": 220000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Soundcraft Notepad-12FX",
@@ -162,7 +162,7 @@
       "product_id": "e768088c-8d78-46b8-ac7c-8438cb847cff",
       "stored_image_url": "/api/equipment/media/products/73718bc2fedae9e1f08580f2a552cad107a00006c7f84c3e69054bc67a4b1ac7.webp",
       "temporary_daily_rate_vnd": 230000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Tascam Model 2400",
@@ -180,7 +180,7 @@
       "product_id": "8abbfd24-caf3-48a6-b8fb-8768e3469a9e",
       "stored_image_url": "/api/equipment/media/products/a0e34525c8b1031ffb90b0d3ad2f479629a416fdd46662ce72c6298c5c053801.webp",
       "temporary_daily_rate_vnd": 240000,
-      "stock_units": 3
+      "stock_units": 1
     },
     {
       "name": "Bose S1 Pro Plus",
@@ -198,7 +198,7 @@
       "product_id": "5dc89f32-4847-4181-869c-49f82fec695e",
       "stored_image_url": "/api/equipment/media/products/a3a48d5f1756d881194d33829534a96d226e2c66b561ce5aa50d1eaf3dea3442.webp",
       "temporary_daily_rate_vnd": 200000,
-      "stock_units": 3
+      "stock_units": 8
     },
     {
       "name": "EV Everse 8",
@@ -216,7 +216,7 @@
       "product_id": "db0cd23b-5b80-471a-b4ee-1cadf4715d01",
       "stored_image_url": "/api/equipment/media/products/b2ca1a525c57d50de80ed8bef820a45a6d85bdb336bd7715da5c1d7020a3a68c.webp",
       "temporary_daily_rate_vnd": 210000,
-      "stock_units": 3
+      "stock_units": 9
     },
     {
       "name": "the box MA120 MKII",
@@ -234,7 +234,7 @@
       "product_id": "131dc689-a351-4658-ba64-863479e609b8",
       "stored_image_url": "/api/equipment/media/products/7b096f73d826fddc2d3b7eee05388a5ee788883173dfe47ebfd920032e73631a.webp",
       "temporary_daily_rate_vnd": 220000,
-      "stock_units": 3
+      "stock_units": 6
     },
     {
       "name": "EV ZLX 12P G2",
@@ -252,7 +252,7 @@
       "product_id": "380549b3-61ed-41e5-8a41-af17e7541bf7",
       "stored_image_url": "/api/equipment/media/products/934f703d570e7e349e9ab9d5b41e8e2f97db438bbc1c70e65dd1b74be9096a88.webp",
       "temporary_daily_rate_vnd": 230000,
-      "stock_units": 3
+      "stock_units": 10
     },
     {
       "name": "Alto TS 415",
@@ -270,7 +270,7 @@
       "product_id": "80ae3c82-a1ec-47c0-95e9-ae7bf6d86432",
       "stored_image_url": "/api/equipment/media/products/ba98defb57b3e2c490d99e0de15d16f554c2843bdb57b4ea83f8f8c775109b18.webp",
       "temporary_daily_rate_vnd": 240000,
-      "stock_units": 3
+      "stock_units": 6
     },
     {
       "name": "Alto TS 408",
@@ -288,7 +288,7 @@
       "product_id": "c3c81058-a304-4ddc-8df6-c82afb2c7f50",
       "stored_image_url": "/api/equipment/media/products/8f491ce5cc813ea150036a9b8db9729f06539d43530b0b5d44c386a9aa0dd56d.webp",
       "temporary_daily_rate_vnd": 250000,
-      "stock_units": 3
+      "stock_units": 5
     },
     {
       "name": "Behringer B205D",
@@ -306,7 +306,7 @@
       "product_id": "82d4c7ea-8fe9-4305-b4e3-ffce98271c0e",
       "stored_image_url": "/api/equipment/media/products/b0f220895c38729b0bc0f31b17c1797f48e0bc24ca76137e9be58fdbfe6aac85.webp",
       "temporary_daily_rate_vnd": 260000,
-      "stock_units": 3
+      "stock_units": 7
     },
     {
       "name": "RCF Art 715-A MK V",
@@ -324,7 +324,7 @@
       "product_id": "bbb618d8-108e-4f8e-a008-15f7a11aee52",
       "stored_image_url": "/api/equipment/media/products/1be9a9987639ed14c10afd9b46c8a5691742357b3e654552fc561ea29bd0e9b6.webp",
       "temporary_daily_rate_vnd": 270000,
-      "stock_units": 3
+      "stock_units": 5
     },
     {
       "name": "the box pro DSX 112",
@@ -342,7 +342,7 @@
       "product_id": "942fa2db-24ef-41b5-90bf-9aae397d2630",
       "stored_image_url": "/api/equipment/media/products/7b8cacd0f920947d8adc2aae3356a8acc472487b79ff489f42ac9754e64a61fb.webp",
       "temporary_daily_rate_vnd": 280000,
-      "stock_units": 3
+      "stock_units": 8
     },
     {
       "name": "the box pro Achat 104 A",
@@ -360,7 +360,7 @@
       "product_id": "cca008c2-21bc-44c5-8744-6c8064df2d14",
       "stored_image_url": "/api/equipment/media/products/7a926f9772a356ea763f65298c55996c1ffaf9bc09ae32ec32c917e379adfcb4.webp",
       "temporary_daily_rate_vnd": 290000,
-      "stock_units": 3
+      "stock_units": 7
     },
     {
       "name": "Shure SM58 LC",
@@ -378,7 +378,7 @@
       "product_id": "cbec9dc4-1171-403e-b069-de755e42b420",
       "stored_image_url": "/api/equipment/media/products/17d60d0cb156db07faa87784029a3f892c1661db7066360cffefa45239f90bd6.webp",
       "temporary_daily_rate_vnd": 80000,
-      "stock_units": 3
+      "stock_units": 7
     },
     {
       "name": "Shure SM58S",
@@ -396,7 +396,7 @@
       "product_id": "bafeebe4-1310-4513-af56-3855c48b188a",
       "stored_image_url": "/api/equipment/media/products/b3f9d8d15a9320812f98458ff402e99ab4f4b9868fc2556c90e641c3d3250d95.webp",
       "temporary_daily_rate_vnd": 90000,
-      "stock_units": 3
+      "stock_units": 8
     },
     {
       "name": "the t.bone MB85 Beta",
@@ -414,7 +414,7 @@
       "product_id": "d9f8de51-b3f3-4464-92e5-7f2dd33717ff",
       "stored_image_url": "/api/equipment/media/products/5c19d53cad452b1cb60c015080f21ac7490597a94358c6b913f21f5d3536908b.webp",
       "temporary_daily_rate_vnd": 100000,
-      "stock_units": 3
+      "stock_units": 8
     },
     {
       "name": "Sennheiser E 945",
@@ -432,7 +432,7 @@
       "product_id": "87004ca4-545f-47eb-ac8e-e3da5aa18083",
       "stored_image_url": "/api/equipment/media/products/f11cf8ab92b41baf01854fa09c0f9ebbe0e8465fea5df5e08c602cc0b2545e60.webp",
       "temporary_daily_rate_vnd": 110000,
-      "stock_units": 3
+      "stock_units": 6
     },
     {
       "name": "Sennheiser E 935",
@@ -450,7 +450,7 @@
       "product_id": "ee1e5701-e761-43c1-9aa8-21e15d201be0",
       "stored_image_url": "/api/equipment/media/products/fb095c368270d4b67050d825c7176691b75058dfb3d9ab9ac9f0eb0deb930640.webp",
       "temporary_daily_rate_vnd": 120000,
-      "stock_units": 3
+      "stock_units": 5
     },
     {
       "name": "sE Electronics V8 Black",
@@ -468,7 +468,7 @@
       "product_id": "14e21ee9-f0e2-4dcd-9821-2d3331424b02",
       "stored_image_url": "/api/equipment/media/products/84f46d8f49dc9c88ca243891453052d690364abb6e0706af38ab100b91e28390.webp",
       "temporary_daily_rate_vnd": 130000,
-      "stock_units": 3
+      "stock_units": 6
     },
     {
       "name": "sE Electronics V7 Black",
@@ -486,7 +486,7 @@
       "product_id": "e18fead0-5b91-4590-9dcb-d3d843545612",
       "stored_image_url": "/api/equipment/media/products/f873662cfd97e035a8d6d623f8b20e07346b80c63149034a21a52afa4bbe67b2.webp",
       "temporary_daily_rate_vnd": 140000,
-      "stock_units": 3
+      "stock_units": 5
     },
     {
       "name": "the t.bone MB 88U Dual",
@@ -504,7 +504,7 @@
       "product_id": "d9965f19-1f35-41bf-ad37-6c5b64f90742",
       "stored_image_url": "/api/equipment/media/products/ddb58902680dbf6995ef090aeaca80227047bec51eb465f0895cab57708e2f16.webp",
       "temporary_daily_rate_vnd": 150000,
-      "stock_units": 3
+      "stock_units": 7
     },
     {
       "name": "beyerdynamic M 88",
@@ -522,7 +522,7 @@
       "product_id": "92668105-828b-4a74-9bfc-c454a5266b94",
       "stored_image_url": "/api/equipment/media/products/a84200b40e2eadc3ae9ae7812f8378f838c68c033b45ef5b317fdaf87408956e.webp",
       "temporary_daily_rate_vnd": 160000,
-      "stock_units": 3
+      "stock_units": 10
     },
     {
       "name": "Telefunken M80 Standard",
@@ -540,7 +540,7 @@
       "product_id": "dcab6dea-abaf-467b-a4e8-b034621b33de",
       "stored_image_url": "/api/equipment/media/products/8dcb00491a7890f72abfdf8613094a8a1aa760896d40babe7a01da7569fad8ea.webp",
       "temporary_daily_rate_vnd": 170000,
-      "stock_units": 3
+      "stock_units": 9
     },
     {
       "name": "Millenium MS 2003",
@@ -558,7 +558,7 @@
       "product_id": "e1eba642-ac7a-4258-b416-15c7e4d5c2ea",
       "stored_image_url": "/api/equipment/media/products/e6113febcaf0fb2e10d6ecd596b34eda7f0465028115f3421dd82a5b875865b3.webp",
       "temporary_daily_rate_vnd": 30000,
-      "stock_units": 3
+      "stock_units": 10
     },
     {
       "name": "K&M 210/9 Black",
@@ -576,7 +576,7 @@
       "product_id": "15580e09-a68a-4359-8c8b-414e324ed571",
       "stored_image_url": "/api/equipment/media/products/2cc45031f3d47cad3f668cd18e25aabab9175ea72a7c6812c606b0b24d816672.webp",
       "temporary_daily_rate_vnd": 40000,
-      "stock_units": 3
+      "stock_units": 8
     },
     {
       "name": "Fun Generation Mic Stand",
@@ -594,7 +594,7 @@
       "product_id": "93371349-d06a-4079-8918-306cfe41a2e1",
       "stored_image_url": "/api/equipment/media/products/98ba9086d38229ee810322b0c99fd218323a3d93f2fa0d58bd408a6393d55c7b.webp",
       "temporary_daily_rate_vnd": 50000,
-      "stock_units": 3
+      "stock_units": 5
     },
     {
       "name": "Millenium MS 2005",
@@ -612,7 +612,7 @@
       "product_id": "45951edd-9394-42e7-8e85-37586bebccf2",
       "stored_image_url": "/api/equipment/media/products/248222d1ef835844950253e5e2363676a5177e2905a684c58f37b7449fefb8fd.webp",
       "temporary_daily_rate_vnd": 60000,
-      "stock_units": 3
+      "stock_units": 5
     },
     {
       "name": "Gravity MS 4322 B Microphone Stand",
@@ -630,7 +630,7 @@
       "product_id": "f65acd58-30b4-4c8a-8f8e-a687ada68c29",
       "stored_image_url": "/api/equipment/media/products/fe099b97f3ddd873718049e385631403b682cefc9da80468c0484db5ed71aeea.webp",
       "temporary_daily_rate_vnd": 70000,
-      "stock_units": 3
+      "stock_units": 7
     },
     {
       "name": "K&M 26050 Black Large",
@@ -648,7 +648,7 @@
       "product_id": "e5d909b3-58c9-43ad-b4ea-259a145c7aa4",
       "stored_image_url": "/api/equipment/media/products/fcbb9eca842a7fdbb95ce5a564a84f8c100d4ba5e88f6aab9f2b1d70fdfdbb93.webp",
       "temporary_daily_rate_vnd": 80000,
-      "stock_units": 3
+      "stock_units": 9
     },
     {
       "name": "Superlux MS 200",
@@ -666,7 +666,7 @@
       "product_id": "607967b8-3299-48a3-a4ae-35df532a4907",
       "stored_image_url": "/api/equipment/media/products/16e1ab7a2e14857e3318b15c4a48806ce28ac4466cb4e7dcc223d2701c76b7e0.webp",
       "temporary_daily_rate_vnd": 90000,
-      "stock_units": 3
+      "stock_units": 7
     },
     {
       "name": "Gravity MS 231 HB Microphone Stand",
@@ -684,7 +684,7 @@
       "product_id": "64712123-1391-4d97-8466-bee42112bc42",
       "stored_image_url": "/api/equipment/media/products/a5ebf9caddf242c1038d2703125ba2e36042f696bffd62ee84000e22f664de99.webp",
       "temporary_daily_rate_vnd": 100000,
-      "stock_units": 3
+      "stock_units": 6
     },
     {
       "name": "Roadworx Slim Line Mic Stand",
@@ -702,7 +702,7 @@
       "product_id": "68cff35c-0411-441b-ab01-d129ae406bac",
       "stored_image_url": "/api/equipment/media/products/af4aefc23330b5ed6efe16c29cde5c444c907ec68134db76ccab0d8c2392c234.webp",
       "temporary_daily_rate_vnd": 110000,
-      "stock_units": 3
+      "stock_units": 6
     },
     {
       "name": "Superlux MS-108E",
@@ -720,7 +720,7 @@
       "product_id": "a2cd771d-e678-4967-91fb-ce773b19c1e3",
       "stored_image_url": "/api/equipment/media/products/de113f7447011a49baa006d37f9d4df68e4130d53d0a47f4f7025ddc629a7506.webp",
       "temporary_daily_rate_vnd": 120000,
-      "stock_units": 3
+      "stock_units": 8
     },
     {
       "name": "the t.amp E-400",
@@ -738,7 +738,7 @@
       "product_id": "b221fa0c-7578-4272-ac35-14afa3a39c65",
       "stored_image_url": "/api/equipment/media/products/38e1992e8b3f6fd1ad1fe25dced0d9c8d06b082e2f4e21b1f1b280e98fdaed3d.webp",
       "temporary_daily_rate_vnd": 180000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "the t.amp TSA 4-700",
@@ -774,7 +774,7 @@
       "product_id": "69644acc-c3dc-4d16-ad74-e91a363a2eb5",
       "stored_image_url": "/api/equipment/media/products/a9f440d98407e506da44420bf6950ed2e56011c25ae686480f63592ff6394ffa.webp",
       "temporary_daily_rate_vnd": 200000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Crown XLS 1502",
@@ -792,7 +792,7 @@
       "product_id": "251f756c-1a4d-4f67-a68c-2839895b9d5a",
       "stored_image_url": "/api/equipment/media/products/427546b006829185274045ccc60159bb4be5a27b2573c56533ec2e9139e15e8c.webp",
       "temporary_daily_rate_vnd": 210000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Sirus Z-Amp 4.250T",
@@ -828,7 +828,7 @@
       "product_id": "d4cc2e72-29f7-42c9-b8b3-eb585b3de063",
       "stored_image_url": "/api/equipment/media/products/a927aea4f216b744a73e97185dbef369c66845d7c9d53e3d349c9ff35adbd7b9.webp",
       "temporary_daily_rate_vnd": 230000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Crown XLS 1002",
@@ -846,7 +846,7 @@
       "product_id": "dd7bccee-84d7-4515-8e35-38827eee1fb1",
       "stored_image_url": "/api/equipment/media/products/e7585435f412bbf4e392fe7c8dd01f2fc4ef0a17eeba5d6fd7c5c582858f7604.webp",
       "temporary_daily_rate_vnd": 240000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Behringer NX6000",
@@ -882,7 +882,7 @@
       "product_id": "2ca3c857-7afb-491e-a640-30b66f05dc9b",
       "stored_image_url": "/api/equipment/media/products/200aff46bad9518c4d29f7d29ba64537160bf0214a6e05e166cddc3eb603228f.webp",
       "temporary_daily_rate_vnd": 260000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "the t.racks DSP 4x4 Mini Amp",
@@ -900,7 +900,7 @@
       "product_id": "7edb4427-5291-4cc5-a983-023b0dcd0901",
       "stored_image_url": "/api/equipment/media/products/a07ac48716fd90eb081c77c7137f589dc005fa277f8e247c8d292f247d0663ba.webp",
       "temporary_daily_rate_vnd": 270000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Teenage Engineering EP/BC–1",
@@ -918,7 +918,7 @@
       "product_id": "51624f27-e431-4393-91be-3e56b3b0078c",
       "stored_image_url": "/api/equipment/media/products/5c3f9ea07792bcd1b02bd814d185e8a47e7a1b32301513f522d49830919880bc.webp",
       "temporary_daily_rate_vnd": 100000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Tascam CD-400U DAB",
@@ -936,7 +936,7 @@
       "product_id": "6bbecc7a-e5bd-4c10-a75b-6dfaab6c4f95",
       "stored_image_url": "/api/equipment/media/products/f8c270b9a1c5248eba5d548ab3d2d86609d7e4329cd4280b941b58d306724a5d.webp",
       "temporary_daily_rate_vnd": 110000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Omnitronic XDP-1502 CD-MP3 Player",
@@ -954,7 +954,7 @@
       "product_id": "dd1ca9dd-08f9-4549-a5e0-cfa3f92ab912",
       "stored_image_url": "/api/equipment/media/products/620580dcf3e5ff76f4b722af35d0666dc2a124bb18c9bae9bbca3390f7e23615.webp",
       "temporary_daily_rate_vnd": 120000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Tascam CD-A580 V2",
@@ -972,7 +972,7 @@
       "product_id": "67bef920-2557-4341-8208-723c31818508",
       "stored_image_url": "/api/equipment/media/products/fe8f4d5fbae30fd28f7a096d44c2dd4d0c1274348f5f0e75356e7a22b631c938.webp",
       "temporary_daily_rate_vnd": 130000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Omnitronic XMT-1400 MK2",
@@ -990,7 +990,7 @@
       "product_id": "2b32d2bd-75f1-4626-81e9-9109e929307f",
       "stored_image_url": "/api/equipment/media/products/61efdf8c8abeb60d9e072b6110e712e9ed46590d3fdbe2e75236c15431c75aa8.webp",
       "temporary_daily_rate_vnd": 140000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Tascam CD-6010",
@@ -1026,7 +1026,7 @@
       "product_id": "368f84dd-d997-4943-a025-63b34faee55f",
       "stored_image_url": "/api/equipment/media/products/1c82fd79d29767b9de860183907d4cef411b9222e416135ab079a8f8da371a28.webp",
       "temporary_daily_rate_vnd": 160000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Omnitronic XDP-3002 Dual-CD-MP3 Player",
@@ -1044,7 +1044,7 @@
       "product_id": "ac8b6b78-3c27-49a1-a48a-b868b84fbf15",
       "stored_image_url": "/api/equipment/media/products/900734ef8afc4fe88a5a936ca744454515b7f77b9319ac613fd73159a2fba2dd.webp",
       "temporary_daily_rate_vnd": 170000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Omnitronic XDP-3001 Dual CD-MP3 Player",
@@ -1098,7 +1098,7 @@
       "product_id": "c63f1dd7-bd5b-4ec3-8343-89d2a6bcac48",
       "stored_image_url": "/api/equipment/media/products/430b54ddaf63c975adfc31bd303871e7795b940fe31d41b8aacf8b5c970514ed.webp",
       "temporary_daily_rate_vnd": 150000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "RME Fireface UCX II",
@@ -1134,7 +1134,7 @@
       "product_id": "31753779-a9d6-46c0-8ac2-bb9754a629b0",
       "stored_image_url": "/api/equipment/media/products/5a8b549d2bdf865ab55f795d69792bc1ff888ad4268b483fc5084e9d6050e252.webp",
       "temporary_daily_rate_vnd": 170000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Focusrite Scarlett 2i2 4th Generation",
@@ -1170,7 +1170,7 @@
       "product_id": "fd80835a-ac4c-4d12-8274-4396871b62c9",
       "stored_image_url": "/api/equipment/media/products/6e81fdba0a5c0f1052e0be2e4e33b1edc126ae208092c59610252e5d1cbabf22.webp",
       "temporary_daily_rate_vnd": 190000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Audient iD2+",
@@ -1206,7 +1206,7 @@
       "product_id": "d41598a7-5e36-4ba1-b3b9-084599ea6301",
       "stored_image_url": "/api/equipment/media/products/267ee07ed3f1236fd6e9b08b4a1e09e1151e8f4b4386ec8e775306048186c0cf.webp",
       "temporary_daily_rate_vnd": 210000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Behringer UMC404HD",
@@ -1224,7 +1224,7 @@
       "product_id": "91c53a3e-3bde-426c-b351-a1e1df9c28b2",
       "stored_image_url": "/api/equipment/media/products/6384da116dacd5a544aa5cf536400bb4eb4e3320c3473eb7288e5d574dbdb9c4.webp",
       "temporary_daily_rate_vnd": 220000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "Audient iD14 MKII",
@@ -1242,7 +1242,7 @@
       "product_id": "63edf03a-8a4f-4f5a-a433-8ff8c38b9845",
       "stored_image_url": "/api/equipment/media/products/b50ee24af90c701793d33d7e47309e2a6a0a318f47b4fd236db9e4eaec0e6043.webp",
       "temporary_daily_rate_vnd": 230000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Elektron Outbox 8",
@@ -1260,7 +1260,7 @@
       "product_id": "696efed1-dbc8-456e-862c-a4f51f03bfd5",
       "stored_image_url": "/api/equipment/media/products/618f3f8d9ed13988c0ec4bfd0e1a85653a618a9b6994dc130d8f7b54ed92dc57.webp",
       "temporary_daily_rate_vnd": 240000,
-      "stock_units": 3
+      "stock_units": 1
     },
     {
       "name": "Boss VE-22 Vocal Performer",
@@ -1278,7 +1278,7 @@
       "product_id": "e8838de8-ce49-436c-90b8-c44cdf95b8f5",
       "stored_image_url": "/api/equipment/media/products/78b5e9099932fc2cf22aee35a0c82c979767915614738ea62b7b864328652142.webp",
       "temporary_daily_rate_vnd": 160000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "SSL Fusion",
@@ -1296,7 +1296,7 @@
       "product_id": "ab042d78-0198-48e6-b4f8-ec95f12d5e8f",
       "stored_image_url": "/api/equipment/media/products/9d0e5cc47b2d48fd02782ef6afedfa70681988101c9b0fa9302c731dcc3fd330.webp",
       "temporary_daily_rate_vnd": 170000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "the t.racks DSP 408",
@@ -1314,7 +1314,7 @@
       "product_id": "20dcbc5f-4297-4dd2-b578-cf90c1bbc07a",
       "stored_image_url": "/api/equipment/media/products/f55a3cc8db4036743037ca57827675d25cef3be9e0d60ba26db6f79fa4169c5d.webp",
       "temporary_daily_rate_vnd": 180000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "TC-Helicon VoiceLive Play",
@@ -1350,7 +1350,7 @@
       "product_id": "5feb1460-dbe6-48df-a072-3a9439365e69",
       "stored_image_url": "/api/equipment/media/products/a0b7916ff895da3bc2aba2a08b149b35bdda99eae32975b541df935c739b2b6a.webp",
       "temporary_daily_rate_vnd": 200000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Dateq SPL-2 MKII",
@@ -1368,7 +1368,7 @@
       "product_id": "8d832dcd-a0e6-49a1-b444-41ef51d68355",
       "stored_image_url": "/api/equipment/media/products/258681ccb7fa83b58a553d7781311d7c4b3278649c8be232428ac5ea66ef5279.webp",
       "temporary_daily_rate_vnd": 210000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "SSL Bus Compressor Classic",
@@ -1386,7 +1386,7 @@
       "product_id": "3e4bb131-a495-42bf-a057-b2b69261482d",
       "stored_image_url": "/api/equipment/media/products/6f8c88fb813299c43488b4ab3ec24baf9c4212679d43fb506c2fb368b517e404.webp",
       "temporary_daily_rate_vnd": 220000,
-      "stock_units": 3
+      "stock_units": 4
     },
     {
       "name": "the t.racks FIR DSP 408",
@@ -1404,7 +1404,7 @@
       "product_id": "ad12a7ba-a021-4915-9c6a-4d0573302ee4",
       "stored_image_url": "/api/equipment/media/products/634149d98a9e802634a7ca9bee2b69c29d2bc1723748b9d91c1fd0142422e2e6.webp",
       "temporary_daily_rate_vnd": 230000,
-      "stock_units": 3
+      "stock_units": 2
     },
     {
       "name": "Endorphin.es Evil Pet",
@@ -1440,7 +1440,7 @@
       "product_id": "67cdf80e-9143-43a9-b5e8-abd915941984",
       "stored_image_url": "/api/equipment/media/products/a1a7a55b2c2a20be4593828e5580e64386f2fe6df523ad65a5dbcc4d09cf5414.webp",
       "temporary_daily_rate_vnd": 250000,
-      "stock_units": 3
+      "stock_units": 1
     }
   ]
 }

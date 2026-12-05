@@ -559,3 +559,38 @@ Giữ dữ liệu/ảnh thật, .env/.secrets, dependencies, công cụ backup/r
 
 - [x] Thay logic theo lịch ở mục trước bằng stock_count do Equipment tính từ DB: active, NORMAL, chưa bàn giao. Danh mục/detail trả kèm số lượng, bao gồm 0, không cần lịch trong giỏ.
 - [x] Bỏ toàn bộ request availability theo lịch trong trang danh mục; số lượng trả cùng sản phẩm, tải lại mỗi 30 giây/khi quay lại cửa sổ. Booking vẫn kiểm lịch và tránh cấp phát trùng như cũ.
+- [x] Đã triển khai cổng 8001 và đối chiếu đủ 80 sản phẩm với DB: tổng 240 thiết bị còn trong kho. Frontend 88/88, Equipment DB 8/8. Browser 1366/390 không có lịch/có lịch hết hạn, đổi danh mục vẫn hiện số lượng; không dùng request availability theo lịch.
+
+## Điều chỉnh số lượng thiết bị trong DB — 05/12/2026
+
+- [x] Giữ 80 mẫu sản phẩm, thay số lượng đồng loạt 3 bằng 5–10 cho loa/micro/phụ kiện và 2–4 cho các nhóm còn lại. Tascam Model 2400, Elektron Outbox 8 và Behringer DEQ2496 Ultra-Curve Pro có 1 chiếc để thử hết hàng.
+- [x] Tổng 354 unit có thể cho thuê: loa 71, micro 71, phụ kiện 71, amply 29, mixer 28, phát âm thanh 29, xử lý âm thanh 27, thu âm 28. Thực hiện qua API admin; thiết bị giảm số lượng được ngừng hoạt động có lịch sử, không xóa dữ liệu.
+- [x] Kiểm tra stock_count của cả 80 sản phẩm qua API khớp kế hoạch; lưu trạng thái trước và thay đổi tại storage/operations/stock-adjustment-20261205.json, cập nhật stock_units trong manifest. Doanh thu, ảnh và giá giữ nguyên.
+
+- [x] Thay logo sóng âm bằng hình loa nét trắng trên nền xanh, đồng bộ sidebar user/admin, đăng nhập/đăng ký và favicon. Build và browser kiểm tra các vị trí đạt, đã cập nhật cổng 8001.
+
+## Sắp xếp giá sản phẩm — 05/12/2026
+
+- [x] Thêm bộ chọn Mặc định / Giá thấp đến cao / Giá cao đến thấp cạnh tìm kiếm danh mục user và ở Thiết bị & bảng giá admin. Sắp xếp theo giá thuê mỗi ngày từ backend, giữ danh mục/từ khóa, quay về trang 1 khi đổi.
+- [x] Build đạt; browser user/admin 1366/390 kiểm tra hai chiều giá, giá hiển thị khớp response và giữ sắp xếp khi kết hợp danh mục Loa + tìm Alto. Đã cập nhật cổng 8001.
+
+## Mô tả tiếng Việt cho toàn bộ thiết bị — 05/12/2026
+
+- [x] Đối chiếu trang thông tin thực tế của đủ 80 model, viết 80 mô tả riêng bằng tiếng Việt, 73–87 từ/mẫu; tập trung công dụng, đặc tính và tình huống thuê, không viết quảng cáo bán hàng. Nội dung và URL nguồn: infrastructure/data/product-descriptions-20261205.json.
+- [x] Lưu bằng API admin vào equipment_types.description đã có; không thêm schema/service. Trước cập nhật được lưu ở storage/operations/description-update-20261205.json. Đối chiếu trước/sau: các trường khác giữ nguyên, kho vẫn 354 thiết bị.
+- [x] Cửa sổ chi tiết CUSTOMER có phần Mô tả sản phẩm dưới giá, trước thông số, dễ đọc trên desktop/mobile. ADMIN thêm/sửa qua ô Mô tả sản phẩm hiện hành, textarea tăng chiều cao, giới hạn đúng 5000 ký tự backend.
+- [x] Frontend 88/88, build đạt. Browser đọc đủ 80 mô tả desktop khớp DB; kiểm tra bốn model trên mobile không tràn ngang. Admin mở và lưu mô tả hiện có thành công, ô mô tả ở form thêm nhập được; không tạo sản phẩm test trên DB chính. Đối chiếu các trường sau admin lưu vẫn nguyên. Đã cập nhật cổng 8001.
+
+## Chặn số lượng thuê vượt kho — 05/12/2026
+
+- [x] Nút cộng/chi tiết tính cả số đã có trong giỏ; số nhập bị giới hạn theo stock_count, đạt trần thì khóa nút thêm, hết hàng không thêm được.
+- [x] Giỏ dùng max_quantity từ báo giá backend để chặn tăng vượt số thực có hoặc số trống lịch; bản nháp cũ vượt trần được báo lỗi và không cho đặt, không tự xóa thiết bị khách đã chọn.
+- [x] Backend kiểm tồn ngay cả khi chưa có lịch; không cấp token nếu quá số lượng. Có lịch chỉ đếm unit đồng thời trong kho và không trùng lịch. Cấp phát khóa/kiểm lại, loại unit đang khách giữ.
+- [x] Frontend 90/90; API báo giá/cấp phát 18 ca duy nhất đạt sau cập nhật hợp đồng stock_count; Equipment DB 9/9, gồm tồn kho giao với lịch trống. Có test sửa token/số lượng và hai người đặt chiếc cuối.
+- [x] Browser 1366/390: kho 2, nhập 6 chỉ được 2, thêm lặp bị chặn, sửa trong giỏ bị chặn và gọi quote không lịch vượt kho cũng bị từ chối. Đã cập nhật cổng 8001.
+
+## Thay tự giới hạn bằng báo lỗi số lượng — 05/12/2026
+
+- [x] Bỏ tự đổi số nhập vượt trần về số còn lại. Giữ nguyên giá trị đang nhập và hiện text đỏ Số lượng không được lớn hơn a sản phẩm; yêu cầu số nguyên dương.
+- [x] Giá trị sai chỉ nằm ở ô nhập, không ghi nhận vào số lượng giỏ đã chấp nhận, không đưa lên báo giá/đặt đơn; khóa nút thêm/xác nhận đến khi sửa đúng. Áp dụng cả cửa sổ chi tiết và giỏ. Backend vẫn kiểm trần như trước.
+- [x] Frontend 90/90, build đạt; browser 1366/390 kho 2 nhập 6 vẫn hiện 6 + lỗi đỏ, giỏ lưu 2 và nút bị khóa; sửa lại 2 thì lỗi biến mất và nút hoạt động. Đã cập nhật cổng 8001.

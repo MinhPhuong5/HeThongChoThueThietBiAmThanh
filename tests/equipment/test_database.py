@@ -73,6 +73,7 @@ def test_catalog_physical_stock_is_independent_of_draft_or_future_reservations(s
     assert stock()==1  # A future booking does not change physical stock today.
     unit.custody_order=str(uuid.uuid4())
     assert stock()==0
+
     unit.custody_order=None
     assert stock()==1
     for condition in ('DAMAGED','LOST','MAINTENANCE'):
@@ -80,3 +81,21 @@ def test_catalog_physical_stock_is_independent_of_draft_or_future_reservations(s
         assert stock()==0
     unit.condition='NORMAL';unit.active=False
     assert stock()==0
+
+
+def test_quote_limit_counts_only_units_both_in_stock_and_free_for_the_schedule(session):
+    from app.cart_quotes import QuoteInput,quote
+    from app.main import availability
+    _,reserved,reservation=setup(session)
+    start=(now()+timedelta(days=3)).replace(hour=10,minute=0,second=0,microsecond=0)
+    end=start+timedelta(days=1)
+    reservation.start_at,reservation.end_at=start,end
+    prefix=uuid.uuid4().hex[:8]
+    session.add_all([Unit(type_id=reserved.type_id,code=prefix+'-00000001'),
+        Unit(type_id=reserved.type_id,code=prefix+'-00000002',custody_order=str(uuid.uuid4()))])
+    session.flush()
+    result=quote(QuoteInput(start_at=start,end_at=end,items=[dict(type_id=reserved.type_id,quantity=2)]),session)
+    assert result['items'][0]['stock_count']==2
+    assert result['items'][0]['max_quantity']==1
+    assert not result['valid'] and result['quote_token'] is None
+    assert availability(reserved.type_id,start,end,session)['available']==1

@@ -2,6 +2,9 @@ import {useCallback,useEffect,useMemo,useState} from 'react';
 import {api} from './api';
 import {useApp} from './context';
 export type Page<T>={items:T[];page:number;page_size:number;total:number;total_pages:number;outstanding?:number;pending_count?:number};
+export function PriceSort({params,change}:{params:Record<string,string>;change:(name:string,value:string)=>void}){
+ return <label className="price-sort">Sắp xếp giá<select aria-label="Sắp xếp giá" value={params.sort_by==='daily_rate'?params.sort_order||'asc':''} onChange={e=>{change('sort_by',e.target.value?'daily_rate':'name');change('sort_order',e.target.value||'asc');}}><option value="">Mặc định</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option></select></label>;
+}
 export function pageData<T>(data:Page<T>|T[]):Page<T>{return Array.isArray(data)?{items:data,page:1,page_size:20,total:data.length,total_pages:1}:data;}
 export function usePage<T>(service:string,path:string,initial:Record<string,string>={},poll=0,enabled=true){
  const {user}=useApp();const key=`echo-rent:list:${user?.id}:${service}:${path}:${initial.customer_id||''}`;

@@ -25,7 +25,20 @@ function Harness({address='12 Đường Kiểm Thử, TP. Hồ Chí Minh'}:{addr
  const [cart,setCart]=useState<CartItem[]>([{type:{id:'product',name:'Loa cũ',description:'',image_url:'',active:true,daily_rate:100000},quantity:2}]);
  return <AppContext.Provider value={{user:{id:'quote-customer',name:'Customer',email:'customer@example.test',role:'CUSTOMER'},setUser:()=>{},cart,setCart,rentalWindow:{start:'2027-01-10T10:00',end:'2027-01-11T10:00',deliveryAddress:address}}}><MemoryRouter initialEntries={['/cart']}><Routes><Route path="/cart" element={<Cart/>}/><Route path="/rentals" element={<p>Đơn đã nhận</p>}/></Routes></MemoryRouter></AppContext.Provider>;
 }
-function quote(price:number,valid=true){return {items:[{type_id:'product',name:'Loa hiện tại',image_url:'',daily_rate:price,active:true,quantity:2,rentable:valid,issue:valid?null:'Danh mục đã ngừng hoạt động.'}],valid,quote_token:valid?'signed-'+price:null,daily_total:price*2,rental_total:price*2,shipping_fee:30000,total:price*2+30000,rental_days:1};}
+function quote(price:number,valid=true){return {items:[{type_id:'product',name:'Loa hiện tại',image_url:'',daily_rate:price,active:true,max_quantity:valid?4:0,stock_count:valid?4:0,quantity:2,rentable:valid,issue:valid?null:'Danh mục đã ngừng hoạt động.'}],valid,quote_token:valid?'signed-'+price:null,daily_total:price*2,rental_total:price*2,shipping_fee:30000,total:price*2+30000,rental_days:1};}
+
+it('keeps excessive input visible but rejects it until the user corrects the quantity',async()=>{
+ const current=quote(100000);current.items[0].max_quantity=2;current.items[0].stock_count=2;
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>current}));render(<Harness/>);
+ const input=await screen.findByLabelText('Số lượng Loa hiện tại');
+ expect(input).toHaveAttribute('max','2');fireEvent.change(input,{target:{value:'6'}});
+ expect(input).toHaveValue(6);
+ expect(screen.getByRole('alert')).toHaveTextContent('Số lượng không được lớn hơn 2 sản phẩm.');
+ expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeDisabled();
+ fireEvent.change(input,{target:{value:'2'}});
+ expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+ await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
+});
 
 it('requires explicit acceptance for stale prices and rechecks immediately before creating the order',async()=>{
  let currentPrice=200000;

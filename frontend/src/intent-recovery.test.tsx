@@ -11,7 +11,7 @@ beforeEach(()=>{owner=crypto.randomUUID();state='COMPLETED';loseResponse=false;p
  vi.stubGlobal('fetch',vi.fn(async(url:string,options:RequestInit={})=>{
   if(url.endsWith('/rentals')&&options.method==='POST'){posted++;operation=JSON.parse(options.body as string).operation_id;if(loseResponse)throw new TypeError('Response lost');return {ok:true,json:async()=>({operation_id:operation,order_id:'order',kind:'BOOKING',state:'PENDING',step:'START',error:null,result:{}})};}
   if(url.includes('/operations/'))return {ok:true,json:async()=>({operation_id:operation,order_id:'order',kind:'BOOKING',state,step:'START',error:state==='FAILED'?'Unavailable':null,result:{}})};
-  return {ok:true,json:async()=>({items:[{type_id:'product',name:'Loa',daily_rate:100000,quantity:2,rentable:true,issue:null}],valid:true,quote_token:'signed',daily_total:200000,rental_total:200000,shipping_fee:30000,total:230000,rental_days:1})};
+  return {ok:true,json:async()=>({items:[{type_id:'product',name:'Loa',daily_rate:100000,max_quantity:4,stock_count:4,quantity:2,rentable:true,issue:null}],valid:true,quote_token:'signed',daily_total:200000,rental_total:200000,shipping_fee:30000,total:230000,rental_days:1})};
  }));
 });
 afterEach(()=>{cleanup();vi.unstubAllGlobals();localStorage.clear();});
