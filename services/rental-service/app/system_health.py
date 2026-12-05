@@ -43,6 +43,5 @@ def system():
         age=(now()-datetime.fromisoformat(backup['at'])).total_seconds()/3600
         if not backup.get('verified') or age>limits['backup_hours']:alerts.append({'code':'BACKUP_FAILED_OR_STALE','level':'warning'})
     except (OSError,ValueError,KeyError):backup=None;alerts.append({'code':'BACKUP_NOT_VERIFIED','level':'warning'})
-    if backup and not backup.get('offsite_configured'):alerts.append({'code':'OFFSITE_NOT_CONFIGURED','level':'warning'})
-    elif backup and not backup.get('offsite_verified'):alerts.append({'code':'OFFSITE_NOT_VERIFIED','level':'warning'})
+    if backup and backup.get('offsite_configured') and not backup.get('offsite_verified'):alerts.append({'code':'OFFSITE_NOT_VERIFIED','level':'warning'})
     return {'services':services,'gateway':gateway,'business_queue':queue,'backup':backup,'thresholds':limits,'alerts':alerts,'at':now()}

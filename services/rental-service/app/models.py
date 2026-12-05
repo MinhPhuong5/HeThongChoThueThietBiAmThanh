@@ -35,13 +35,15 @@ class Order(Base):
     returned_at: Mapped[object | None] = mapped_column(DateTime(timezone=True),nullable=True)
     overdue_amount: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
     compensation_amount: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
+    delivery_address: Mapped[str | None] = mapped_column(String(500),nullable=True)
+    shipping_fee: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
     group_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payment_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     payment_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     refund_revision: Mapped[int] = mapped_column(BigInteger,default=0,server_default='0')
     refund_status: Mapped[str | None] = mapped_column(String(30), nullable=True)
     created_at: Mapped[object] = mapped_column(DateTime(timezone=True), default=now)
-    __table_args__ = (CheckConstraint('end_at > start_at'), CheckConstraint('total >= 0 AND daily_total >= 0'),Index('ix_rental_orders_created_id','created_at','id'),Index('ix_rental_orders_user_status','user_id','status','created_at'))
+    __table_args__ = (CheckConstraint('end_at > start_at'), CheckConstraint('shipping_fee >= 0',name='rental_shipping_nonnegative'), CheckConstraint('total >= 0 AND daily_total >= 0'),Index('ix_rental_orders_created_id','created_at','id'),Index('ix_rental_orders_user_status','user_id','status','created_at'))
 
 
 class Item(Base):

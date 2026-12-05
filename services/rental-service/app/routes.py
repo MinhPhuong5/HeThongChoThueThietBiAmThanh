@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, Response
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select, text, or_, func
-from common.policy import days, late_fee, validate_booking, validate_slot
+from common.policy import days, late_fee, validate_booking, validate_slot, SHIPPING_FEE
 from common.quotes import read_quote, cart_terms
 from common.pagination import paginate, search_pattern, sorted_query
 from common.observability import operation_id as operation_context,business_kind,log
@@ -81,10 +81,13 @@ class BookingInput(OperationInput):
     quote_token: str | None = Field(default=None, max_length=100000)
     start_at: datetime
     end_at: datetime
+    delivery_address: str = Field(min_length=10,max_length=500)
     items: list[Selection] = Field(min_length=1, max_length=30)
 
     @model_validator(mode='after')
     def unique(self):
+        self.delivery_address=self.delivery_address.strip()
+        if len(self.delivery_address)<10:raise ValueError('Vui lòng nhập địa chỉ giao hàng đầy đủ.')
         if len({i.type_id for i in self.items}) != len(self.items):
             raise ValueError('Loại thiết bị trùng')
         return self
@@ -105,12 +108,14 @@ def create_order(data: BookingInput, user=Depends(identity), session=Depends(db)
         expected=cart_terms(data.start_at,data.end_at,[i.model_dump() for i in data.items])
         if any(quote.get(key)!=value for key,value in expected.items()) or quote.get('expires_at',0)<now().timestamp():
             raise ValueError('Báo giá đã hết hạn hoặc giỏ đã thay đổi. Vui lòng cập nhật và xác nhận lại.')
+        if quote.get('shipping_fee')!=SHIPPING_FEE:raise ValueError('Phí giao hàng đã thay đổi. Vui lòng làm mới báo giá.')
         rates=quote.get('rates',{})
         if set(rates)!=set(i.type_id for i in data.items) or any(not isinstance(rate,int) or rate<=0 for rate in rates.values()):
             raise ValueError('Báo giá không hợp lệ.')
     except ValueError as error:
         raise HTTPException(409,str(error))
-    order = Order(id=uid(), user_id=user['sub'], start_at=data.start_at, end_at=data.end_at)
+    daily_total=sum(rates[i.type_id]*i.quantity for i in data.items)
+    order = Order(daily_total=daily_total,total=daily_total*days(data.start_at,data.end_at)+SHIPPING_FEE,id=uid(), user_id=user['sub'], start_at=data.start_at, end_at=data.end_at,delivery_address=data.delivery_address,shipping_fee=SHIPPING_FEE)
     session.add(order)
     session.flush()
     return enqueue(session, data, user, 'BOOKING', order.id, {**data.model_dump(mode='json', exclude={'operation_id','quote_token'}),'expected_rates':rates})
@@ -118,7 +123,7 @@ def create_order(data: BookingInput, user=Depends(identity), session=Depends(db)
 
 def order_view(session, order, is_admin, cache=None):
     items = cache['items'].get(order.id,[]) if cache is not None else session.scalars(select(Item).where(Item.order_id == order.id)).all()
-    result = dict(id=order.id,status=order.status,start_at=order.start_at,end_at=order.end_at,total=order.total,daily_total=order.daily_total,created_at=order.created_at,
+    result = dict(id=order.id,status=order.status,start_at=order.start_at,end_at=order.end_at,total=order.total,rental_total=max(0,order.total-order.shipping_fee),shipping_fee=order.shipping_fee,delivery_address=order.delivery_address,daily_total=order.daily_total,created_at=order.created_at,
                   workflow_version=order.workflow_version,handover_at=order.handover_at,returned_at=order.returned_at,overdue_amount=order.overdue_amount,compensation_amount=order.compensation_amount,
                   estimated_overdue=late_fee(order.daily_total,order.end_at,now()) if order.status in ('HANDED_OVER','RETURN_PENDING') else 0,
                   overdue_seconds=max(0,int(((order.returned_at or now())-order.end_at).total_seconds())) if order.status in ('HANDED_OVER','RETURN_PENDING','RETURNED') else 0,

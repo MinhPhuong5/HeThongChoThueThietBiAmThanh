@@ -456,3 +456,67 @@ Lượt ghi đầu gặp 502 khi service vừa khởi động lại sau backup, 
 - [x] Đã cập nhật container frontend bản chính ở cổng 8001; 256 dòng doanh thu demo giữ nguyên.
 
 Chỉ triển khai mục 1 theo yêu cầu. Các mục 2–5 được kiểm tra để giải thích, không đổi thứ tự menu, sức khỏe hệ thống, lịch thuê hoặc quy tắc trạng thái. Tại thời điểm kiểm tra: 0 reservation active, 1 đơn lịch sử EXPIRED; lịch thuê đã có API/bảng nhưng chưa có dữ liệu giữ thiết bị đang hoạt động. Sắp nhận lọc CONFIRMED, đang thuê lọc HANDED_OVER.
+
+## Bộ lọc, lịch thuê và dữ liệu nghiệp vụ thật — 04/12/2026
+
+- [x] Đưa Tổng quan lên đầu sidebar ADMIN theo yêu cầu mới, giữ giao diện không có tiêu đề trang dư thừa.
+- [x] Báo cáo doanh thu có nút Lọc: thay đổi lựa chọn chỉ cập nhật bản nháp; bấm Lọc mới áp dụng và về trang 1. Phân trang và Xuất Excel sử dụng bộ lọc đã áp dụng. Bấm lại Lọc làm mới dữ liệu.
+- [x] Sửa lỗi 500 lịch thuê do SQLAlchemy không xác định được đường JOIN; chỉ định Reservation làm FROM và điều kiện nối Unit/EquipmentType. Lỗi vẫn tái hiện khi không có dữ liệu, vì vậy nhận định trước đó chỉ dựa vào số reservation bằng 0 chưa đủ.
+- [x] Không hiển thị “Chưa có lịch thuê” khi API lỗi hoặc đang tải. Giữ nguyên ngưỡng giám sát; cảnh báo warning màu vàng, critical màu đỏ. Cảnh báo backup ngoài máy vẫn được giữ vì chưa cấu hình đích ngoài máy.
+- [x] Snapshot trước nạp dữ liệu đã xác minh: backups/echo-20261204T041039210232-audio-rental.erbackup.
+- [x] Nạp qua API thật: 4 CUSTOMER, 1 danh mục/3 sản phẩm riêng, 18 unit, 12 đơn Rental trong khoảng nhận 04/12/2026–01/01/2027. Kết quả 10 CONFIRMED, 2 CANCELLED, 17 reservation active; không thay đổi stock cũ.
+- [x] Kiểm tra 4 tài khoản chỉ thấy 3 đơn của mình, không đọc được đơn người khác. Đơn mới chưa bàn giao không có doanh thu ghi nhận; 256 dòng doanh thu demo cũ vẫn giữ nguyên và tổng Excel 204.215.417 đ khớp.
+- [x] Frontend 77/77, Equipment integration 13/13, observability 2/2, browser desktop offline/revenue 2/2 đạt. Trình duyệt bản chính xác nhận thứ tự menu, lịch có dòng thật, draft không gửi report request, áp dụng lọc có tổng đúng, không lỗi JavaScript/critical alert. Build và git diff --check đạt.
+
+Tài khoản/mật khẩu test nằm trong .secrets/workflow-demo-accounts.json (tệp riêng tư, không commit). Đơn đầu 7447c757-49ab-4df5-99f1-43005eec8a2f nhận lúc 12:30 ngày 04/12/2026 giờ Việt Nam. Có thể kiểm tra lịch/hủy ngay; bàn giao chỉ khi đến giờ nhận, không đổi đồng hồ hoặc bỏ quy tắc nghiệp vụ. Hướng dẫn thao tác nằm trong docs/testing/README.md.
+
+## Làm lại biểu đồ doanh thu — 04/12/2026
+
+- [x] Thay biểu đồ cột kéo ngang bằng SVG co giãn theo khung; toàn bộ các mốc dữ liệu được giữ nguyên, có trục giá trị/vạch chia và nhãn ngày, tháng, quý, năm rút gọn.
+- [x] Bỏ số tiền dày đặc trên đầu từng cột và đoạn mô tả phía trên biểu đồ. Rê chuột hoặc focus bàn phím xem số tiền chính xác của từng khoản; giữ chú giải ba màu.
+- [x] Thu gọn biểu đồ tròn, hiển thị tổng ở giữa và số tiền/tỷ trọng từng khoản bên dưới. Số tiền tổng quan không bị ngắt dòng giữa các chữ số.
+- [x] Giữ nút Lọc và Excel theo bộ lọc đã áp dụng; nhãn cách gộp của biểu đồ chỉ đổi khi dữ liệu mới tải xong, tránh gắn nhãn quý lên dữ liệu ngày cũ trong lúc tải.
+- [x] Frontend 80/80 test và build đạt. Browser bản chính ở 1920/1366/390 kiểm tra 29 cột, không tràn ngang trang/biểu đồ, tooltip bàn phím, chuyển quý và trạng thái rỗng; không lỗi JavaScript. Đã cập nhật frontend cổng 8001, không ghi hay thay đổi dữ liệu DB trong đợt này.
+
+## Thu gọn đầu trang và liên kết bộ lọc — 04/12/2026
+
+- [x] Giảm đệm đầu nội dung trang còn 20px, bỏ margin đầu dư; gom tab đơn thuê với nút đặt thuê và đưa tìm kiếm/sắp xếp lên cùng một hàng ở desktop. Mobile tự xuống hàng.
+- [x] Đưa Xuất Excel cạnh Lọc trong cùng form bộ lọc doanh thu, không còn hàng nút riêng phía trên. Xuất Excel là type=button nên không tự áp dụng bản nháp.
+- [x] Revenue options cung cấp category_ids theo snapshot lịch sử của từng sản phẩm trong DB Revenue. Sản phẩm từng chuyển danh mục vẫn lọc được trong các danh mục đã phát sinh doanh thu, không ghi đè lịch sử.
+- [x] Ô Sản phẩm chỉ hiện sản phẩm thuộc danh mục đang chọn; đổi danh mục xóa lựa chọn không phù hợp, giữ sản phẩm nếu còn phù hợp; Tất cả mở lại toàn bộ sản phẩm. Thay đổi này vẫn là bản nháp cho đến khi bấm Lọc.
+- [x] Frontend 81/81, regression Revenue lịch sử danh mục 1/1 và build đạt. Browser bản chính ở 1366/390 trên ADMIN/CUSTOMER: đầu nội dung cách 20px, bộ lọc gọn, Excel trong form, không giữ sản phẩm khác danh mục, report trả đúng danh mục, không tràn ngang/lỗi JavaScript. Đã cập nhật Revenue/frontend cổng 8001; không sửa dữ liệu nghiệp vụ trong đợt này.
+
+## Tên file Excel doanh thu — 04/12/2026
+
+- [x] Tên tải xuống có khoảng ngày, cách thống kê, tên danh mục/sản phẩm khi chọn, loại khoản/mã đơn khi lọc, thời điểm xuất giờ Việt Nam đến mili giây; bỏ tên chung cố định.
+- [x] Tên file lấy bộ lọc đã áp dụng cùng truy vấn export, không lấy bản nháp; bỏ ký tự không hợp lệ trên Windows và giới hạn độ dài tên thành phần.
+- [x] Frontend 82/82 và build đạt. Browser cổng 8001 tải thật ba file: toàn bộ, bản nháp chưa áp dụng và danh mục+sản phẩm+tiền thuê; tên khác nhau theo thời điểm và khớp bộ lọc. Đã cập nhật frontend.
+
+## Thay sản phẩm mẫu bằng sản phẩm thật và tạo lại doanh thu — 04/12/2026
+
+Yêu cầu bổ sung của người dùng: xóa bộ sản phẩm mẫu cũ sau khi thêm sản phẩm thật và tạo doanh thu ảo mới. Phần này thay thế các số liệu demo và hướng dẫn đơn mẫu trước đó; tài khoản đăng nhập được giữ lại.
+
+- [x] Tìm trên web, đối chiếu tên/model/ảnh trong cùng thẻ sản phẩm nguồn Thomann, tải 80 ảnh thật 600×600; không tạo ảnh AI. Lưu nguồn, hash và ID sản phẩm/ảnh trong infrastructure/data/web-products-20261204.json.
+- [x] Nhập qua API sản phẩm, upload ảnh và tạo unit: 80 mẫu thật, 8 danh mục × 10 mẫu, 240 unit, 80 bản ghi ảnh; giá thuê tạm 30.000–290.000 đ/24 giờ để người dùng chỉnh. Ảnh nằm trong kho hệ thống, không hotlink web.
+- [x] Sao lưu trước thay thế: backups/echo-20261204T133315172384-audio-rental.erbackup đã xác minh. Chỉ xóa sau khi nhập đủ và kiểm ảnh mới.
+- [x] Xóa 54 sản phẩm/146 unit cũ, 13 đơn mẫu cùng lịch/Saga liên quan, 193 sự kiện/256 dòng doanh thu mẫu cũ và danh mục DEMO_WORKFLOW. Giữ 12 hồ sơ tài khoản và schema tài chính legacy. Reset cục bộ được khóa phạm vi theo baseline đã xác minh, dừng ingress/workers, không tắt trigger bất biến, không đưa reset vào ứng dụng/start.bat.
+- [x] Sao lưu danh mục mới trước tạo doanh thu: backups/echo-20261204T134315783643-audio-rental.erbackup đã xác minh; có 80 sản phẩm/240 unit/80 ảnh, doanh thu 0.
+- [x] Tạo bộ Revenue demo mới prefix DEMO-REAL-20261105-20261203: 29 ngày, 100 mã đơn báo cáo mẫu, 193 sự kiện, 256 dòng, đủ 80 sản phẩm/8 danh mục. Đây là dữ liệu báo cáo mẫu trong DB, không phải đơn đặt thuê thực của khách.
+- [x] Đối chiếu: tiền thuê 170.890.000 đ, quá hạn 1.651.665 đ, doanh thu cho thuê 172.541.665 đ, bồi thường 17.190.000 đ, tổng ghi nhận 189.731.665 đ. Replay không nhân đôi; ngày/tháng/quý/năm, danh mục/sản phẩm/loại khoản/mã đơn và Excel bảy sheet/256 dòng khớp tổng.
+- [x] Browser 1366/390: mỗi danh mục đúng 10, đủ 80 ảnh tải thành công và khớp tên/URL nguồn đã nhập; không lỗi JavaScript/tràn ngang. Ảnh hiển thị contain, không bị cắt. Browser xuất thật ba Excel theo bộ lọc mới, tên tải xuống mô tả đúng dữ liệu.
+- [x] Kiểm DB: mọi dòng doanh thu tham chiếu sản phẩm hiện hành, hai trigger readonly vẫn bật, không còn đơn/lịch mẫu cũ; ba service hoạt động, không critical alert. Build, py_compile và diff check đạt. start.bat không tự nạp lại sản phẩm mẫu cũ.
+
+Các plan cũ chuyển vào storage/operations/catalog-before-real-20261204; docs/testing/README.md đã thay bằng hướng dẫn bộ dữ liệu hiện hành. Không dùng các tổng tiền/ID đơn cũ ở những mục lịch sử trên để đối chiếu bộ mới.
+
+## Dọn dự án và bỏ cảnh báo offsite chưa cấu hình — 04/12/2026
+
+- [x] Bỏ cảnh báo OFFSITE_NOT_CONFIGURED theo yêu cầu. Giữ kiểm tra backup local lỗi/quá hạn và offsite đã cấu hình nhưng chưa xác minh. Dọn type/nhãn giám sát hoàn tiền không còn sử dụng.
+- [x] Xóa mã Payment/frontend/test lịch sử đã nghỉ, báo cáo triển khai cũ, công cụ report đã vô hiệu hóa, bộ seed sản phẩm giả và test tương ứng, script stress dùng hợp đồng/cổng cũ, các script migration/reset dữ liệu chỉ dùng một lần và văn bản yêu cầu triển khai cũ.
+- [x] infrastructure/legacy chỉ còn hai file đang được dùng: Compose restore snapshot Payment cũ và schema SQL phục vụ kiểm thử migration bảo toàn dữ liệu. Không xóa migration/schema đang cần cho hệ thống hiện hành.
+- [x] Dọn ảnh SVG mẫu không còn được tham chiếu, cache, file kiểm thử tạm, nguồn ảnh tải tạm và các plan trạng thái cũ. Giữ một SVG fixture dùng trong browser test, manifest nguồn 80 sản phẩm thật và plan doanh thu hiện hành.
+- [x] Giữ hai snapshot main gần nhất: echo-20261204T141249156730-audio-rental.erbackup (80 sản phẩm/240 unit/80 ảnh DB/256 dòng doanh thu) và echo-20261204T134315783643-audio-rental.erbackup. Xóa snapshot/test-status cũ; các đường dẫn snapshot và báo cáo ở mục lịch sử phía trên không còn là file được lưu local.
+- [x] Kiểm tra sau dọn: frontend 82/82; Rental DB 8/8 gồm ba ca offsite tùy chọn; Equipment DB 7/7; archive preservation 1/1; snapshot unit 12/12; browser desktop đặt/hủy, bàn giao/trả, doanh thu và Excel 2/2. Build ba image Rental/Equipment/frontend đạt.
+- [x] Đã cập nhật bản chính cổng 8001: health không có alert, giữ nguyên 80 sản phẩm và tổng Revenue demo 189.731.665 đ; backup local verified. README và hướng dẫn kiểm thử đã cập nhật theo các file thực sự còn dùng.
+- [ ] Xóa toàn bộ .test-artifacts và frontend/dist sau kiểm thử: bộ kiểm duyệt tự động của công cụ từ chối cả lệnh xóa có kiểm tra đường dẫn và cách xóa từng file đã liệt kê, chỉ trả lý do “blocked by policy”. Hai thư mục vẫn tồn tại; không thử vượt chặn. Chúng là file tạm/build output, không nằm trong runtime đã triển khai.
+
+Giữ dữ liệu/ảnh thật, .env/.secrets, dependencies, công cụ backup/restore và bộ test hiện hành. GitHub không bị thay đổi bởi đợt dọn local này.

@@ -12,6 +12,7 @@ async function login(page:Page,role:'admin'|'customer'){
 async function book(page:Page){
  await page.getByLabel('Tìm thiết bị').fill(data.product.name);await page.getByRole('button',{name:`Thêm ${data.product.name} vào giỏ`}).click();await page.goto('/cart');
  await page.getByLabel('Ngày nhận',{exact:true}).fill(data.start);await page.getByLabel('Giờ nhận',{exact:true}).selectOption('10:00');await page.getByLabel('Ngày trả',{exact:true}).fill(data.end);await page.getByLabel('Giờ trả',{exact:true}).selectOption('10:00');
+ await page.getByLabel('Địa chỉ giao hàng',{exact:true}).fill('12 Đường Kiểm Thử, Phường Demo, TP. Hồ Chí Minh');
  await expect(page.getByText('Khách hàng thanh toán trực tiếp khi nhận thiết bị.')).toBeVisible();
  const response=page.waitForResponse(r=>r.url().endsWith('/api/rental/rentals')&&r.request().method()==='POST');await page.getByRole('button',{name:'Xác nhận đặt thuê',exact:true}).click();const op=await (await response).json();await expect(page.locator('.order-card').filter({hasText:data.product.name})).toContainText('Đã xác nhận',{timeout:45000});return op.order_id as string;
 }
@@ -26,7 +27,7 @@ test('admin handover, return, revenue charts and Excel',async({page})=>{
  await page.getByRole('button',{name:'Bàn giao',exact:true}).click();for(const checkbox of await page.getByRole('dialog').getByRole('checkbox').all())await checkbox.check();await page.getByRole('button',{name:'Hoàn tất bàn giao',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0,{timeout:45000});await expect(page.locator('.order-card')).toContainText('Đang thuê');
  await expect(page.getByRole('button',{name:'Gia hạn',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Xác nhận trả',exact:true}).click();await page.getByRole('button',{name:'Xác nhận đã nhận trả',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0,{timeout:45000});await expect(page.locator('.order-card')).toContainText('Đã trả');
  await page.goto('/admin/revenue');await expect(page.getByRole('main',{name:'Quản lý doanh thu'})).toBeVisible();await page.getByLabel('Mã đơn',{exact:true}).fill(id);await page.getByRole('button',{name:'Lọc',exact:true}).click();await expect(page.getByRole('cell',{name:id,exact:true})).toBeVisible({timeout:45000});
- await expect(page.getByRole('img',{name:'Cơ cấu tiền thuê, quá hạn và bồi thường'})).toBeVisible();await page.getByLabel('Thống kê theo',{exact:true}).selectOption('quarter');await page.getByRole('button',{name:'Lọc',exact:true}).click();
+ await expect(page.getByRole('img',{name:'Cơ cấu tiền thuê, giao hàng, quá hạn và bồi thường'})).toBeVisible();await page.getByLabel('Thống kê theo',{exact:true}).selectOption('quarter');await page.getByRole('button',{name:'Lọc',exact:true}).click();
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Xuất Excel',exact:true}).click();expect((await download).suggestedFilename()).toMatch(/\.xlsx$/);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });

@@ -1,0 +1,1446 @@
+{
+  "source": "Thomann public product cards and matching photos",
+  "ai_generated_images": false,
+  "products": [
+    {
+      "name": "Behringer Xenyx X2222USB",
+      "brand": "Behringer",
+      "model": "Xenyx X2222USB",
+      "category": "MIXER",
+      "source_url": "https://www.thomann.de/de/behringer_xenyx_x2222_usb.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_24/243138/8232283_800.jpg",
+      "image_sha256": "d88c5ba5c4090f0332117b573c40e4ca587090aeea991114ba812e094c4e800d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "0b6aff18-a041-4765-8997-b8d0958a0676",
+      "stored_image_url": "/api/equipment/media/products/4667768d9ffba7727e81d663d88d69ae32da717023fa80560c9ddc98db4568da.webp",
+      "temporary_daily_rate_vnd": 150000,
+      "stock_units": 3
+    },
+    {
+      "name": "Behringer Xenyx X1204 USB",
+      "brand": "Behringer",
+      "model": "Xenyx X1204 USB",
+      "category": "MIXER",
+      "source_url": "https://www.thomann.de/de/behringer_xenyx_x1204_usb.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_24/243148/6890140_800.jpg",
+      "image_sha256": "9004d0669a3ef076f72e31d24182fcfad4d793bd7ff97cebae7cc46f79d3b6bc",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "534cab33-b6d6-4494-a7ff-68cfd24acd3a",
+      "stored_image_url": "/api/equipment/media/products/47436426f3354c3b0116da5b42a7f5b7893bf28f728aebb6dbf10fe92445557b.webp",
+      "temporary_daily_rate_vnd": 160000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.mix xmix 1202 FX USB",
+      "brand": "the t.mix",
+      "model": "xmix 1202 FX USB",
+      "category": "MIXER",
+      "source_url": "https://www.thomann.de/de/the_t.mix_xmix_1202_fx_usb.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_42/422794/12737317_800.jpg",
+      "image_sha256": "b9f956a4b948efcc43d10bb5bc164f583b7f87697d517932f3098ea28173f42f",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "38b8020b-f032-47dd-8f7c-c2d0cb8048a1",
+      "stored_image_url": "/api/equipment/media/products/ae33d5b01e7fb90f3f49e09405c3c01245c850d5eda75f7754e6e52ca71f6e1f.webp",
+      "temporary_daily_rate_vnd": 170000,
+      "stock_units": 3
+    },
+    {
+      "name": "SSL Big SiX",
+      "brand": "SSL",
+      "model": "Big SiX",
+      "category": "MIXER",
+      "source_url": "https://www.thomann.de/de/ssl_big_six.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/bdb/_52/526872/16566236_800.jpg",
+      "image_sha256": "5bdae845a9093a8955a93e155b81db6864420c9392437b979cd98dac730ebe6c",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "0dd90f61-315e-4bf6-be88-af5456607fa0",
+      "stored_image_url": "/api/equipment/media/products/b14db43d92e440d21d073d194990cf74aadc893ddaaf7476acdc0772f514a54d.webp",
+      "temporary_daily_rate_vnd": 180000,
+      "stock_units": 3
+    },
+    {
+      "name": "Yamaha MG20 XU",
+      "brand": "Yamaha",
+      "model": "MG20 XU",
+      "category": "MIXER",
+      "source_url": "https://www.thomannmusic.com/yamaha_mg20_xu.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/333839.webp",
+      "image_sha256": "33c04eac6a0d96510505be00ab3c4c2b815040511707694419ecbd5f1d27d8bb",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "5b99c31d-7cb8-4029-bb1a-e21cbfaae072",
+      "stored_image_url": "/api/equipment/media/products/93363698f1253a1a849d9fc372ecc202503d2be10bcbb7232deed2aa3fc6880d.webp",
+      "temporary_daily_rate_vnd": 190000,
+      "stock_units": 3
+    },
+    {
+      "name": "Dynacord CMS1000-3",
+      "brand": "Dynacord",
+      "model": "CMS1000-3",
+      "category": "MIXER",
+      "source_url": "https://www.thomannmusic.com/dynacord_cms10003.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/260699.webp",
+      "image_sha256": "6b0085c3c99ed5b9a6d9721ec97e4132e6115ad7c66de5e196e015c69a5841b1",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "5ce1d11b-07f7-4fd2-a0cd-38a9c917b84d",
+      "stored_image_url": "/api/equipment/media/products/b8b0db1f344da86a3e8925aa37889c074cabcc1f7da5693daea6a6c2fe1d54cb.webp",
+      "temporary_daily_rate_vnd": 200000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.mix xmix 802 USB",
+      "brand": "the t.mix",
+      "model": "xmix 802 USB",
+      "category": "MIXER",
+      "source_url": "https://www.thomannmusic.com/the_t.mix_xmix_802_usb.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/422790.webp",
+      "image_sha256": "89abaa199ff6076dfef8e1c15de9c6159bbc1e9a4f16ee8d1acd0bdf75b77a98",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "d3a718ad-312b-44b4-a402-8ba7568390bf",
+      "stored_image_url": "/api/equipment/media/products/9a4cfa4bcdcde7249fc7490de9510af2f1fd2bd0c6039dbd69b4efcf89c1101e.webp",
+      "temporary_daily_rate_vnd": 210000,
+      "stock_units": 3
+    },
+    {
+      "name": "Mackie ProFX16v3",
+      "brand": "Mackie",
+      "model": "ProFX16v3",
+      "category": "MIXER",
+      "source_url": "https://www.thomannmusic.com/mackie_profx16v3.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/473565.webp",
+      "image_sha256": "0fbb716175316015f588a5da509e04e1644019c6d1a826322a96ada6306c770d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "2edb4ae1-4441-4560-8586-374611385ef6",
+      "stored_image_url": "/api/equipment/media/products/aef074adf829198c463d3243d25145b8d7f9fd4aa31817b5469abee8d5f93550.webp",
+      "temporary_daily_rate_vnd": 220000,
+      "stock_units": 3
+    },
+    {
+      "name": "Soundcraft Notepad-12FX",
+      "brand": "Soundcraft",
+      "model": "Notepad-12FX",
+      "category": "MIXER",
+      "source_url": "https://www.thomannmusic.com/soundcraft_notepad_12fx.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/419464.webp",
+      "image_sha256": "3bfbe10e1b21d22a7523cfe97efffa82503776aa4feb5c7ab9af7a7eee146a25",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "e768088c-8d78-46b8-ac7c-8438cb847cff",
+      "stored_image_url": "/api/equipment/media/products/73718bc2fedae9e1f08580f2a552cad107a00006c7f84c3e69054bc67a4b1ac7.webp",
+      "temporary_daily_rate_vnd": 230000,
+      "stock_units": 3
+    },
+    {
+      "name": "Tascam Model 2400",
+      "brand": "Tascam",
+      "model": "Model 2400",
+      "category": "MIXER",
+      "source_url": "https://www.thomannmusic.com/tascam_model_2400.htm",
+      "category_source_url": "https://www.thomannmusic.com/analogue_mixing_desks.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/596800.webp",
+      "image_sha256": "a071eddb3e920cf9b5d70c5fd9ff79dea09d1058dacb9440a62b27a63fb06ba1",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "8abbfd24-caf3-48a6-b8fb-8768e3469a9e",
+      "stored_image_url": "/api/equipment/media/products/a0e34525c8b1031ffb90b0d3ad2f479629a416fdd46662ce72c6298c5c053801.webp",
+      "temporary_daily_rate_vnd": 240000,
+      "stock_units": 3
+    },
+    {
+      "name": "Bose S1 Pro Plus",
+      "brand": "Bose",
+      "model": "S1 Pro Plus",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/bose_s1_pro_566835.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/566835.webp",
+      "image_sha256": "291f947867535dda006699a47b8edff5f87490b2366b9a756aece50c01bfab39",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "5dc89f32-4847-4181-869c-49f82fec695e",
+      "stored_image_url": "/api/equipment/media/products/a3a48d5f1756d881194d33829534a96d226e2c66b561ce5aa50d1eaf3dea3442.webp",
+      "temporary_daily_rate_vnd": 200000,
+      "stock_units": 3
+    },
+    {
+      "name": "EV Everse 8",
+      "brand": "EV",
+      "model": "Everse 8",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/ev_everse_8.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/551789.webp",
+      "image_sha256": "dbce8d03584cdaeeda56ffcce024d2431530e5e71767d9baca28857acf57f864",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "db0cd23b-5b80-471a-b4ee-1cadf4715d01",
+      "stored_image_url": "/api/equipment/media/products/b2ca1a525c57d50de80ed8bef820a45a6d85bdb336bd7715da5c1d7020a3a68c.webp",
+      "temporary_daily_rate_vnd": 210000,
+      "stock_units": 3
+    },
+    {
+      "name": "the box MA120 MKII",
+      "brand": "the box",
+      "model": "MA120 MKII",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/the_box_ma120_mk_ii.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/195950.webp",
+      "image_sha256": "3270e6299a10272f904aba42c8c44134c49a8e99bf6d0afabce1064605c4a0d4",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "131dc689-a351-4658-ba64-863479e609b8",
+      "stored_image_url": "/api/equipment/media/products/7b096f73d826fddc2d3b7eee05388a5ee788883173dfe47ebfd920032e73631a.webp",
+      "temporary_daily_rate_vnd": 220000,
+      "stock_units": 3
+    },
+    {
+      "name": "EV ZLX 12P G2",
+      "brand": "EV",
+      "model": "ZLX 12P G2",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/ev_zlx_12p_g2.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/584396.webp",
+      "image_sha256": "a6054b7820781b10c1f2348ce11ae2feb6ceadc6bbf7776eded40678f80331c8",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "380549b3-61ed-41e5-8a41-af17e7541bf7",
+      "stored_image_url": "/api/equipment/media/products/934f703d570e7e349e9ab9d5b41e8e2f97db438bbc1c70e65dd1b74be9096a88.webp",
+      "temporary_daily_rate_vnd": 230000,
+      "stock_units": 3
+    },
+    {
+      "name": "Alto TS 415",
+      "brand": "Alto",
+      "model": "TS 415",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/alto_ts_415.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/546767.webp",
+      "image_sha256": "6a7662e88ca8a242f846b1a81e567b5c8108d77b6b77756a6e5eb54ed5158ce8",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "80ae3c82-a1ec-47c0-95e9-ae7bf6d86432",
+      "stored_image_url": "/api/equipment/media/products/ba98defb57b3e2c490d99e0de15d16f554c2843bdb57b4ea83f8f8c775109b18.webp",
+      "temporary_daily_rate_vnd": 240000,
+      "stock_units": 3
+    },
+    {
+      "name": "Alto TS 408",
+      "brand": "Alto",
+      "model": "TS 408",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/alto_ts_408.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/546764.webp",
+      "image_sha256": "14f50532e59b8769d5cc598fd1ee90b417445d32cea9d7ede7261a23de83ce2e",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "c3c81058-a304-4ddc-8df6-c82afb2c7f50",
+      "stored_image_url": "/api/equipment/media/products/8f491ce5cc813ea150036a9b8db9729f06539d43530b0b5d44c386a9aa0dd56d.webp",
+      "temporary_daily_rate_vnd": 250000,
+      "stock_units": 3
+    },
+    {
+      "name": "Behringer B205D",
+      "brand": "Behringer",
+      "model": "B205D",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/behringer_b_205d.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/248038.webp",
+      "image_sha256": "8022c398fee68dfcee25e5444d7334d03e38efd8610d28317a5e6cf1583b88a8",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "82d4c7ea-8fe9-4305-b4e3-ffce98271c0e",
+      "stored_image_url": "/api/equipment/media/products/b0f220895c38729b0bc0f31b17c1797f48e0bc24ca76137e9be58fdbfe6aac85.webp",
+      "temporary_daily_rate_vnd": 260000,
+      "stock_units": 3
+    },
+    {
+      "name": "RCF Art 715-A MK V",
+      "brand": "RCF",
+      "model": "Art 715-A MK V",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/rcf_art_715_a_mk_v.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/580301.webp",
+      "image_sha256": "960e0546433b003077302cbb3659cbdff2d8535499517e72cf2cdbda5486b78a",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "bbb618d8-108e-4f8e-a008-15f7a11aee52",
+      "stored_image_url": "/api/equipment/media/products/1be9a9987639ed14c10afd9b46c8a5691742357b3e654552fc561ea29bd0e9b6.webp",
+      "temporary_daily_rate_vnd": 270000,
+      "stock_units": 3
+    },
+    {
+      "name": "the box pro DSX 112",
+      "brand": "the box pro",
+      "model": "DSX 112",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/the_box_pro_dsx_112.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/471968.webp",
+      "image_sha256": "86436ca1cd4a378c5b18df7bd142beecdea0e6afbfbb2ef403ac873b4e314900",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "942fa2db-24ef-41b5-90bf-9aae397d2630",
+      "stored_image_url": "/api/equipment/media/products/7b8cacd0f920947d8adc2aae3356a8acc472487b79ff489f42ac9754e64a61fb.webp",
+      "temporary_daily_rate_vnd": 280000,
+      "stock_units": 3
+    },
+    {
+      "name": "the box pro Achat 104 A",
+      "brand": "the box pro",
+      "model": "Achat 104 A",
+      "category": "SPEAKER",
+      "source_url": "https://www.thomannmusic.com/the_box_pro_achat_104_a.htm",
+      "category_source_url": "https://www.thomannmusic.com/active_loudspeakers_fr.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/325264.webp",
+      "image_sha256": "d684c37422b696af8d51d1973f274ef3c74aa590f7cf54ccf65b65d794e44452",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "cca008c2-21bc-44c5-8744-6c8064df2d14",
+      "stored_image_url": "/api/equipment/media/products/7a926f9772a356ea763f65298c55996c1ffaf9bc09ae32ec32c917e379adfcb4.webp",
+      "temporary_daily_rate_vnd": 290000,
+      "stock_units": 3
+    },
+    {
+      "name": "Shure SM58 LC",
+      "brand": "Shure",
+      "model": "SM58 LC",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/shure_sm58.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/105767.webp",
+      "image_sha256": "1b4098f8be2417933d431acef1edd1bd27d88c07eddd29df6dbdb181f182b3a8",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "cbec9dc4-1171-403e-b069-de755e42b420",
+      "stored_image_url": "/api/equipment/media/products/17d60d0cb156db07faa87784029a3f892c1661db7066360cffefa45239f90bd6.webp",
+      "temporary_daily_rate_vnd": 80000,
+      "stock_units": 3
+    },
+    {
+      "name": "Shure SM58S",
+      "brand": "Shure",
+      "model": "SM58S",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/shure_sm58s.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/105769.webp",
+      "image_sha256": "406549acda39191e2f101bd24fbf7934684a4fb4f96b4baedf189aa3f845218d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "bafeebe4-1310-4513-af56-3855c48b188a",
+      "stored_image_url": "/api/equipment/media/products/b3f9d8d15a9320812f98458ff402e99ab4f4b9868fc2556c90e641c3d3250d95.webp",
+      "temporary_daily_rate_vnd": 90000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.bone MB85 Beta",
+      "brand": "the t.bone",
+      "model": "MB85 Beta",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/the_tbone_mb85_beta.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/149640.webp",
+      "image_sha256": "bed15341ca6a7ad5d339755190dc806483ccaf5c820c3f9f2027cc5fcfa1ca6a",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "d9f8de51-b3f3-4464-92e5-7f2dd33717ff",
+      "stored_image_url": "/api/equipment/media/products/5c19d53cad452b1cb60c015080f21ac7490597a94358c6b913f21f5d3536908b.webp",
+      "temporary_daily_rate_vnd": 100000,
+      "stock_units": 3
+    },
+    {
+      "name": "Sennheiser E 945",
+      "brand": "Sennheiser",
+      "model": "E 945",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/sennheiser_e945_gesangsmikrofon.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/163768.webp",
+      "image_sha256": "e1d4bc72ecc8385016ee7f50076f062d41ad255cb442abe3128a055df1505e9d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "87004ca4-545f-47eb-ac8e-e3da5aa18083",
+      "stored_image_url": "/api/equipment/media/products/f11cf8ab92b41baf01854fa09c0f9ebbe0e8465fea5df5e08c602cc0b2545e60.webp",
+      "temporary_daily_rate_vnd": 110000,
+      "stock_units": 3
+    },
+    {
+      "name": "Sennheiser E 935",
+      "brand": "Sennheiser",
+      "model": "E 935",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/sennheiser_e935_dynamisches_mikrofon.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/163767.webp",
+      "image_sha256": "02d365f24859d9390e577798ca67a4bc151a5179fa0a081c0a02b92313f6008d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "ee1e5701-e761-43c1-9aa8-21e15d201be0",
+      "stored_image_url": "/api/equipment/media/products/fb095c368270d4b67050d825c7176691b75058dfb3d9ab9ac9f0eb0deb930640.webp",
+      "temporary_daily_rate_vnd": 120000,
+      "stock_units": 3
+    },
+    {
+      "name": "sE Electronics V8 Black",
+      "brand": "sE Electronics",
+      "model": "V8 Black",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/se_electronics_v8_black.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/653922.webp",
+      "image_sha256": "a4ea272080988afbd1762c481d9cf4d194bd348450bcbb603497bc2c5792e978",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "14e21ee9-f0e2-4dcd-9821-2d3331424b02",
+      "stored_image_url": "/api/equipment/media/products/84f46d8f49dc9c88ca243891453052d690364abb6e0706af38ab100b91e28390.webp",
+      "temporary_daily_rate_vnd": 130000,
+      "stock_units": 3
+    },
+    {
+      "name": "sE Electronics V7 Black",
+      "brand": "sE Electronics",
+      "model": "V7 Black",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/se_electronics_v7_black.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/530169.webp",
+      "image_sha256": "17a76710da4792a7ff8d48d72227c342c78a8c394ecd0d665cc68b2127faac2c",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "e18fead0-5b91-4590-9dcb-d3d843545612",
+      "stored_image_url": "/api/equipment/media/products/f873662cfd97e035a8d6d623f8b20e07346b80c63149034a21a52afa4bbe67b2.webp",
+      "temporary_daily_rate_vnd": 140000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.bone MB 88U Dual",
+      "brand": "the t.bone",
+      "model": "MB 88U Dual",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/the_tbone_mb88u_dual.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/225629.webp",
+      "image_sha256": "e6e7bca8b1870fa5e5f56fa6639246a2cc5a8ade13ab0a368f8ef9edd54f6f0c",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "d9965f19-1f35-41bf-ad37-6c5b64f90742",
+      "stored_image_url": "/api/equipment/media/products/ddb58902680dbf6995ef090aeaca80227047bec51eb465f0895cab57708e2f16.webp",
+      "temporary_daily_rate_vnd": 150000,
+      "stock_units": 3
+    },
+    {
+      "name": "beyerdynamic M 88",
+      "brand": "beyerdynamic",
+      "model": "M 88",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/beyerdynamic_m_88_2023.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/573620.webp",
+      "image_sha256": "45af3697e1a511a4f40bafec1ec24b0098e88f1bf5f5bf39d65938a655a80999",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "92668105-828b-4a74-9bfc-c454a5266b94",
+      "stored_image_url": "/api/equipment/media/products/a84200b40e2eadc3ae9ae7812f8378f838c68c033b45ef5b317fdaf87408956e.webp",
+      "temporary_daily_rate_vnd": 160000,
+      "stock_units": 3
+    },
+    {
+      "name": "Telefunken M80 Standard",
+      "brand": "Telefunken",
+      "model": "M80 Standard",
+      "category": "MICROPHONE",
+      "source_url": "https://www.thomannmusic.com/telefunken_m80_standard.htm",
+      "category_source_url": "https://www.thomannmusic.com/dynamic_microphones.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/367101.webp",
+      "image_sha256": "9a8144f65bff579d93cca0c1a5b7a81d381f13106de277b6e9ac94094faa4f54",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "dcab6dea-abaf-467b-a4e8-b034621b33de",
+      "stored_image_url": "/api/equipment/media/products/8dcb00491a7890f72abfdf8613094a8a1aa760896d40babe7a01da7569fad8ea.webp",
+      "temporary_daily_rate_vnd": 170000,
+      "stock_units": 3
+    },
+    {
+      "name": "Millenium MS 2003",
+      "brand": "Millenium",
+      "model": "MS 2003",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/millenium_ms2003.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/133136.webp",
+      "image_sha256": "2fd849452badf1eb0ddad1bd7da1f1e5431a37793fba6f26228469ffa2aa7152",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "e1eba642-ac7a-4258-b416-15c7e4d5c2ea",
+      "stored_image_url": "/api/equipment/media/products/e6113febcaf0fb2e10d6ecd596b34eda7f0465028115f3421dd82a5b875865b3.webp",
+      "temporary_daily_rate_vnd": 30000,
+      "stock_units": 3
+    },
+    {
+      "name": "K&M 210/9 Black",
+      "brand": "K&M",
+      "model": "210/9 Black",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/km_210-9_stativ.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/104942.webp",
+      "image_sha256": "edacbb30777aec72e3a047f79c938f629e6948e22ca5bdcf95dfd54e90fce4c1",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "15580e09-a68a-4359-8c8b-414e324ed571",
+      "stored_image_url": "/api/equipment/media/products/2cc45031f3d47cad3f668cd18e25aabab9175ea72a7c6812c606b0b24d816672.webp",
+      "temporary_daily_rate_vnd": 40000,
+      "stock_units": 3
+    },
+    {
+      "name": "Fun Generation Mic Stand",
+      "brand": "Fun Generation",
+      "model": "Mic Stand",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/fun_generation_mic_stand.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/403081.webp",
+      "image_sha256": "5e7c1ee4481fdecd1350bb3b2c13c2ae70d9c370207bae1e6480d3e8cda406da",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "93371349-d06a-4079-8918-306cfe41a2e1",
+      "stored_image_url": "/api/equipment/media/products/98ba9086d38229ee810322b0c99fd218323a3d93f2fa0d58bd408a6393d55c7b.webp",
+      "temporary_daily_rate_vnd": 50000,
+      "stock_units": 3
+    },
+    {
+      "name": "Millenium MS 2005",
+      "brand": "Millenium",
+      "model": "MS 2005",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/millenium_ms2005_mic_stand.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/158894.webp",
+      "image_sha256": "0503b447705b7db2094d2691822f5b3305d0c19d683638e5ea05d4ef0d1afe21",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "45951edd-9394-42e7-8e85-37586bebccf2",
+      "stored_image_url": "/api/equipment/media/products/248222d1ef835844950253e5e2363676a5177e2905a684c58f37b7449fefb8fd.webp",
+      "temporary_daily_rate_vnd": 60000,
+      "stock_units": 3
+    },
+    {
+      "name": "Gravity MS 4322 B Microphone Stand",
+      "brand": "Gravity",
+      "model": "MS 4322 B Microphone Stand",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/gravity_ms_4322_b_microphone_stand.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/370954.webp",
+      "image_sha256": "9a9c906aa8d454a1d6ea02eedc98fa34ddcf689e828d834a1b1609d768704c27",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "f65acd58-30b4-4c8a-8f8e-a687ada68c29",
+      "stored_image_url": "/api/equipment/media/products/fe099b97f3ddd873718049e385631403b682cefc9da80468c0484db5ed71aeea.webp",
+      "temporary_daily_rate_vnd": 70000,
+      "stock_units": 3
+    },
+    {
+      "name": "K&M 26050 Black Large",
+      "brand": "K&M",
+      "model": "26050 Black Large",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/km_26050_black.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/580641.webp",
+      "image_sha256": "fc31792f52b3efd0b30a3cd108c59e26be888d29c58d9701a4620a85bf0f173b",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "e5d909b3-58c9-43ad-b4ea-259a145c7aa4",
+      "stored_image_url": "/api/equipment/media/products/fcbb9eca842a7fdbb95ce5a564a84f8c100d4ba5e88f6aab9f2b1d70fdfdbb93.webp",
+      "temporary_daily_rate_vnd": 80000,
+      "stock_units": 3
+    },
+    {
+      "name": "Superlux MS 200",
+      "brand": "Superlux",
+      "model": "MS 200",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/superlux_ms_200.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/139008.webp",
+      "image_sha256": "a38a4a6a3356e7f6ad339065eafb7986cb7543221bc75d7d15c1bae8d717cb2d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "607967b8-3299-48a3-a4ae-35df532a4907",
+      "stored_image_url": "/api/equipment/media/products/16e1ab7a2e14857e3318b15c4a48806ce28ac4466cb4e7dcc223d2701c76b7e0.webp",
+      "temporary_daily_rate_vnd": 90000,
+      "stock_units": 3
+    },
+    {
+      "name": "Gravity MS 231 HB Microphone Stand",
+      "brand": "Gravity",
+      "model": "MS 231 HB Microphone Stand",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/gravity_ms_231_hb_microphone_stand.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/411519.webp",
+      "image_sha256": "494b4e7065b5e3d2ff062f6e9b5912507901911154b2ce079a29e8b9727d8c02",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "64712123-1391-4d97-8466-bee42112bc42",
+      "stored_image_url": "/api/equipment/media/products/a5ebf9caddf242c1038d2703125ba2e36042f696bffd62ee84000e22f664de99.webp",
+      "temporary_daily_rate_vnd": 100000,
+      "stock_units": 3
+    },
+    {
+      "name": "Roadworx Slim Line Mic Stand",
+      "brand": "Roadworx",
+      "model": "Slim Line Mic Stand",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/roadworx_slim_line_mic_stand.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/466710.webp",
+      "image_sha256": "8a0bd76e42fca3cbcc7953d01f94dd8e4c5e1f17d77cafcc231d059db6b3af98",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "68cff35c-0411-441b-ab01-d129ae406bac",
+      "stored_image_url": "/api/equipment/media/products/af4aefc23330b5ed6efe16c29cde5c444c907ec68134db76ccab0d8c2392c234.webp",
+      "temporary_daily_rate_vnd": 110000,
+      "stock_units": 3
+    },
+    {
+      "name": "Superlux MS-108E",
+      "brand": "Superlux",
+      "model": "MS-108E",
+      "category": "ACCESSORY",
+      "source_url": "https://www.thomannmusic.com/superlux_ms_108e.htm",
+      "category_source_url": "https://www.thomannmusic.com/microphone_stands.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/239397.webp",
+      "image_sha256": "3bdd5b9a3d97732e6248d78ea9932e7ea1bbc6a96ea466739df398862885cbcd",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "a2cd771d-e678-4967-91fb-ce773b19c1e3",
+      "stored_image_url": "/api/equipment/media/products/de113f7447011a49baa006d37f9d4df68e4130d53d0a47f4f7025ddc629a7506.webp",
+      "temporary_daily_rate_vnd": 120000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.amp E-400",
+      "brand": "the t.amp",
+      "model": "E-400",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/the_tamp_e400.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/173888.webp",
+      "image_sha256": "70c9426b3a8b4c686904b6e901d12ce2649f1343bcb1be5ba0970b9f0f13f49c",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "b221fa0c-7578-4272-ac35-14afa3a39c65",
+      "stored_image_url": "/api/equipment/media/products/38e1992e8b3f6fd1ad1fe25dced0d9c8d06b082e2f4e21b1f1b280e98fdaed3d.webp",
+      "temporary_daily_rate_vnd": 180000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.amp TSA 4-700",
+      "brand": "the t.amp",
+      "model": "TSA 4-700",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/the_tamp_tsa_4700.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/218915.webp",
+      "image_sha256": "8dd51c33c3d9b39f2babdedd9e1dd4626aaaa993e7ffd411862c04b0d2f979b5",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "c52b648f-b6c6-40e6-bc69-a7eff1a72ba1",
+      "stored_image_url": "/api/equipment/media/products/b4787cb7e5b1f448f5bf3861bdb1ab5d9a76255c8223629c02dc6929bc69b186.webp",
+      "temporary_daily_rate_vnd": 190000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.racks DSP 4x4 Amp 4.250",
+      "brand": "the t.racks",
+      "model": "DSP 4x4 Amp 4.250",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/the_t_racks_dsp_4x4_amp_4.250.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/555931.webp",
+      "image_sha256": "0e70b8b453e3e81fe0d98129e493949726f997486b3c503c92a9cce52baa9191",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "69644acc-c3dc-4d16-ad74-e91a363a2eb5",
+      "stored_image_url": "/api/equipment/media/products/a9f440d98407e506da44420bf6950ed2e56011c25ae686480f63592ff6394ffa.webp",
+      "temporary_daily_rate_vnd": 200000,
+      "stock_units": 3
+    },
+    {
+      "name": "Crown XLS 1502",
+      "brand": "Crown",
+      "model": "XLS 1502",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/crown_xls_1502.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/372525.webp",
+      "image_sha256": "03246104527f3934d867dfb70e21b9b18c3aca6226da1e86c03b26afe2e7d238",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "251f756c-1a4d-4f67-a68c-2839895b9d5a",
+      "stored_image_url": "/api/equipment/media/products/427546b006829185274045ccc60159bb4be5a27b2573c56533ec2e9139e15e8c.webp",
+      "temporary_daily_rate_vnd": 210000,
+      "stock_units": 3
+    },
+    {
+      "name": "Sirus Z-Amp 4.250T",
+      "brand": "Sirus",
+      "model": "Z-Amp 4.250T",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/sirus_z_amp_4.250t.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/575416.webp",
+      "image_sha256": "05d835c8456af18fb5c6b3cd1b478e3de490c118f62112a7767d1c65ecad8af9",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "02267993-870f-44e9-be48-8a3cf1ccc0be",
+      "stored_image_url": "/api/equipment/media/products/76a6cef1e7daf3c966c30c01f9bb78fccb1a76fc13c780079b962e5ced2b6a79.webp",
+      "temporary_daily_rate_vnd": 220000,
+      "stock_units": 3
+    },
+    {
+      "name": "Swissonic SA 125",
+      "brand": "Swissonic",
+      "model": "SA 125",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/swissonic_sa_125.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/277370.webp",
+      "image_sha256": "7a73a2d52e4954e5a50e78137c77ae9a6595eda94341b0550d535805f80dc2aa",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "d4cc2e72-29f7-42c9-b8b3-eb585b3de063",
+      "stored_image_url": "/api/equipment/media/products/a927aea4f216b744a73e97185dbef369c66845d7c9d53e3d349c9ff35adbd7b9.webp",
+      "temporary_daily_rate_vnd": 230000,
+      "stock_units": 3
+    },
+    {
+      "name": "Crown XLS 1002",
+      "brand": "Crown",
+      "model": "XLS 1002",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/crown_xls_1002.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/372524.webp",
+      "image_sha256": "86e95579a8e04fbf6a49982ae27aa43edf267daaeb50c0efcb712e8c2f2a3752",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "dd7bccee-84d7-4515-8e35-38827eee1fb1",
+      "stored_image_url": "/api/equipment/media/products/e7585435f412bbf4e392fe7c8dd01f2fc4ef0a17eeba5d6fd7c5c582858f7604.webp",
+      "temporary_daily_rate_vnd": 240000,
+      "stock_units": 3
+    },
+    {
+      "name": "Behringer NX6000",
+      "brand": "Behringer",
+      "model": "NX6000",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/behringer_nx6000.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/448012.webp",
+      "image_sha256": "3a4acf9a77b85d17d062602bd0346e994c469a2bd06726f2aec4e3c077d248dd",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "00b302e7-2c5f-4fc8-91f6-b9e144cb418c",
+      "stored_image_url": "/api/equipment/media/products/0c86cba69592c76579bd37e97a69785a9001f20eec86d95216297dfbc33f299e.webp",
+      "temporary_daily_rate_vnd": 250000,
+      "stock_units": 3
+    },
+    {
+      "name": "Behringer A800",
+      "brand": "Behringer",
+      "model": "A800",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/behringer_a800.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/448701.webp",
+      "image_sha256": "fdf9b2270d8e20194a20f354db7668800e76ffa9d878048a8c9ab65952fe388d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "2ca3c857-7afb-491e-a640-30b66f05dc9b",
+      "stored_image_url": "/api/equipment/media/products/200aff46bad9518c4d29f7d29ba64537160bf0214a6e05e166cddc3eb603228f.webp",
+      "temporary_daily_rate_vnd": 260000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.racks DSP 4x4 Mini Amp",
+      "brand": "the t.racks",
+      "model": "DSP 4x4 Mini Amp",
+      "category": "AMPLIFIER",
+      "source_url": "https://www.thomann.de/de/the_t.racks_dsp_4x4_mini_amp.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-verstaerker-endstufen.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/495806.webp",
+      "image_sha256": "8f2c724bfa4888fd05fa6c8c0fcd117096d986653e8a9b938b9d9820ae4271cf",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "7edb4427-5291-4cc5-a983-023b0dcd0901",
+      "stored_image_url": "/api/equipment/media/products/a07ac48716fd90eb081c77c7137f589dc005fa277f8e247c8d292f247d0663ba.webp",
+      "temporary_daily_rate_vnd": 270000,
+      "stock_units": 3
+    },
+    {
+      "name": "Teenage Engineering EP/BC–1",
+      "brand": "Teenage Engineering",
+      "model": "EP/BC–1",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/teenage_engineering_ep_bc1.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/659363.webp",
+      "image_sha256": "031942fb081280d3dd3456486e526f8a032d5815c7c8521b39ddb23a4833e3a3",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "51624f27-e431-4393-91be-3e56b3b0078c",
+      "stored_image_url": "/api/equipment/media/products/5c3f9ea07792bcd1b02bd814d185e8a47e7a1b32301513f522d49830919880bc.webp",
+      "temporary_daily_rate_vnd": 100000,
+      "stock_units": 3
+    },
+    {
+      "name": "Tascam CD-400U DAB",
+      "brand": "Tascam",
+      "model": "CD-400U DAB",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/tascam_cd_400u_dab.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/442987.webp",
+      "image_sha256": "b188d1b41ba921aa80dccc9f880c7064b070ce1596ded5044a13616ec8050abe",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "6bbecc7a-e5bd-4c10-a75b-6dfaab6c4f95",
+      "stored_image_url": "/api/equipment/media/products/f8c270b9a1c5248eba5d548ab3d2d86609d7e4329cd4280b941b58d306724a5d.webp",
+      "temporary_daily_rate_vnd": 110000,
+      "stock_units": 3
+    },
+    {
+      "name": "Omnitronic XDP-1502 CD-MP3 Player",
+      "brand": "Omnitronic",
+      "model": "XDP-1502 CD-MP3 Player",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/omnitronic_xdp_1502_cd_mp3_player.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/541362.webp",
+      "image_sha256": "c241162888c49d90fb95dca78c12ba94f3c8bb5fed769a8f63d0ebb7df01ee50",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "dd1ca9dd-08f9-4549-a5e0-cfa3f92ab912",
+      "stored_image_url": "/api/equipment/media/products/620580dcf3e5ff76f4b722af35d0666dc2a124bb18c9bae9bbca3390f7e23615.webp",
+      "temporary_daily_rate_vnd": 120000,
+      "stock_units": 3
+    },
+    {
+      "name": "Tascam CD-A580 V2",
+      "brand": "Tascam",
+      "model": "CD-A580 V2",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/tascam_cd_a580_v2.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/548581.webp",
+      "image_sha256": "95ec602ed9006c2282be95071795daa67a41c0a9a0a4013311b7a32f1c70fc5c",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "67bef920-2557-4341-8208-723c31818508",
+      "stored_image_url": "/api/equipment/media/products/fe8f4d5fbae30fd28f7a096d44c2dd4d0c1274348f5f0e75356e7a22b631c938.webp",
+      "temporary_daily_rate_vnd": 130000,
+      "stock_units": 3
+    },
+    {
+      "name": "Omnitronic XMT-1400 MK2",
+      "brand": "Omnitronic",
+      "model": "XMT-1400 MK2",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/omnitronic_xmt_1400_mk2.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/555656.webp",
+      "image_sha256": "082c1aabb4356bb98718e297e21e1b74d7fdb607e14342ce3f9abd4cdee83d31",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "2b32d2bd-75f1-4626-81e9-9109e929307f",
+      "stored_image_url": "/api/equipment/media/products/61efdf8c8abeb60d9e072b6110e712e9ed46590d3fdbe2e75236c15431c75aa8.webp",
+      "temporary_daily_rate_vnd": 140000,
+      "stock_units": 3
+    },
+    {
+      "name": "Tascam CD-6010",
+      "brand": "Tascam",
+      "model": "CD-6010",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/tascam_cd_6010.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/292713.webp",
+      "image_sha256": "0498ba20a063acc577217a7b8d94c04884e821ea426ad7f7f29cce56ee5abd83",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "9a12bb81-d71f-413b-b9fc-e9cc4a6c863d",
+      "stored_image_url": "/api/equipment/media/products/b1c31cdfde12f5b76c6abfdd0014da6f36044920d4cb1c18cabc9ae390dbd417.webp",
+      "temporary_daily_rate_vnd": 150000,
+      "stock_units": 3
+    },
+    {
+      "name": "Tascam CD-200",
+      "brand": "Tascam",
+      "model": "CD-200",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/tascam_cd200.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/235512.webp",
+      "image_sha256": "0f59b66e6ee969c00087debec4e675b7ea4982adfec21d222fa7328f39bd5756",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "368f84dd-d997-4943-a025-63b34faee55f",
+      "stored_image_url": "/api/equipment/media/products/1c82fd79d29767b9de860183907d4cef411b9222e416135ab079a8f8da371a28.webp",
+      "temporary_daily_rate_vnd": 160000,
+      "stock_units": 3
+    },
+    {
+      "name": "Omnitronic XDP-3002 Dual-CD-MP3 Player",
+      "brand": "Omnitronic",
+      "model": "XDP-3002 Dual-CD-MP3 Player",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/omnitronic_xdp_3002_dual_cd_mp3_player.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/541361.webp",
+      "image_sha256": "ff92ae1ab37ad6f55f18ad00b9c2a183330fef0a0253fd13dfc0ea0046db74d4",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "ac8b6b78-3c27-49a1-a48a-b868b84fbf15",
+      "stored_image_url": "/api/equipment/media/products/900734ef8afc4fe88a5a936ca744454515b7f77b9319ac613fd73159a2fba2dd.webp",
+      "temporary_daily_rate_vnd": 170000,
+      "stock_units": 3
+    },
+    {
+      "name": "Omnitronic XDP-3001 Dual CD-MP3 Player",
+      "brand": "Omnitronic",
+      "model": "XDP-3001 Dual CD-MP3 Player",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/omnitronic_xdp_3001_dual_cd_mp3_player.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/543618.webp",
+      "image_sha256": "72c2c0ab6d26b4e5a224ed0bef1cf6a1c4cfe1a0fbab1800191b42ccf0b0604e",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "662e8d15-7521-4b53-9ac7-dfab3514a429",
+      "stored_image_url": "/api/equipment/media/products/9fa403be8ab575c9f211310b6fbe1335efbd53393c41b235dc6fa0f53df4fa7d.webp",
+      "temporary_daily_rate_vnd": 180000,
+      "stock_units": 3
+    },
+    {
+      "name": "Tascam BD-MP1 MKII",
+      "brand": "Tascam",
+      "model": "BD-MP1 MKII",
+      "category": "PLAYER",
+      "source_url": "https://www.thomann.de/de/tascam_bd_mp1_mkii.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-cd-player.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/594754.webp",
+      "image_sha256": "cffa5ddf2fe50803121f16b929336f3f49b583befae0cdf89032bbf31e74c52f",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "2cd57576-7a2c-4987-bc95-d6a62dc021cd",
+      "stored_image_url": "/api/equipment/media/products/465d1697a90ca285f0ef8ce58276df16db2ae3e7cb9f303ea9f21d374b470d27.webp",
+      "temporary_daily_rate_vnd": 190000,
+      "stock_units": 3
+    },
+    {
+      "name": "Focusrite Scarlett Solo 3rd Gen",
+      "brand": "Focusrite",
+      "model": "Scarlett Solo 3rd Gen",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/focusrite_scarlett_solo_3rd_gen.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/468428.webp",
+      "image_sha256": "4d2f2801e0327054f77ab2cdacaa77b851c8ee0fd4bee5c8a7a08b86686dece2",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "c63f1dd7-bd5b-4ec3-8343-89d2a6bcac48",
+      "stored_image_url": "/api/equipment/media/products/430b54ddaf63c975adfc31bd303871e7795b940fe31d41b8aacf8b5c970514ed.webp",
+      "temporary_daily_rate_vnd": 150000,
+      "stock_units": 3
+    },
+    {
+      "name": "RME Fireface UCX II",
+      "brand": "RME",
+      "model": "Fireface UCX II",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/rme_fireface_ucx_ii.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/521302.webp",
+      "image_sha256": "b052507cf81cb0e6d64ae487a7fbca4dc1aabc66492caf831cbf2462dcfc2232",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "8fed1986-e804-4939-a747-6c9152e6da43",
+      "stored_image_url": "/api/equipment/media/products/fe9174df4e7c26cd4a49ed1aaef8c8cf6a3ca639e15db5ed1767088afad4e737.webp",
+      "temporary_daily_rate_vnd": 160000,
+      "stock_units": 3
+    },
+    {
+      "name": "Rode Rodecaster Pro II",
+      "brand": "Rode",
+      "model": "Rodecaster Pro II",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/rode_rodecaster_pro_ii.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/544389.webp",
+      "image_sha256": "b24d46c835d65785f29f2a8a7d8ddbc283f884b874db8e6ae1766aa9af6e48a6",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "31753779-a9d6-46c0-8ac2-bb9754a629b0",
+      "stored_image_url": "/api/equipment/media/products/5a8b549d2bdf865ab55f795d69792bc1ff888ad4268b483fc5084e9d6050e252.webp",
+      "temporary_daily_rate_vnd": 170000,
+      "stock_units": 3
+    },
+    {
+      "name": "Focusrite Scarlett 2i2 4th Generation",
+      "brand": "Focusrite",
+      "model": "Scarlett 2i2 4th Generation",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/focusrite_scarlett_2i2_4th_generation.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/566684.webp",
+      "image_sha256": "a7842b70d1ad9f44d35c1f256525e8e191d98ca0e12f4473b4bdc06db3a6b082",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "2228f8b8-69e6-4d9d-bbff-0448ea8e56df",
+      "stored_image_url": "/api/equipment/media/products/6bcfb84890fcb57a414bf5ba68654302d1bf9ab61461524100924d79d9b85312.webp",
+      "temporary_daily_rate_vnd": 180000,
+      "stock_units": 3
+    },
+    {
+      "name": "RME Fireface UFX III",
+      "brand": "RME",
+      "model": "Fireface UFX III",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/rme_fireface_ufx_iii.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/563014.webp",
+      "image_sha256": "ac9777400a7725ddc0019b9b5cb74dd294ec0b2668541f5e0bd073ec17397387",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "fd80835a-ac4c-4d12-8274-4396871b62c9",
+      "stored_image_url": "/api/equipment/media/products/6e81fdba0a5c0f1052e0be2e4e33b1edc126ae208092c59610252e5d1cbabf22.webp",
+      "temporary_daily_rate_vnd": 190000,
+      "stock_units": 3
+    },
+    {
+      "name": "Audient iD2+",
+      "brand": "Audient",
+      "model": "iD2+",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/audient_id2_658571.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/658571.webp",
+      "image_sha256": "37ddc832dd05eab69cf9b0b45dcb5fdc6c1085481d6e0e63b6140919fc3fda2b",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "5cc15bc4-b4e5-4d4c-9c04-7117671d6f28",
+      "stored_image_url": "/api/equipment/media/products/b49e508cd889e2162ba621a6cd2fa73c68bfc86b213889b1483dd270abbc9e47.webp",
+      "temporary_daily_rate_vnd": 200000,
+      "stock_units": 3
+    },
+    {
+      "name": "MOTU M4",
+      "brand": "MOTU",
+      "model": "M4",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/motu_m4.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/478036.webp",
+      "image_sha256": "5c95107aa1a4544faa0a393828f7577964ff731e134efc648a2f13825985e1cb",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "d41598a7-5e36-4ba1-b3b9-084599ea6301",
+      "stored_image_url": "/api/equipment/media/products/267ee07ed3f1236fd6e9b08b4a1e09e1151e8f4b4386ec8e775306048186c0cf.webp",
+      "temporary_daily_rate_vnd": 210000,
+      "stock_units": 3
+    },
+    {
+      "name": "Behringer UMC404HD",
+      "brand": "Behringer",
+      "model": "UMC404HD",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/behringer_umc404hd.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/359076.webp",
+      "image_sha256": "4c9f802bbca82d5edb0ac7aa3e7f1cd3d1e91ceb712e25eef3b52e0ca8664764",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "91c53a3e-3bde-426c-b351-a1e1df9c28b2",
+      "stored_image_url": "/api/equipment/media/products/6384da116dacd5a544aa5cf536400bb4eb4e3320c3473eb7288e5d574dbdb9c4.webp",
+      "temporary_daily_rate_vnd": 220000,
+      "stock_units": 3
+    },
+    {
+      "name": "Audient iD14 MKII",
+      "brand": "Audient",
+      "model": "iD14 MKII",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/audient_id14_mkii.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/510533.webp",
+      "image_sha256": "2d02734525e39688773bad76434b06ed87e8fad1bcb4a1340fbc64014575fd1a",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "63edf03a-8a4f-4f5a-a433-8ff8c38b9845",
+      "stored_image_url": "/api/equipment/media/products/b50ee24af90c701793d33d7e47309e2a6a0a318f47b4fd236db9e4eaec0e6043.webp",
+      "temporary_daily_rate_vnd": 230000,
+      "stock_units": 3
+    },
+    {
+      "name": "Elektron Outbox 8",
+      "brand": "Elektron",
+      "model": "Outbox 8",
+      "category": "RECORDING",
+      "source_url": "https://www.thomann.de/de/elektron_outbox_8.htm",
+      "category_source_url": "https://www.thomann.de/de/usb_audio_interfaces.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/653270.webp",
+      "image_sha256": "dd893caa9abe78937b29d8aaa4fe6f73d30ed31c85a2ac10398d042e139d7b2d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "696efed1-dbc8-456e-862c-a4f51f03bfd5",
+      "stored_image_url": "/api/equipment/media/products/618f3f8d9ed13988c0ec4bfd0e1a85653a618a9b6994dc130d8f7b54ed92dc57.webp",
+      "temporary_daily_rate_vnd": 240000,
+      "stock_units": 3
+    },
+    {
+      "name": "Boss VE-22 Vocal Performer",
+      "brand": "Boss",
+      "model": "VE-22 Vocal Performer",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/boss_ve_22_vocal_performer.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/584060.webp",
+      "image_sha256": "33e040e81ea974571e6f61f0ddb68d2d26e3925527aa5259ec49d279e3a9281b",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "e8838de8-ce49-436c-90b8-c44cdf95b8f5",
+      "stored_image_url": "/api/equipment/media/products/78b5e9099932fc2cf22aee35a0c82c979767915614738ea62b7b864328652142.webp",
+      "temporary_daily_rate_vnd": 160000,
+      "stock_units": 3
+    },
+    {
+      "name": "SSL Fusion",
+      "brand": "SSL",
+      "model": "Fusion",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/ssl_fusion.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/450167.webp",
+      "image_sha256": "e292bd1b98394b7537350074d97138420cb5de7e7002a8c38f39c8b89a3b31ea",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "ab042d78-0198-48e6-b4f8-ec95f12d5e8f",
+      "stored_image_url": "/api/equipment/media/products/9d0e5cc47b2d48fd02782ef6afedfa70681988101c9b0fa9302c731dcc3fd330.webp",
+      "temporary_daily_rate_vnd": 170000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.racks DSP 408",
+      "brand": "the t.racks",
+      "model": "DSP 408",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/the_t.racks_dsp_408.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/435194.webp",
+      "image_sha256": "3325b6b9583befb3078b972913ecc5751b64dc3fd675325385105e78d296a23d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "20dcbc5f-4297-4dd2-b578-cf90c1bbc07a",
+      "stored_image_url": "/api/equipment/media/products/f55a3cc8db4036743037ca57827675d25cef3be9e0d60ba26db6f79fa4169c5d.webp",
+      "temporary_daily_rate_vnd": 180000,
+      "stock_units": 3
+    },
+    {
+      "name": "TC-Helicon VoiceLive Play",
+      "brand": "TC-Helicon",
+      "model": "VoiceLive Play",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/tchelicon_voicelive_play.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/274541.webp",
+      "image_sha256": "14a5ecb72f73255ac63ea3495c4b6885622b92c9202b12597491f3f6270c20f1",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "8a0507a9-942a-4bde-923a-ffd2d2ad1e55",
+      "stored_image_url": "/api/equipment/media/products/f3277fd6f311a2d95973a9c45973bc1c563da132a2a3a4512bf1557b5a342e54.webp",
+      "temporary_daily_rate_vnd": 190000,
+      "stock_units": 3
+    },
+    {
+      "name": "Audota AVE-100 Vocal Multi Effects",
+      "brand": "Audota",
+      "model": "AVE-100 Vocal Multi Effects",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/audota_ave_100_vocal_multi_effects.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/641920.webp",
+      "image_sha256": "42d91ee6076f33c05c34c9e4bf3eea6d4944a13a4f4b70a5e4032d2b825ced26",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "5feb1460-dbe6-48df-a072-3a9439365e69",
+      "stored_image_url": "/api/equipment/media/products/a0b7916ff895da3bc2aba2a08b149b35bdda99eae32975b541df935c739b2b6a.webp",
+      "temporary_daily_rate_vnd": 200000,
+      "stock_units": 3
+    },
+    {
+      "name": "Dateq SPL-2 MKII",
+      "brand": "Dateq",
+      "model": "SPL-2 MKII",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/dateq_spl2.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/109625.webp",
+      "image_sha256": "dcf59b6073722fff27ac4a15b172bb654f9002d4305c06f9bc7db257cdb86d04",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "8d832dcd-a0e6-49a1-b444-41ef51d68355",
+      "stored_image_url": "/api/equipment/media/products/258681ccb7fa83b58a553d7781311d7c4b3278649c8be232428ac5ea66ef5279.webp",
+      "temporary_daily_rate_vnd": 210000,
+      "stock_units": 3
+    },
+    {
+      "name": "SSL Bus Compressor Classic",
+      "brand": "SSL",
+      "model": "Bus Compressor Classic",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/ssl_bus_compressor_classic.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/654714.webp",
+      "image_sha256": "2ec3eaec72507cdb62ad829ea61f01f5db8c9d49ed7efa8812868773e46bc4d2",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "3e4bb131-a495-42bf-a057-b2b69261482d",
+      "stored_image_url": "/api/equipment/media/products/6f8c88fb813299c43488b4ab3ec24baf9c4212679d43fb506c2fb368b517e404.webp",
+      "temporary_daily_rate_vnd": 220000,
+      "stock_units": 3
+    },
+    {
+      "name": "the t.racks FIR DSP 408",
+      "brand": "the t.racks",
+      "model": "FIR DSP 408",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/the_t.racks_fir_dsp_408.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/472928.webp",
+      "image_sha256": "755145cd91c6d8033f587422cae40d8152bd0ab617d2a719c24a3a2e207639d0",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "ad12a7ba-a021-4915-9c6a-4d0573302ee4",
+      "stored_image_url": "/api/equipment/media/products/634149d98a9e802634a7ca9bee2b69c29d2bc1723748b9d91c1fd0142422e2e6.webp",
+      "temporary_daily_rate_vnd": 230000,
+      "stock_units": 3
+    },
+    {
+      "name": "Endorphin.es Evil Pet",
+      "brand": "Endorphin.es",
+      "model": "Evil Pet",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/endorphines_evil_pet.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/629664.webp",
+      "image_sha256": "2ecf2018da6408a874ec36bd6c29115f9bac84e2702cd3e8afe1f94d7c0d0f8d",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "2b63621f-53e6-4321-9bdf-c3aa804e112c",
+      "stored_image_url": "/api/equipment/media/products/8060d9eb8c507cea1561b4a316891cfcaa19afe2ab49e4cd374e1d4e803be0de.webp",
+      "temporary_daily_rate_vnd": 240000,
+      "stock_units": 3
+    },
+    {
+      "name": "Behringer DEQ2496 Ultra-Curve Pro",
+      "brand": "Behringer",
+      "model": "DEQ2496 Ultra-Curve Pro",
+      "category": "PROCESSOR",
+      "source_url": "https://www.thomann.de/de/behringer_deq2496_ultracurve_pro.htm",
+      "category_source_url": "https://www.thomann.de/de/alle-produkte-der-kategorie-effektgeraete.html",
+      "image_url": "https://thumbs.static-thomann.de/thumb/padthumb600x600/pics/prod/162785.webp",
+      "image_sha256": "501a30bb2546b13db19f2a284a4e9234a56eafccc503af8de34cc8339e7d97ad",
+      "image_dimensions": [
+        600,
+        600
+      ],
+      "product_id": "67cdf80e-9143-43a9-b5e8-abd915941984",
+      "stored_image_url": "/api/equipment/media/products/a1a7a55b2c2a20be4593828e5580e64386f2fe6df523ad65a5dbcc4d09cf5414.webp",
+      "temporary_daily_rate_vnd": 250000,
+      "stock_units": 3
+    }
+  ]
+}

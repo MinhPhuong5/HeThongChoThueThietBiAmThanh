@@ -48,7 +48,7 @@ def booking(op):
             if not order.group_id:
                 order.group_id = result['group_id']
                 order.daily_total = sum(i['daily_rate'] * i['quantity'] for i in result['items'])
-                order.total = order.daily_total * days(order.start_at, order.end_at)
+                order.total = order.daily_total * days(order.start_at, order.end_at) + order.shipping_fee
                 for item in result['items']:
                     session.add(Item(order_id=order.id, **item, rental_amount=item['daily_rate']*item['quantity']*days(order.start_at,order.end_at), allocations=[u for u in result['allocations'] if u['type_id'] == item['type_id']]))
             saved = session.get(Saga, op.id)
@@ -73,7 +73,10 @@ def revenue_obligation(session,op,order,stage,actual,lines):
     """Same transaction as the completed physical workflow, independent delivery Saga."""
     from common.runtime import fingerprint
     event_id=op.id+'-revenue'
-    payload=dict(source_id=event_id,order_id=order.id,customer_id=order.user_id,stage=stage,occurred_at=actual.isoformat(),total=sum(l['amount'] for l in lines),lines=lines)
+    if stage=='HANDOVER' and order.shipping_fee:
+        items=session.scalars(select(Item).where(Item.order_id==order.id).order_by(Item.type_id)).all()
+        lines=[*lines,*[revenue_line(i,'SHIPPING',amount) for i,amount in zip(items,apportion(order.shipping_fee,items)) if amount]]
+    payload=dict(delivery_address=order.delivery_address,shipping_fee=order.shipping_fee if stage=='HANDOVER' else 0,source_id=event_id,order_id=order.id,customer_id=order.user_id,stage=stage,occurred_at=actual.isoformat(),total=sum(l['amount'] for l in lines),lines=lines)
     session.add(Saga(id=event_id,user_id=order.user_id,order_id=order.id,kind='REVENUE_SYNC',payload=payload,fingerprint=fingerprint(payload)))
     session.add(Outbox(id=event_id,payload={'operation_id':event_id}))
 
@@ -108,7 +111,7 @@ def handover(op):
         order.handover_at=actual
         items=session.scalars(select(Item).where(Item.order_id==order.id).order_by(Item.type_id)).all()
         revenue_obligation(session,op,order,'HANDOVER',actual,[revenue_line(i,'RENTAL',i.rental_amount) for i in items])
-        session.add(Record(order_id=order.id, kind='HANDOVER', actor=payload['actor'], detail={**payload, 'actual_at': actual.isoformat()}))
+        session.add(Record(order_id=order.id, kind='HANDOVER', actor=payload['actor'], detail={**payload, 'delivery_address':order.delivery_address,'shipping_fee':order.shipping_fee,'actual_at': actual.isoformat()}))
         saved=session.get(Saga,op.id)
         saved.step_history=[*saved.step_history,dict(step=saved.step,state='COMPLETED',at=now().isoformat())]
         saved.state='COMPLETED'

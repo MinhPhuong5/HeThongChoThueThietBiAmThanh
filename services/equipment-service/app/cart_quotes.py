@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select, func, exists, or_
 from common.runtime import db, now, settings
-from common.policy import validate_booking, days
+from common.policy import validate_booking, days, SHIPPING_FEE
 from common.quotes import cart_terms, sign_quote
 from app.models import EquipmentType, EquipmentCategory, Unit, Reservation, Group
 
@@ -62,6 +62,6 @@ def quote(data: QuoteInput, session=Depends(db)):
     rental_days = days(data.start_at, data.end_at) if has_schedule else 1
     daily_total = sum(row.get('daily_rate', 0) * row['quantity'] for row in rows)
     expires = server_time + timedelta(minutes=2)
-    payload = {**cart_terms(data.start_at, data.end_at, [i.model_dump() for i in data.items]), 'rates': rates, 'expires_at': expires.timestamp()} if valid else None
-    return dict(items=rows, valid=valid, rental_days=rental_days, daily_total=daily_total, total=daily_total*rental_days,
+    payload = {**cart_terms(data.start_at, data.end_at, [i.model_dump() for i in data.items]), 'rates': rates, 'shipping_fee': SHIPPING_FEE, 'expires_at': expires.timestamp()} if valid else None
+    return dict(items=rows, valid=valid, rental_days=rental_days, daily_total=daily_total, rental_total=daily_total*rental_days, shipping_fee=SHIPPING_FEE, total=daily_total*rental_days+SHIPPING_FEE,
                 server_time=server_time, expires_at=expires, schedule_issue=schedule_issue, availability_checked=has_schedule and not schedule_issue, quote_token=sign_quote(payload, settings.internal_token) if valid else None)

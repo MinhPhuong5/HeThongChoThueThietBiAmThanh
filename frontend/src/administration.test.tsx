@@ -8,9 +8,9 @@ vi.mock('./api',()=>({api:vi.fn(),date:(value:string)=>value,money:(value:number
 afterEach(()=>{cleanup();vi.resetAllMocks();localStorage.clear();});
 
 it('shows operational warnings separately from critical service failures',async()=>{
- vi.mocked(api).mockResolvedValue({services:{equipment:{status:'unavailable'}},gateway:true,business_queue:{pending:0,oldest_seconds:0,max_attempts:0},backup:null,alerts:[{code:'OFFSITE_NOT_CONFIGURED',level:'warning'},{code:'SERVICE_OR_DATABASE_UNAVAILABLE',level:'critical',service:'equipment'}],at:'2026-12-04T10:00:00+07:00'});
+ vi.mocked(api).mockResolvedValue({services:{equipment:{status:'unavailable'}},gateway:true,business_queue:{pending:0,oldest_seconds:0,max_attempts:0},backup:null,alerts:[{code:'BACKUP_NOT_VERIFIED',level:'warning'},{code:'SERVICE_OR_DATABASE_UNAVAILABLE',level:'critical',service:'equipment'}],at:'2026-12-04T10:00:00+07:00'});
  render(<SystemHealth/>);
- expect(await screen.findByRole('status')).toHaveTextContent('Chưa cấu hình backup ngoài máy');
+ expect(await screen.findByRole('status')).toHaveTextContent('Chưa có backup được xác minh');
  expect(screen.getByRole('status')).toHaveClass('warning');
  expect(screen.getByRole('alert')).toHaveTextContent('equipment: Dịch vụ hoặc database không phản hồi');
  expect(screen.getByRole('alert')).toHaveClass('error');

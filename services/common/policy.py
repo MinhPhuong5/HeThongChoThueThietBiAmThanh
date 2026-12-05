@@ -39,3 +39,6 @@ def late_fee(daily_rate, due, returned):
 
 def duration_seconds(delta):
     return Decimal(delta.days * 86400 + delta.seconds) + Decimal(delta.microseconds) / Decimal(1_000_000)
+
+# One delivery charge per new order, independent of days, quantity or address.
+SHIPPING_FEE = 30_000

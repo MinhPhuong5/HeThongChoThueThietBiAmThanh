@@ -26,7 +26,7 @@ networks:
         - subnet: 10.232.34.0/24
 '''.replace('10.232.34.0/24','10.232.'+str(int(key[:2],16)%250+1)+'.0/24'))
 matrix=artifacts/(project+'-compat.json')
-contract={v:{'rental':['0005'],'equipment':['0008'],'revenue':['rev0001']} for v in versions}
+contract={v:{'rental':['0006'],'equipment':['0008'],'revenue':['rev0002']} for v in versions}
 matrix.write_text(json.dumps(contract))
 compose=['docker','compose','-p',project,'--env-file',str(env),'-f','docker-compose.yml','-f','docker-compose.production.yml','-f',str(override)]
 def release(action,version,expected=0):
@@ -47,11 +47,11 @@ try:
     rejected=release('rollback',versions[0],expected=1)
     assert 'Schema is incompatible' in rejected.stderr
     assert set(subprocess.check_output([*compose,'ps','--services','--status','running'],cwd=ROOT,text=True).splitlines())>={'rental','equipment','revenue','nginx'}
-    contract[versions[0]]['revenue']=['rev0001'];matrix.write_text(json.dumps(contract))
+    contract[versions[0]]['revenue']=['rev0002'];matrix.write_text(json.dumps(contract))
     contract[versions[0]]['equipment']=['9999'];matrix.write_text(json.dumps(contract))
     rejected=release('rollback',versions[0],expected=1)
     assert 'incompatible' in rejected.stderr and 'downgrade' in rejected.stderr
-    assert scalar('SELECT version_num FROM alembic_version')=='0005'
+    assert scalar('SELECT version_num FROM alembic_version')=='0006'
     contract[versions[0]]['equipment']=['0008'];matrix.write_text(json.dumps(contract))
     release('rollback',versions[0])
     assert scalar("SELECT md5(string_agg(id||email||password_hash||role,',' ORDER BY id)) FROM users")==before

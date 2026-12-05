@@ -34,5 +34,17 @@
       "rev0001"
     ],
     "notes": "Offline revenue only. Legacy payment releases require isolated archive restore; no downgrade."
+  },
+  "2026.12.04-delivery1": {
+    "rental": [
+      "0006"
+    ],
+    "equipment": [
+      "0008"
+    ],
+    "revenue": [
+      "rev0002"
+    ],
+    "notes": "Required delivery address and flat shipping snapshots. Forward migration; existing financial history is unchanged."
   }
 }

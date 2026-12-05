@@ -8,7 +8,7 @@ from common.runtime import Session,settings
 
 with Session() as session:
     assert session.scalar(text('select current_database()'))==settings.service_name+'_db'
-    expected={'revenue':'rev0001','rental':'0005','equipment':'0008'}[settings.service_name]
+    expected={'revenue':'rev0002','rental':'0006','equipment':'0008'}[settings.service_name]
     assert session.scalar(text('select version_num from alembic_version'))==expected
 command.upgrade(Config('alembic.ini'),'head')
 command.check(Config('alembic.ini'))

@@ -21,7 +21,7 @@ Tạo ADMIN bằng CLI của Rental (nhập mật khẩu khi được hỏi):
 docker compose exec rental python -m app.manage create-admin --email admin@example.com
 ```
 
-Tài khoản demo đã có được giữ nguyên trong `.secrets/demo-account.json`; CUSTOMER đăng ký trên website. Chỉ chạy `seed_demo.py` khi chủ động muốn thêm dữ liệu demo; khởi động không reset hoặc reseed dữ liệu. Dừng bằng `docker compose stop`, không dùng `down -v` với dữ liệu cần giữ.
+Tài khoản demo đã có được giữ nguyên trong `.secrets/demo-account.json`; CUSTOMER đăng ký trên website. Danh mục hiện có gồm 80 sản phẩm thật; nguồn tên/ảnh nằm trong `infrastructure/data/web-products-20261204.json`. Khởi động không reset hoặc reseed dữ liệu. Dừng bằng `docker compose stop`, không dùng `down -v` với dữ liệu cần giữ.
 
 ## Ba dịch vụ
 
@@ -47,7 +47,7 @@ ADMIN có báo cáo ngày/tháng/quý/năm, biểu đồ thời gian/cơ cấu, 
 npx --prefix frontend playwright test --config frontend/playwright.config.ts
 ```
 
-Test chạy trong project `echo-revenue-tests`, gateway 18094, volume riêng. `TEST_MODE=true` chỉ có trong Compose test. Kết quả in terminal; checklist tại `KE_HOACH_HOAN_THIEN.md`. Các hợp đồng thanh toán/gia hạn đã nghỉ được lưu trong `infrastructure/legacy`, không thuộc hệ thống đang chạy.
+Test chạy trong project `echo-revenue-tests`, gateway 18094, volume riêng. `TEST_MODE=true` chỉ có trong Compose test. Kết quả in terminal; checklist tại `KE_HOACH_HOAN_THIEN.md`. Mã và bộ test thanh toán/gia hạn đã nghỉ được dọn bỏ. `infrastructure/legacy` chỉ còn schema SQL và cấu hình dùng khi kiểm tra migration/khôi phục snapshot cũ.
 
 ## Dữ liệu và vận hành
 

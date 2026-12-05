@@ -1,7 +1,7 @@
 """A product moving category must remain one product in the overall ranking."""
 import uuid
 from common.runtime import Session,settings
-from app.main import Event,record,report
+from app.main import Event,record,report,options
 from app.models import Entry
 
 def test_top_product_merges_category_and_name_history_without_rewriting_snapshots():
@@ -19,3 +19,6 @@ def test_top_product_merges_category_and_name_history_without_rewriting_snapshot
         assert result['top_quantity'][0]['category_name']=='Nhiều danh mục'
         scoped=report(db,[Entry.product_id==product,Entry.category_id==second],'year')
         assert scoped['top_quantity'][0]['quantity']==2 and scoped['top_revenue'][0]['rental_revenue']==200
+        choice=next(p for p in options(db)['products'] if p['id']==product)
+        assert choice['category_ids']==sorted([first,second])
+        assert len(choice['category_ids'])==2

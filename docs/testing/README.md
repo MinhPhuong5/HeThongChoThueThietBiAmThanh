@@ -34,19 +34,27 @@ Chạy các lệnh trên lần lượt: recovery, browser và backup có chủ �
 
 Browser chạy 1920×1080, 1366×768, 768×1024, 390×844, bao gồm kiểm tra không tràn ngang. Các thao tác nghiệp vụ bình thường gọi API/DB thật; chỉ mô phỏng mất mạng/ACK ở các ca fault injection.
 
-Các test IPN, payment expiry, gia hạn, công nợ và hoàn tiền thuộc hợp đồng đã nghỉ, được giữ tại infrastructure/legacy để truy xuất lịch sử. Không dùng chúng làm tiêu chí nghiệm thu luồng mới. Không có callback giả hay thanh toán mô phỏng trong bộ chạy hiện hành. Các kiểm tra bảo mật, đồng thời và tính nhất quán liên quan vẫn được giữ và cập nhật theo nghiệp vụ mới.
+Mã và các test IPN, payment expiry, gia hạn, công nợ và hoàn tiền thuộc hợp đồng đã nghỉ đã được xóa. infrastructure/legacy chỉ giữ schema SQL cần cho test bảo toàn dữ liệu lịch sử và cấu hình restore DB từ snapshot cũ. Không có callback giả hay thanh toán mô phỏng trong bộ chạy hiện hành. Các kiểm tra bảo mật, đồng thời và tính nhất quán liên quan vẫn được giữ và cập nhật theo nghiệp vụ mới.
 
 Số liệu đạt thực tế và giới hạn chưa kiểm chứng xem KE_HOACH_HOAN_THIEN.md; không cộng lượt chạy lại thành số ca duy nhất. Kiểm tra local không tự chứng minh GitHub Actions từ xa hoặc máy chủ public.
 
 
-## Dữ liệu doanh thu demo trong DB local
+## Danh mục sản phẩm thật và dữ liệu báo cáo hiện tại
 
-Đã nạp gần một tháng: 05/11–03/12/2026, 100 mã đơn DEMO, 193 sự kiện, 256 dòng doanh thu, 39 sản phẩm và 8 danh mục. Đây là dữ liệu tổng hợp phục vụ báo cáo, được lưu thật trong revenue_db và cộng vào báo cáo; không tạo đơn Rental, khách hàng hoặc thay đổi tồn kho.
+Bộ mẫu cũ đã được thay theo yêu cầu ngày 04/12/2026. Có 80 sản phẩm thật thuộc 8 danh mục kinh doanh, mỗi danh mục 10 mẫu; 80 ảnh web lưu trong kho ảnh hệ thống, 3 unit mỗi mẫu (240 unit). Tên, model và ảnh cùng một sản phẩm nguồn. Giá thuê 30.000–290.000 đ/24 giờ là giá tạm, có thể sửa ở Thiết bị & bảng giá. Không lấy giá bán trên web làm giá thuê.
 
-Đăng nhập ADMIN → Quản lý doanh thu → F5 → chọn từ 05/11/2026 đến 03/12/2026. Tìm mã `DEMO-20261105-20261203` để chỉ xem bộ mẫu. Mặc định trang chỉ chọn tháng hiện tại nên chưa hiển thị toàn bộ khoảng demo.
+Danh sách đối chiếu nguồn trang sản phẩm, trang danh mục, URL ảnh gốc, SHA-256, ảnh đã lưu và giá tạm nằm trong `infrastructure/data/web-products-20261204.json`. Ảnh được lấy từ các trang công khai của Thomann, không dùng ảnh AI. UI hiển thị toàn bộ ảnh bằng object-fit: contain để không cắt thiết bị.
 
-Đối chiếu: tiền thuê 175.790.000 đ; quá hạn 1.775.417 đ; doanh thu cho thuê 177.565.417 đ; bồi thường 26.650.000 đ; tổng ghi nhận 204.215.417 đ. Chọn Ngày có 29 mốc; Tháng có tháng 11 và 12; đổi cách gộp không làm đổi tổng trong cùng khoảng lọc. Top số thiết bị thuê: Amply karaoke Echo Sing 200, 18 thiết bị; top doanh thu cho thuê: Loa active Yamaha DBR12, 12.318.750 đ. Thử lọc từng danh mục, sản phẩm, loại khoản và tìm một mã đơn cụ thể như DEMO-20261105-20261203-0001.
+Đã xóa 54 sản phẩm cũ, 146 unit cũ, 13 đơn thuê mẫu và các lịch/Saga liên quan, 193 sự kiện/256 dòng doanh thu mẫu cũ; bỏ danh mục DEMO_WORKFLOW. Giữ 12 tài khoản đăng nhập và schema tài chính legacy. Hai snapshot local hiện giữ: `backups/echo-20261204T141249156730-audio-rental.erbackup` (80 sản phẩm, 256 dòng doanh thu) và `backups/echo-20261204T134315783643-audio-rental.erbackup` (danh mục mới trước nạp doanh thu). Các snapshot cũ/test đã dọn bỏ.
 
-Danh sách mặc định 20 dòng/trang có 13 trang. Excel với cùng bộ lọc có đủ 256 dòng chi tiết và bảy sheet; tổng phải khớp UI, không chỉ xuất trang hiện tại.
+Doanh thu mẫu mới dùng 80 sản phẩm thật trong DB, giai đoạn 05/11–03/12/2026. Vào Quản lý doanh thu, chọn khoảng này, tìm `DEMO-REAL-20261105-20261203`, bấm Lọc. Đây là dữ liệu báo cáo mẫu lưu thật trong Revenue DB, không phải đơn đặt thuê thực của khách và không tạo lịch giữ thiết bị.
 
-Công cụ `infrastructure/scripts/seed_revenue_demo.py` mặc định chỉ xem trước; `--apply` mới ghi và tự backup trước. Plan snapshot nằm trong storage/operations, không chứa credentials; chạy lại cùng ngày và cùng plan không nhân đôi dữ liệu. Không tự gọi seed từ start.bat. Không reset DB hoặc tắt trigger bất biến để nạp dữ liệu demo.
+Đối chiếu toàn khoảng: tiền thuê 170.890.000 đ; quá hạn 1.651.665 đ; doanh thu cho thuê 172.541.665 đ; bồi thường 17.190.000 đ; tổng ghi nhận 189.731.665 đ. Có 100 mã đơn báo cáo mẫu, 193 sự kiện, 256 dòng chi tiết; Excel bảy sheet phải khớp tổng và đầy đủ các dòng. Chọn Ngày có 29 mốc, Tháng có tháng 11 và tháng 12; Quý/Năm không đổi tổng trong cùng khoảng.
+
+Nút Lọc mới áp dụng lựa chọn; Excel dùng bộ lọc đã áp dụng và tên file mô tả khoảng ngày, cách gộp, phạm vi và giờ xuất Việt Nam. Chọn danh mục chỉ hiện sản phẩm có lịch sử doanh thu trong danh mục đó; sản phẩm từng chuyển danh mục có thể thuộc cả hai danh mục lịch sử.
+
+Để thử nghiệp vụ thật, đăng nhập CUSTOMER rồi tự tạo đơn với sản phẩm mới; ADMIN theo dõi lịch, bàn giao khi đến giờ và nhận trả theo quy trình. Các tài khoản demo.user01@echo-rent.local đến demo.user04@echo-rent.local vẫn đăng nhập được bằng mật khẩu trong `.secrets/workflow-demo-accounts.json`, nhưng các đơn mẫu cũ của họ đã xóa.
+
+Plan doanh thu hiện hành nằm tại `storage/operations/revenue-demo-audio-rental-2026-11-05-2026-12-03.json`, prefix DEMO-REAL. Chạy lại seed doanh thu với cùng plan có kiểm replay, không nhân đôi sự kiện. Các plan/snapshot bộ cũ, công cụ reset danh mục một lần, bộ seed sản phẩm giả và báo cáo lịch sử đã dọn bỏ. Công cụ tải nguồn ảnh còn giữ để có thể tải lại theo manifest; không chạy tự động từ start.bat. Một ảnh SVG fixture vẫn dùng trong browser test; catalogue thật chỉ dùng ảnh đã upload.
+
+Backup ngoài máy là tùy chọn: khi chưa cấu hình sẽ không hiện cảnh báo. Các cảnh báo backup local lỗi/quá hạn hoặc bản sao ngoài máy đã cấu hình nhưng chưa xác minh vẫn hoạt động.

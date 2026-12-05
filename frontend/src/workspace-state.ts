@@ -8,7 +8,7 @@ function readDraft(userId:string){
  try{
   const data=JSON.parse(localStorage.getItem(draftKey(userId))||'null');
   const cart:CartItem[]=Array.isArray(data?.cart)?data.cart.filter((item:CartItem)=>item?.type&&typeof item.type.id==='string'&&typeof item.type.name==='string'&&Number.isInteger(item.quantity)&&item.quantity>0&&item.quantity<=100):[];
-  const rentalWindow:RentalWindow=typeof data?.rentalWindow?.start==='string'&&typeof data?.rentalWindow?.end==='string'?data.rentalWindow:emptyWindow();
+  const rentalWindow:RentalWindow=typeof data?.rentalWindow?.start==='string'&&typeof data?.rentalWindow?.end==='string'?{start:data.rentalWindow.start,end:data.rentalWindow.end,...(typeof data.rentalWindow.deliveryAddress==='string'?{deliveryAddress:data.rentalWindow.deliveryAddress.slice(0,500)}:{})}:emptyWindow();
   return {cart,rentalWindow};
  }catch{return {cart:[],rentalWindow:emptyWindow()};}
 }

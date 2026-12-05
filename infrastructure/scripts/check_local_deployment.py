@@ -9,7 +9,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--snapshot',type=Path,required=True);args=parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:manifest=open_snapshot(args.snapshot,Path(folder),key_bytes(ROOT/'.secrets/backup.key'))
     assert manifest['project']=='audio-rental'
-    for service,head in {'rental':'0005','equipment':'0008','revenue':'rev0001'}.items():
+    for service,head in {'rental':'0006','equipment':'0008','revenue':'rev0002'}.items():
         actual=counts(COMPOSE,service)
         for table,number in manifest['databases'][service]['counts'].items():assert actual[table]==number,(service,table,'row count differs from pre-upgrade snapshot')
         assert sql(COMPOSE,service,'SELECT version_num FROM alembic_version')==head
@@ -35,5 +35,5 @@ with Session() as db:
         health=client.get('/api/rental/admin/system',headers=headers);assert health.status_code==200
         data=health.json();assert set(data['services'])=={'rental','equipment','revenue'} and all(v['status']=='ok' for v in data['services'].values())
         assert data['backup']['verified'] and 'refunds' not in data
-        print(json.dumps({'local_gateway':8001,'schema_revisions':{'rental':'0005','equipment':'0008','revenue':'rev0001'},'pre_upgrade_table_counts_preserved':True,'product_files_http_hashes_preserved':len(manifest['files']['products']),'payment_routes_removed':True,'revenue_monitoring_available':True,'alerts':[a['code'] for a in data['alerts']],'data_mutations_by_check':0},ensure_ascii=False),flush=True)
+        print(json.dumps({'local_gateway':8001,'schema_revisions':{'rental':'0006','equipment':'0008','revenue':'rev0002'},'pre_upgrade_table_counts_preserved':True,'product_files_http_hashes_preserved':len(manifest['files']['products']),'payment_routes_removed':True,'revenue_monitoring_available':True,'alerts':[a['code'] for a in data['alerts']],'data_mutations_by_check':0},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
