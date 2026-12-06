@@ -204,8 +204,9 @@ def handover_order(order_id: str, data: HandoverInput, user=Depends(admin), sess
     order = owned(session, order_id, user, True)
     idle(session, order.id)
     if order.workflow_version!='OFFLINE_V1':raise HTTPException(409,'Đơn lịch sử chỉ đọc')
-    if order.status != 'CONFIRMED' or now() < order.start_at:
-        raise HTTPException(409, 'Đơn phải xác nhận và đã đến giờ nhận')
+    # Temporarily allow an admin to hand over before the scheduled pickup for testing.
+    if order.status != 'CONFIRMED':
+        raise HTTPException(409, 'Đơn phải ở trạng thái đã xác nhận để bàn giao')
     if data.end_at:
         try:
             validate_slot(data.end_at)

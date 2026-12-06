@@ -25,7 +25,7 @@ def test_admin_schedule_joins_units_and_products_and_paginates(stock,equipment,h
         seen.extend(data['items'])
     assert len({row['id'] for row in seen})==2
     assert {row['unit_code'] for row in seen}=={u['code'] for u in units}
-    assert all(row['type_name'] and row['start_at'] and row['end_at'] for row in seen)
+    assert all(row['type_name'] and row['type_id']==product and row['start_at'] and row['end_at'] for row in seen)
     released=equipment.post('/internal/orders/'+body['order_id']+'/release',headers=internal_headers,json={'operation_id':uuid.uuid4().hex})
     assert released.status_code==200
     assert equipment.get('/admin/schedule',headers=headers,params={'search':prefix}).json()['total']==0

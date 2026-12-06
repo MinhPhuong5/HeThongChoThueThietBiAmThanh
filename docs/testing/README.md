@@ -72,3 +72,9 @@ Các ca này nằm trong tests/integration/test_delivery.py, test_offline_revenu
 80 sản phẩm hiện hành có mô tả tiếng Việt 73–87 từ/model, tham khảo trang thông tin thực tế tương ứng. Nội dung và URL đối chiếu lưu ở infrastructure/data/product-descriptions-20261205.json. Nội dung lưu trong equipment_types.description hiện có, không tạo cột hay service mới, không tự nhập lại khi khởi động.
 
 CUSTOMER mở chi tiết sản phẩm để xem phần Mô tả sản phẩm dưới giá thuê, trước thông số. ADMIN vào Thiết bị & bảng giá, Chỉnh sửa, ô Mô tả để cập nhật; form Thêm loại thiết bị cũng có ô này. API hiện hành hỗ trợ chuỗi tối đa 5000 ký tự. Chỉ sửa description trong đợt bổ sung; ảnh, giá, trạng thái, thông số, kho và dữ liệu nghiệp vụ giữ nguyên.
+
+## Ảnh sản phẩm trong giao diện admin (06/12/2026)
+
+Ảnh được tra theo ID từ danh sách Equipment hiện hành (bao gồm sản phẩm ngừng hoạt động), dùng chung trong bộ nhớ của phiên admin, không lưu thêm bản sao vào Rental/Revenue DB. Bảng thiết bị/thiết bị vật lý, lịch thuê, đơn thuê, bàn giao/trả/thay, lịch sử/bảo trì và các bảng sản phẩm doanh thu có ảnh tương ứng. Select gốc có ảnh xem trước bên cạnh khi chọn. Tên snapshot trong đơn/doanh thu vẫn giữ nguyên, thiếu ảnh hoặc ảnh lỗi có biểu tượng thay thế.
+
+API admin schedule bổ sung type_id để nối chính xác với ảnh, không ghép theo tên và không thay schema. Kiểm thử chỉ mở xem các đơn chính, không bấm hoàn tất bàn giao/trả; ca UI bàn giao/thay dùng fixture trạng thái trong trình duyệt nếu không có đơn CONFIRMED.

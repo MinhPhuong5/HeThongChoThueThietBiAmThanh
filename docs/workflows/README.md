@@ -57,7 +57,7 @@ Nếu Revenue tắt: bàn giao/trả vẫn hoàn tất, nghĩa vụ còn PENDING
 
 1. CUSTOMER chọn danh mục/sản phẩm, chọn lịch tại giỏ, đặt thành công không thanh toán trước.
 2. Hủy một đơn trước bàn giao; lịch được giải phóng, báo cáo không tăng.
-3. ADMIN bàn giao đơn khác khi đến giờ; xem biên bản và RENTAL trong Quản lý doanh thu.
+3. ADMIN bàn giao đơn khác (hiện tạm cho phép trước giờ nhận để kiểm thử); xem biên bản và RENTAL trong Quản lý doanh thu.
 4. Trả đúng hạn hoặc trong hai giờ miễn phí; không có OVERDUE.
 5. Đơn quá hạn: xem phí dự kiến, ADMIN trả để chốt phí chính thức.
 6. Trả hỏng/mất với hai ảnh/unit, xem tình trạng và bồi thường riêng.
@@ -78,3 +78,5 @@ Menu admin ưu tiên Tổng quan, đơn thuê, khách hàng, danh mục, thiết
 Lịch giỏ thuê tự sửa bản nháp hết hạn theo giờ Việt Nam: lấy hiện tại + 60 phút rồi làm tròn lên mốc 00/30 trong 08:00–21:30. Hết giờ nhận trong ngày thì chuyển 08:00 ngày sau. Ngày/giờ trước giới hạn bị vô hiệu hóa. Giờ trả tối thiểu bằng giờ nhận + 24 tiếng; đổi giờ nhận sẽ đẩy giờ trả nếu cần. Giỏ cập nhật giới hạn mỗi 15 giây và khi quay lại cửa sổ; khoảng tương lai còn hợp lệ và địa chỉ vẫn được giữ. Backend kiểm lại lead time và tối thiểu 24 giờ khi báo giá/đặt đơn.
 
 Danh mục hiển thị stock_count: số unit đang hoạt động, NORMAL và chưa bàn giao cho khách (custody_order rỗng). Không dùng lịch trong giỏ hay availability theo khoảng ngày để hiển thị tồn kho. Đơn đặt trước trong tương lai không làm giảm tồn vật lý; khi đặt thuê vẫn phải kiểm tra lịch/cấp phát để tránh trùng thiết bị.
+
+Tạm thời từ 06/12/2026: ADMIN có thể bàn giao ngay khi đơn CONFIRMED, không phải đợi giờ nhận. Ngày nhận/trả và giá khách đã đặt giữ nguyên; handover_at và doanh thu dùng thời điểm bàn giao thực. Equipment mở đầu lịch giữ thiết bị từ thời điểm giao sớm, vẫn từ chối nếu xung đột một lịch thuê trước đó hoặc thiết bị đang ở khách. Kiểm tra giờ đặt trước và thuê tối thiểu ở lúc tạo đơn không thay đổi.

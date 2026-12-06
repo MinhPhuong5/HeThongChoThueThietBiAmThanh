@@ -594,3 +594,34 @@ Giữ dữ liệu/ảnh thật, .env/.secrets, dependencies, công cụ backup/r
 - [x] Bỏ tự đổi số nhập vượt trần về số còn lại. Giữ nguyên giá trị đang nhập và hiện text đỏ Số lượng không được lớn hơn a sản phẩm; yêu cầu số nguyên dương.
 - [x] Giá trị sai chỉ nằm ở ô nhập, không ghi nhận vào số lượng giỏ đã chấp nhận, không đưa lên báo giá/đặt đơn; khóa nút thêm/xác nhận đến khi sửa đúng. Áp dụng cả cửa sổ chi tiết và giỏ. Backend vẫn kiểm trần như trước.
 - [x] Frontend 90/90, build đạt; browser 1366/390 kho 2 nhập 6 vẫn hiện 6 + lỗi đỏ, giỏ lưu 2 và nút bị khóa; sửa lại 2 thì lỗi biến mất và nút hoạt động. Đã cập nhật cổng 8001.
+
+## Nút cộng trừ số lượng nằm ngang — 06/12/2026
+
+- [x] Cụm trừ / ô số / cộng dùng chung ở chi tiết và giỏ, ẩn mũi tên số mặc định, nút cao 42px. Cộng khóa khi đạt trần hoặc số không hợp lệ; trừ khóa ở 1; hết hàng/đang gửi đơn khóa cả cụm. Phím mũi tên cũng tuân thủ giới hạn.
+- [x] Nhập vượt vẫn giữ số để sửa và báo đỏ, không nhận vào giỏ. Có thể bấm trừ để giảm số nguyên vượt trần; chỉ nhận khi trở về mức hợp lệ.
+- [x] Build đạt; 92/93 ca frontend đạt lần đầu, ca inventory-filters không liên quan đạt khi chạy lại file 3/3, không đổi mã ngoài phạm vi để xử lý lần chạy đó. Ba ca mới kiểm min/max, hết hàng và nhập sai đều đạt. Browser 1366/390 xác minh cộng/trừ ngang, khóa đúng giới hạn ở cả hai vị trí và giữ cảnh báo đỏ; đã cập nhật cổng 8001.
+
+## Tạm cho phép admin bàn giao ngay — 06/12/2026
+
+- [x] Bỏ điều kiện phải đến giờ nhận ở API bàn giao, giữ yêu cầu đơn CONFIRMED, quyền ADMIN, đối chiếu đủ mã, kiểm tình trạng/custody và chống thao tác lặp.
+- [x] Lịch thiết bị được mở từ thời điểm giao sớm để phản ánh chiếm dụng thực; vẫn từ chối nếu đè lịch thuê trước đó. Ngày nhận/trả khách đã đặt và giá thuê giữ nguyên; doanh thu theo thời điểm giao thực.
+- [x] Hai ca mới: đơn tương lai bàn giao ngay rồi trả thành công; giao sớm không chiếm thiết bị của lịch xác nhận trước. Toàn bộ offline-revenue/delivery 14 ca đạt, không chạy ca outage riêng trong lần này.
+- [x] Build Rental/Equipment đạt; đã cập nhật cổng 8001, hai service healthy và kiểm tra mã đang chạy đã bỏ giới hạn giờ. Không tạo đơn test trên DB chính.
+
+## Popup thêm vào giỏ — 06/12/2026
+
+- [x] Thêm panel popup góc trên phải báo Đã thêm vào giỏ thuê, tên và số lượng vừa thêm; có nút đóng, tự ẩn sau 3,5 giây. Thêm lần mới cập nhật thông báo và đặt lại thời gian. Chỉ hiện sau khi thêm hợp lệ từ nút cộng hoặc chi tiết; giữ chặn vượt kho.
+- [x] Build đạt; browser 1366/390 kiểm tra nội dung, đúng số lượng từ chi tiết, đóng thủ công/tự đóng và không tràn màn hình. Đã cập nhật cổng 8001.
+
+## Báo đơn chờ bàn giao và doanh thu mặc định hôm nay — 06/12/2026
+
+- [x] Menu admin Quản lý đơn thuê có badge đỏ số đơn CONFIRMED chờ bàn giao, ẩn khi 0, trên 99 hiển thị 99+. Dùng tổng từ API hiện có, độc lập bộ lọc danh sách, cập nhật 5 giây/khi quay lại cửa sổ và ngay sau thao tác admin hoàn tất. Không thêm service/schema/read-tracking.
+- [x] Doanh thu mở mới mặc định Từ ngày = Đến ngày = hôm nay theo giờ Việt Nam, thay ngày đầu tháng. Bộ lọc khoảng ngày và nút Lọc/Excel vẫn hoạt động.
+- [x] Frontend 95/95, build đạt. E2E hai phiên dùng DB test: tạo đơn tăng badge, hủy giảm badge; mở mới/reload doanh thu về hôm nay. Bản chính 1366/390 đối chiếu badge khớp DB (1 đơn chờ tại lúc kiểm tra) và ngày 06/12/2026; không ghi đơn test lên DB chính. Đã cập nhật cổng 8001.
+
+## Đồng bộ ảnh sản phẩm trong admin — 06/12/2026
+
+- [x] Thêm ảnh cạnh tên trong Thiết bị & bảng giá, Thiết bị vật lý, lịch thuê, đơn thuê và các bảng top/chi tiết doanh thu; ảnh xem trước cho sản phẩm đã chọn trong bộ lọc/form thêm thiết bị vật lý.
+- [x] Bàn giao và trả có ảnh + tên + mã từng unit; thay/hủy/biên bản có tóm tắt sản phẩm bằng ảnh; modal bảo trì và lịch sử unit có ảnh. Ảnh dùng contain và fallback khi lỗi.
+- [x] Provider admin dùng API Equipment hiện có, tải phân trang bao gồm sản phẩm ngừng hoạt động và tra theo type_id/product_id. Không sửa snapshot tên, dữ liệu giá, ảnh gốc hay nghiệp vụ. API lịch bổ sung type_id, không đổi schema.
+- [x] Frontend 97/97; build Equipment/frontend đạt, ca API schedule kiểm type_id đạt. Browser 1366/390 kiểm ảnh tải được trong danh sách, thiết bị vật lý, bảo trì/lịch sử, lịch thuê, đơn, trả, biên bản và doanh thu; bàn giao/thay kiểm bằng fixture chỉ xem. Không ghi hay xử lý đơn trong DB chính. Đã cập nhật cổng 8001.

@@ -32,11 +32,46 @@ def book(rental,equipment,headers,items,start=None,end=None):
     op=wait(rental,headers,rental.post('/rentals',headers=headers,json={**body,'operation_id':uid(),'quote_token':quote.json()['quote_token']}))
     return rental.get('/rentals/'+op['order_id'],headers=headers).json()
 def hand(rental,headers,order):
-    with Session.begin() as db:db.get(Order,order['id']).start_at=now()-timedelta(hours=1)
     codes=[a['code'] for i in order['items'] for a in i['allocations']]
     body=dict(operation_id=uid(),unit_codes=codes)
     wait(rental,headers,rental.post('/admin/rentals/'+order['id']+'/handover',headers=headers,json=body))
     return body
+
+
+def test_admin_can_handover_future_order_immediately_without_changing_customer_dates(rental,equipment,headers,stock):
+    product,_=stock(1)
+    order=book(rental,equipment,headers,[dict(type_id=product,quantity=1)])
+    before=now()
+    hand(rental,headers,order)
+    handed=rental.get('/rentals/'+order['id'],headers=headers).json()
+    assert handed['status']=='HANDED_OVER' and handed['handover_at']
+    assert handed['start_at']==order['start_at'] and handed['end_at']==order['end_at']
+    from datetime import datetime
+    assert before<=datetime.fromisoformat(handed['handover_at'])<datetime.fromisoformat(order['start_at'])
+    assert equipment.get('/catalog/'+product).json()['stock_count']==0
+    assert sum(e['amount'] for e in events(headers,order['id']))==order['total']
+    result,_=returned(rental,headers,order)
+    assert result['status']=='RETURNED' and result['overdue_amount']==0
+    assert equipment.get('/catalog/'+product).json()['stock_count']==1
+
+
+def test_early_handover_does_not_steal_an_earlier_confirmed_reservation(rental,equipment,headers,stock):
+    product,_=stock(1)
+    start,end=period()
+    earlier=book(rental,equipment,headers,[dict(type_id=product,quantity=1)],start-timedelta(days=1),start)
+    later=book(rental,equipment,headers,[dict(type_id=product,quantity=1)],start,end)
+    codes=[a['code'] for i in later['items'] for a in i['allocations']]
+    response=rental.post('/admin/rentals/'+later['id']+'/handover',headers=headers,json=dict(operation_id=uid(),unit_codes=codes))
+    assert response.status_code==202,response.text
+    operation=response.json()
+    for _ in range(100):
+        operation=rental.get('/operations/'+operation['operation_id'],headers=headers).json()
+        if operation['state']!='PENDING':break
+        time.sleep(.15)
+    assert operation['state']=='FAILED'
+    assert rental.get('/rentals/'+later['id'],headers=headers).json()['status']=='CONFIRMED'
+    assert rental.get('/rentals/'+earlier['id'],headers=headers).json()['status']=='CONFIRMED'
+    assert equipment.get('/catalog/'+product).json()['stock_count']==1
 def returned(rental,headers,order,conditions=None):
     body=dict(operation_id=uid(),items=conditions or [dict(unit_id=a['unit_id'],condition='NORMAL') for i in order['items'] for a in i['allocations']])
     wait(rental,headers,rental.post('/admin/rentals/'+order['id']+'/return',headers=headers,json=body))
@@ -116,10 +151,10 @@ def test_parallel_booking_no_overlap(rental,equipment,headers,stock,internal_hea
     assert sorted(r.status_code for r in responses)==[200,409]
 
 def test_new_order_does_not_transfer_custody(rental,equipment,headers,stock):
-    t,_=stock(1);o=book(rental,equipment,headers,[dict(type_id=t,quantity=1)]);hand(rental,headers,o)
+    t,_=stock(1);o=book(rental,equipment,headers,[dict(type_id=t,quantity=1)])
     s,e=period();s=e+timedelta(days=1);e=s+timedelta(days=1)
     new=book(rental,equipment,headers,[dict(type_id=t,quantity=1)],s,e)
-    with Session.begin() as db:db.get(Order,new['id']).start_at=now()-timedelta(hours=1)
+    hand(rental,headers,o)
     response=rental.post('/admin/rentals/'+new['id']+'/handover',headers=headers,json=dict(operation_id=uid(),unit_codes=[a['code'] for i in new['items'] for a in i['allocations']]))
     assert response.status_code==202
     op=response.json()

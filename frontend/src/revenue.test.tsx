@@ -7,6 +7,14 @@ vi.mock('./api',()=>({api:vi.fn(),authenticatedFetch:vi.fn(),money:(v:number)=>`
 afterEach(()=>{cleanup();vi.resetAllMocks();vi.restoreAllMocks();vi.unstubAllGlobals();});
 const sums={rental:100,overdue:10,compensation:50,rental_revenue:110,total:160,quantity:2};
 const product={...sums,product_id:'p',product_name:'Loa snapshot',category_id:'c',category_name:'Loa'};
+it('defaults both date boundaries to today in Vietnam when opening a new report',async()=>{
+ vi.useFakeTimers();vi.setSystemTime(new Date('2026-12-05T18:30:00Z'));
+ vi.mocked(api).mockImplementation(async(_service,path)=>path.startsWith('/admin/options')?{products:[],categories:[]} as never:path.startsWith('/admin/entries')?{items:[],total:0,total_pages:1} as never:{summary:sums,periods:[],products:[],categories:[],top_quantity:[],top_revenue:[]} as never);
+ render(<Revenue/>);
+ expect(screen.getByLabelText('Từ ngày')).toHaveValue('2026-12-06');expect(screen.getByLabelText('Đến ngày')).toHaveValue('2026-12-06');
+ expect(vi.mocked(api).mock.calls.some(([,path])=>path.includes('/admin/report?start=2026-12-06&end=2026-12-06'))).toBe(true);
+ cleanup();vi.useRealTimers();
+});
 it('limits products to the draft category and clears incompatible selections without applying filters',async()=>{
  vi.mocked(api).mockImplementation(async(_service,path)=>{
   if(path.startsWith('/admin/options'))return {products:[{id:'p',name:'Loa',category_ids:['c']},{id:'m',name:'Micro',category_ids:['d']},{id:'moved',name:'Sản phẩm chuyển danh mục',category_ids:['c','d']}],categories:[{id:'c',name:'Loa'},{id:'d',name:'Micro'},{id:'empty',name:'Trống'}]} as never;

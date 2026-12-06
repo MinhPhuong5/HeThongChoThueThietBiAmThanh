@@ -349,10 +349,10 @@ def release(order_id: str, data: Action, session=Depends(db)):
 
 @app.get('/admin/schedule', dependencies=[Depends(admin)])
 def schedule(page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),search:str=Query(default='',max_length=150),session=Depends(db)):
-    query=select(Reservation,Unit.code,EquipmentType.name).select_from(Reservation).join(Unit,Unit.id==Reservation.unit_id).join(EquipmentType,EquipmentType.id==Unit.type_id).where(Reservation.active)
+    query=select(Reservation,Unit.code,EquipmentType.name,EquipmentType.id).select_from(Reservation).join(Unit,Unit.id==Reservation.unit_id).join(EquipmentType,EquipmentType.id==Unit.type_id).where(Reservation.active)
     if search:query=query.where(or_(Unit.code.ilike(search_pattern(search)),EquipmentType.name.ilike(search_pattern(search))))
     query=query.order_by(Reservation.start_at,Reservation.id)
-    return paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,unit_id=row[0].unit_id,unit_code=row[1],type_name=row[2],group_id=row[0].group_id,start_at=row[0].start_at,end_at=row[0].end_at))
+    return paginate(session,query,page,page_size,lambda row:dict(id=row[0].id,unit_id=row[0].unit_id,unit_code=row[1],type_name=row[2],type_id=row[3],group_id=row[0].group_id,start_at=row[0].start_at,end_at=row[0].end_at))
 
 
 @app.get('/admin/units/{unit_id}/history', dependencies=[Depends(admin)])
@@ -417,6 +417,16 @@ def handover(order_id: str, data: HandoverInput, session=Depends(db)):
         raise HTTPException(409, 'Phải kiểm tra và bàn giao đủ mã thiết bị')
     if any(u.custody_order or not u.active or u.condition != 'NORMAL' for u in units):
         raise HTTPException(409, 'Thiết bị chưa trả hoặc không hoạt động; cần thay cùng loại')
+    actual = now()
+    # An early physical handover occupies the unit immediately, including on the calendar.
+    for unit_id in ids:
+        first = min((r for r in reservations if r.unit_id == unit_id), key=lambda r:r.start_at)
+        if actual < first.start_at:
+            conflict = session.scalar(select(Reservation.id).where(Reservation.unit_id==unit_id,Reservation.active,
+                Reservation.group_id!=first.group_id,Reservation.start_at<first.start_at,Reservation.end_at>actual).limit(1))
+            if conflict:
+                raise HTTPException(409, 'Không thể bàn giao sớm vì thiết bị có lịch thuê trước đó; cần thay cùng loại')
+            first.start_at = actual
     if data.end_at:
         latest = {unit_id: max((r for r in reservations if r.unit_id == unit_id), key=lambda r: r.end_at) for unit_id in ids}
         for unit_id, r in latest.items():
@@ -429,7 +439,7 @@ def handover(order_id: str, data: HandoverInput, session=Depends(db)):
     for u in units:
         u.custody_order = order_id
         session.add(History(unit_id=u.id, actor=data.actor, action='HANDOVER', detail=body))
-    return save_result(session, data.operation_id, body, {'status': 'HANDED_OVER', 'unit_ids': ids, 'actual_at': now().isoformat()})
+    return save_result(session, data.operation_id, body, {'status': 'HANDED_OVER', 'unit_ids': ids, 'actual_at': actual.isoformat()})
 
 
 class ConditionItem(BaseModel):
