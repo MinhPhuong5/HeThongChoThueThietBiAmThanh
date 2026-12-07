@@ -90,10 +90,10 @@ it('ignores a quote response after the cart was unmounted',async()=>{
 
 it('requires a full delivery address and shows exactly one flat shipping charge',async()=>{
  vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>quote(100000)}));render(<Harness address=""/>);
- await screen.findByText('30.000 ₫');expect(screen.getByText('230.000 ₫')).toBeInTheDocument();
+ await screen.findByText('30.000 VND');expect(screen.getByText('230.000 VND')).toBeInTheDocument();
  expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeDisabled();
  fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'     '}});expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeDisabled();
  fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
  await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
- expect(screen.getAllByText('30.000 ₫')).toHaveLength(1);
+ expect(screen.getAllByText('30.000 VND')).toHaveLength(1);
 });

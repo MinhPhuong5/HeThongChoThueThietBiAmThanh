@@ -15,6 +15,9 @@
 .account .grow{min-width:0}.account strong{max-width:100%}
 .account .logout-button{grid-column:1/-1;width:100%;background:#213142;border-color:#354659;color:#e9eef3;padding:9px 12px}
 .account .logout-button:hover{background:#30445a}
+.account .login-button{grid-column:1/-1;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 16px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:.95rem;font-weight:600;white-space:nowrap;transition:background .15s}
+.account .login-button:hover{background:rgba(255,255,255,.2)}
+.account .login-button svg{flex-shrink:0}
 
 .admin-topbar{display:none}
 @media(max-width:800px){.admin-topbar{display:flex}}

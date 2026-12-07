@@ -30,7 +30,7 @@ export async function authenticatedFetch(service:string,path:string,options:Requ
 export async function api<T>(service:string,path:string,options:RequestInit={}):Promise<T>{return (await authenticatedFetch(service,path,options)).json();}
 export function post<T>(service:string,path:string,body:unknown){return api<T>(service,path,{method:'POST',body:JSON.stringify(body)});}
 export const operationId = () => crypto.randomUUID();
-export const money = (value:number) => new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0}).format(value);
+export const money = (value:number) => `${new Intl.NumberFormat('vi-VN',{maximumFractionDigits:0}).format(value)} VND`;
 export const date = (value:string) => new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(value));
 export const statusLabels:Record<string,string> = {RESERVING:'Đang đặt trước',PENDING_PAYMENT:'Lịch sử: chờ thanh toán',CONFIRMED:'Đã xác nhận',HANDED_OVER:'Đang thuê',RETURNED:'Đã trả',CANCELLED:'Đã hủy',CANCEL_PENDING:'Đang hủy',HANDOVER_PENDING:'Đang bàn giao',RETURN_PENDING:'Đang nhận trả',REPLACE_PENDING:'Đang thay thế',EXPIRED:'Hết thời gian giữ chỗ',FAILED:'Không thành công',AWAITING_BANK_INFO:'Chờ thông tin nhận tiền',NEEDS_REVIEW:'Đang xác minh',REFUND_PENDING:'Chờ hoàn tiền',REFUNDED:'Đã hoàn tiền',PAID:'Đã thanh toán',UNPAID:'Chưa thanh toán',PENDING:'Đang xử lý',COMPLETED:'Hoàn tất',UNKNOWN:'Đang đối soát',PROCESSING:'Đang xử lý hoàn tiền',NORMAL:'Bình thường',DAMAGED:'Hỏng',LOST:'Mất',MAINTENANCE:'Bảo trì',RENTAL:'Tiền thuê',EXTENSION:'Gia hạn',DEBT:'Công nợ',LATE_FEE:'Phí quá hạn'};
 export async function download(path:string,filename:string){

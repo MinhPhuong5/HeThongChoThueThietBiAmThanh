@@ -163,7 +163,7 @@ describe('Route authorization',()=>{
    vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>[]}));
    render(<AppContext.Provider value={context()}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
    expect(screen.getByRole('main',{name:'Khám phá thiết bị'})).toBeInTheDocument();
-   expect(screen.getByRole('link',{name:/Đăng nhập tài khoản/})).toBeInTheDocument();
+   expect(screen.getByRole('link',{name:'Đăng nhập'})).toBeInTheDocument();
    expect(screen.getByRole('link',{name:/Giỏ thuê/})).toBeInTheDocument();
    await screen.findByText('Chưa có thiết bị trong danh mục');
  });
@@ -227,7 +227,7 @@ describe('API and payment display',()=>{
    await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
- it('formats integer VND without fractional currency',()=>{expect(money(240000)).toContain('240.000');});
+ it('formats integer VND without fractional currency',()=>{expect(money(240000)).toBe('240.000 VND');});
  it('translates reservation status',()=>{render(<Badge status="PENDING_PAYMENT"/>);expect(screen.getByText('Lịch sử: chờ thanh toán')).toBeInTheDocument();});
  it('sends bearer identity to backend',async()=>{setToken('test-token-unit-only');const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>[]});vi.stubGlobal('fetch',fetcher);await api('rental','/rentals');expect((fetcher.mock.calls[0][1].headers as Headers).get('Authorization')).toBe('Bearer test-token-unit-only');});
  it('maps Pydantic validation errors to a readable message',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,status:422,json:async()=>({detail:[{msg:'Chọn mốc 30 phút'}]})}));await expect(api('rental','/rentals')).rejects.toThrow('Chọn mốc 30 phút');});

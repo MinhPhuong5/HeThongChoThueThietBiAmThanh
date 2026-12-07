@@ -25,7 +25,7 @@ it('labels aggregated quarters and handles empty/zero values without invalid SVG
 });
 it('keeps exact composition amounts and displays a neutral ring with no data',()=>{
  const {container,rerender}=render(<RevenueComposition amounts={amounts}/>);
- expect(screen.getByText('2.000.000 ₫')).toBeInTheDocument();
+ expect(screen.getByText('2.000.000 VND')).toBeInTheDocument();
  expect(screen.getByText('80%')).toBeInTheDocument();
  const arcs=container.querySelectorAll('circle[pathLength]');
  expect(arcs[0].getAttribute('stroke-dasharray')).toBe('80 20');
