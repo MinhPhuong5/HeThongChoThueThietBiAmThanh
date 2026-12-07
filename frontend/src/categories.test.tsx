@@ -14,7 +14,7 @@ const category={id:'cat-id',code:'TEST',name:'Danh mục thử',description:'',s
 it('rejects excessive detail quantities until corrected and counts existing cart items',async()=>{
  const product={id:'item',stock_count:2,name:'Loa giới hạn',description:'',image_url:'',daily_rate:120000,active:true};
  vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[category]:[product]})));
- function Harness(){const [cart,setCart]=useState<CartItem[]>([{type:product,quantity:1}]);return <AppContext.Provider value={{user:null,setUser:vi.fn(),cart,setCart}}><MemoryRouter><Catalog/><output aria-label="Trong giỏ">{cart[0].quantity}</output></MemoryRouter></AppContext.Provider>;}
+ function Harness(){const [cart,setCart]=useState<CartItem[]>([{type:product,quantity:1}]);return <AppContext.Provider value={{user:{id:'cat-customer',name:'Customer',email:'c@example.test',role:'CUSTOMER'},setUser:vi.fn(),cart,setCart}}><MemoryRouter><Catalog/><output aria-label="Trong giỏ">{cart[0].quantity}</output></MemoryRouter></AppContext.Provider>;}
  render(<Harness/>);
  fireEvent.click(await screen.findByRole('button',{name:'Chi tiết Loa giới hạn'}));
  expect(screen.getByLabelText('Số lượng')).toHaveAttribute('max','1');
@@ -60,7 +60,7 @@ it('keeps date selection out of the catalogue and allows choosing product quanti
  const fetcher=vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[category]:[product]}));
  vi.stubGlobal('fetch',fetcher);
  const setCart=vi.fn();
- render(<AppContext.Provider value={{user:null,setUser:vi.fn(),cart:[],setCart}}><MemoryRouter><Catalog/></MemoryRouter></AppContext.Provider>);
+ render(<AppContext.Provider value={{user:{id:'cat-customer',name:'Customer',email:'c@example.test',role:'CUSTOMER'},setUser:vi.fn(),cart:[],setCart}}><MemoryRouter><Catalog/></MemoryRouter></AppContext.Provider>);
  expect(await screen.findByRole('button',{name:'Sản phẩm thử'})).toBeInTheDocument();
  expect(screen.queryByLabelText('Ngày nhận')).not.toBeInTheDocument();
  expect(screen.queryByLabelText('Ngày trả')).not.toBeInTheDocument();

@@ -3,7 +3,7 @@ import {usePage,Pagination,PriceSort} from './pagination';
 import {businessIso,businessMillis,businessDays} from './business-time';
 import {executeIntent,acknowledgeIntent} from './intents';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Link,useNavigate} from 'react-router-dom';
+import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {ArrowLeft,Banknote,AudioLines,Check,X,Headphones,Mic,Plus,Search,Speaker,Trash2} from 'lucide-react';
 import {api,post,money,date,operationId,waitOperation,type Category,type EquipmentType,type Operation} from './api';
 import {ErrorBox,Empty,Modal} from './components';
@@ -20,7 +20,7 @@ function quantityMessage(value:string,maximum:number){
 }
 function QuantityError({message,id}:{message:string;id:string}){return message?<p className="quantity-error" role="alert" id={id}>{message}</p>:null;}
 export function Catalog(){
- const {user}=useApp();
+ const {user}=useApp();const navigate=useNavigate();const location=useLocation();
  const [savedFilter]=useState(()=>readCatalogFilter(user?.id));
  const [categories,setCategories]=useState<Category[]>([]),[categoryError,setCategoryError]=useState('');
  const listing=usePage<EquipmentType>('equipment','/catalog',{q:savedFilter.search,category_id:savedFilter.category},30000);const types=listing.rows,error=listing.error||categoryError,loading=listing.loading;
@@ -35,6 +35,7 @@ export function Catalog(){
  const stockLimit=(t:EquipmentType)=>Number.isInteger(t.stock_count)?Math.max(0,Math.min(100,t.stock_count!)):0;
  const remaining=(t:EquipmentType)=>Math.max(0,stockLimit(t)-(cart.find(i=>i.type.id===t.id)?.quantity||0));
  function add(t:EquipmentType,q=1){
+  if(!user){navigate('/login',{state:{from:location.pathname+location.search}});return false;}
   const current=cartRef.current,existing=current.find(i=>i.type.id===t.id),nextQuantity=(existing?.quantity||0)+q;
   if(!Number.isInteger(q)||q<1||nextQuantity>stockLimit(t))return false;
   const next=existing?current.map(i=>i.type.id===t.id?{...i,type:t,quantity:nextQuantity}:i):[...current,{type:t,quantity:q}];

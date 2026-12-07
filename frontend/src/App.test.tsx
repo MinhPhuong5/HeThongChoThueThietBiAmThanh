@@ -16,7 +16,7 @@ afterEach(()=>{cleanup();vi.resetAllMocks();vi.unstubAllGlobals();sessionStorage
 function context(user:User|null=null){return {user,setUser:vi.fn(),cart:[],setCart:vi.fn()};}
 function SessionTestApp(){
  const [user,setUser]=useState<User|null>(null);
- return <AppContext.Provider value={{...context(),user,setUser}}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>;
+ return <AppContext.Provider value={{...context(),user,setUser}}><MemoryRouter initialEntries={['/login']}><AppRoutes/></MemoryRouter></AppContext.Provider>;
 }
 describe('Route authorization',()=>{
  it.each(['/','/cart','/login'])('opens the admin dashboard when restoring an admin session at %s',async(path)=>{
@@ -159,13 +159,33 @@ describe('Route authorization',()=>{
    expect(sessionStorage.getItem('token')).toBeNull();
    expect(axios.post).toHaveBeenCalledWith('/api/auth/login',{email:'c@example.test',password:'long-test-password'});
  });
- it('opens login first without application navigation for a new visitor',()=>{
+ it('allows a guest visitor to browse products on the home page',async()=>{
+   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>[]}));
    render(<AppContext.Provider value={context()}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
-   expect(screen.getByRole('heading',{name:'Đăng nhập'})).toBeInTheDocument();
+   expect(screen.getByRole('main',{name:'Khám phá thiết bị'})).toBeInTheDocument();
+   expect(screen.getByRole('link',{name:/Đăng nhập tài khoản/})).toBeInTheDocument();
+   expect(screen.getByRole('link',{name:/Giỏ thuê/})).toBeInTheDocument();
+   await screen.findByText('Chưa có thiết bị trong danh mục');
+ });
+ it('redirects a guest visitor to login when opening the cart',async()=>{
+   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>[]}));
+   render(<AppContext.Provider value={context()}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
+   await screen.findByText('Chưa có thiết bị trong danh mục');
+   fireEvent.click(screen.getByRole('link',{name:/Giỏ thuê/}));
+   expect(await screen.findByRole('heading',{name:'Đăng nhập'})).toBeInTheDocument();
    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-   expect(screen.queryByRole('link',{name:/Giỏ thuê/})).not.toBeInTheDocument();
-   expect(screen.queryByRole('button',{name:'Mở menu'})).not.toBeInTheDocument();
-   expect(screen.queryByText('KHÔNG GIAN CỦA BẠN')).not.toBeInTheDocument();
+ });
+ it('redirects a guest visitor to login when adding a product to cart from card or detail modal',async()=>{
+   const product={id:'guest-speaker',name:'Loa thử nghiệm',description:'Mô tả',image_url:'',daily_rate:100000,stock_count:3,active:true};
+   vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[]:[product]})));
+   const first=render(<AppContext.Provider value={context()}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
+   fireEvent.click(await screen.findByRole('button',{name:'Thêm Loa thử nghiệm vào giỏ'}));
+   expect(await screen.findByRole('heading',{name:'Đăng nhập'})).toBeInTheDocument();
+   first.unmount();
+   render(<AppContext.Provider value={context()}><MemoryRouter initialEntries={['/']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
+   fireEvent.click(await screen.findByRole('button',{name:'Chi tiết Loa thử nghiệm'}));
+   fireEvent.click(screen.getByRole('button',{name:'Thêm vào giỏ thuê'}));
+   expect(await screen.findByRole('heading',{name:'Đăng nhập'})).toBeInTheDocument();
  });
  it('opens standalone registration directly',()=>{
    render(<AppContext.Provider value={context()}><MemoryRouter initialEntries={['/register']}><AppRoutes/></MemoryRouter></AppContext.Provider>);
