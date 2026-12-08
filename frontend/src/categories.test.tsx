@@ -93,7 +93,8 @@ it('repairs unsupported old draft times without showing a warning by the booking
  expect(await screen.findByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeDisabled();
  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
  fireEvent.change(screen.getByLabelText('Giờ nhận'),{target:{value:'16:00'}});
- fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
+ fireEvent.change(screen.getByLabelText('Phường (Hà Nội)'),{target:{value:'hoan-kiem'}});
+ fireEvent.change(screen.getByLabelText('Số nhà, tên phố'),{target:{value:'Số 15 phố Hàng Bài'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
  expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
 });

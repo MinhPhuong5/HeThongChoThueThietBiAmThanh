@@ -3,7 +3,7 @@ import {usePage,Pagination,ListSearch,ListSort} from './pagination';
 import {businessIso} from './business-time';
 import {executeIntent,acknowledgeIntent} from './intents';
 import {RentalDateTime} from './rental-date-time';
-import {useEffect,useState} from 'react';
+import {useEffect,useState,type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {CalendarDays,ChevronDown,FileText,PackageCheck} from 'lucide-react';
 import {api,authenticatedFetch,date,money,waitOperation,type Rental,type Unit,type Operation} from './api';
@@ -40,11 +40,39 @@ function RentalAction({order,action,onClose}:{order:Rental;action:string;onClose
   {action==='handover'&&<><p>Kiểm tra thiết bị hoạt động và đối chiếu đủ mã vật lý trước khi xác nhận.</p>{allocations.map(a=><label className="checkbox" key={a.unit_id}><input type="checkbox" checked={codes.includes(a.code)} onChange={e=>setCodes(e.target.checked?[...codes,a.code]:codes.filter(c=>c!==a.code))}/><ProductIdentity productId={a.type_id} name={a.product_name}><code>{a.code}</code></ProductIdentity></label>)}<RentalDateTime label="Điều chỉnh hạn trả miễn phí (tùy chọn)" dateLabel="Ngày trả điều chỉnh" timeLabel="Giờ trả điều chỉnh" value={end} onChange={setEnd}/><p className="hint">Chỉ điều chỉnh tại bước bàn giao; lịch mới phải còn khả dụng.</p><Action className="primary" onClick={async()=>{if(codes.length!==allocations.length)throw new Error('Cần đối chiếu đủ thiết bị');await submit(`/admin/rentals/${order.id}/handover`,{unit_codes:codes,end_at:end?businessIso(end):null});}}>Hoàn tất bàn giao</Action></>}
   {action==='replace'&&<><label>Thiết bị cần thay<select value={oldUnit} onChange={e=>{setOldUnit(e.target.value);setNewUnit('');candidates.change('type_id',allocations.find(a=>a.unit_id===e.target.value)?.type_id||'');}}><option value="">Chọn mã thiết bị</option>{allocations.map(a=><option key={a.unit_id} value={a.unit_id}>{a.code}</option>)}</select></label><ListSearch value={candidates.params.search||''} onChange={v=>candidates.change('search',v)}/><Pagination data={candidates.data} onPage={candidates.setPage} onSize={n=>candidates.change('page_size',String(n))}/><label>Thiết bị thay cùng loại<select value={newUnit} onChange={e=>setNewUnit(e.target.value)}><option value="">Chọn thiết bị thay</option>{units.filter(u=>u.id!==oldUnit&&u.type_id===allocations.find(a=>a.unit_id===oldUnit)?.type_id&&u.active&&u.condition==='NORMAL'&&!u.custody_order).map(u=><option key={u.id} value={u.id}>{u.code}</option>)}</select></label>{newUnit&&<ProductIdentity productId={units.find(u=>u.id===newUnit)?.type_id}><code>{units.find(u=>u.id===newUnit)?.code}</code></ProductIdentity>}<label>Lý do<textarea value={note} onChange={e=>setNote(e.target.value)}/></label><p className="hint">Lịch khả dụng sẽ được kiểm tra khi xác nhận. Nếu không có thiết bị phù hợp, hủy đơn trước bàn giao.</p><Action className="primary" onClick={()=>submit(`/admin/rentals/${order.id}/replace`,{old_unit_id:oldUnit,new_unit_id:newUnit,note})}>Xác nhận thay thế</Action></>}
   {action==='return'&&<><p>Trả toàn bộ thiết bị một lần. Phí quá hạn được chốt khi hoàn tất trả thiết bị.</p>{allocations.map(a=><fieldset key={a.unit_id}><legend>{a.code}</legend><ProductIdentity productId={a.type_id} name={a.product_name}/><label>Tình trạng<select value={conditions[a.unit_id].condition} onChange={e=>update(a.unit_id,{condition:e.target.value})}><option value="NORMAL">Bình thường</option><option value="DAMAGED">Hỏng</option><option value="LOST">Mất</option></select></label>{conditions[a.unit_id].condition!=='NORMAL'&&<><label>Ghi chú bắt buộc<textarea value={conditions[a.unit_id].note} onChange={e=>update(a.unit_id,{note:e.target.value})}/></label><label>Ít nhất 2 ảnh, mỗi ảnh tối đa 5 MB<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading} onChange={e=>upload(a.unit_id,e.target.files)}/></label><p>{conditions[a.unit_id].evidence_ids.length} ảnh đã tải</p></>}</fieldset>)}<ErrorBox message={uploadError}/>{!uploading&&<Action className="primary" onClick={()=>submit(`/admin/rentals/${order.id}/return`,{items:allocations.map(a=>({unit_id:a.unit_id,...conditions[a.unit_id]}))})}>Xác nhận đã nhận trả</Action>}</>}
-  {action==='history'&&<><ErrorBox message={history.error}/>{history.rows.map(r=><div className="history" key={r.id}><strong>{r.kind}</strong><p>{date(r.created_at)}</p><pre>{JSON.stringify(r.detail,null,2)}</pre><div className="evidence-grid">{Object.values((r.detail.evidence||{}) as Record<string,string[]>).flat().map(id=><EvidenceImage key={id} id={id}/>)}</div></div>)}<Pagination data={history.data} onPage={history.setPage} onSize={n=>history.change('page_size',String(n))}/></>}
+  {action==='history'&&<><ErrorBox message={history.error}/>{history.rows.map(r=><div className="history" key={r.id}><div className="history-header"><strong>{recordTitle(r.kind)}</strong><span className="muted">{date(r.created_at)}</span></div><HistoryDetail detail={r.detail||{}}/><div className="evidence-grid">{Object.values(((r.detail||{}).evidence||{}) as Record<string,string[]>).flat().map(id=><EvidenceImage key={id} id={id}/>)}</div></div>)}<Pagination data={history.data} onPage={history.setPage} onSize={n=>history.change('page_size',String(n))}/></>}
   {operation&&<p className="hint">Mã thao tác: {operation.operation_id}. Thao tác tiếp tục được xử lý khi đóng hộp thoại.</p>}
   </Modal>;
 }
 
+
+function recordTitle(kind:string){
+ return ({HANDOVER:'Biên bản bàn giao',RETURN:'Biên bản trả thiết bị',REPLACEMENT:'Thay thế thiết bị',SCHEDULE_ADJUSTMENT:'Điều chỉnh hạn trả'} as Record<string,string>)[kind]||kind;
+}
+
+function conditionText(condition:string){
+ return ({NORMAL:'Bình thường',DAMAGED:'Hỏng',LOST:'Mất'} as Record<string,string>)[condition]||condition;
+}
+
+function HistoryDetail({detail}:{detail:Record<string,unknown>}){
+ const unitCodes=Array.isArray(detail.unit_codes)?detail.unit_codes.filter((c):c is string=>typeof c==='string'):[];
+ const charges=Array.isArray(detail.charges)?detail.charges.filter((c):c is {name?:string;condition?:string;amount?:number;note?:string}=>Boolean(c)&&typeof c==='object'):[];
+ const rows:[string,ReactNode][]=[];
+ if(typeof detail.actual_at==='string')rows.push(['Thời điểm thực tế',date(detail.actual_at)]);
+ if(unitCodes.length)rows.push(['Mã thiết bị bàn giao',<div className="unit-codes">{unitCodes.map(c=><code key={c}>{c}</code>)}</div>]);
+ if(typeof detail.delivery_address==='string'&&detail.delivery_address.trim())rows.push(['Địa chỉ giao hàng',detail.delivery_address]);
+ if(typeof detail.shipping_fee==='number')rows.push(['Phí giao hàng',money(detail.shipping_fee)]);
+ if(typeof detail.end_at==='string')rows.push(['Hạn trả điều chỉnh',date(detail.end_at)]);
+ if(typeof detail.old_end==='string')rows.push(['Hạn trả cũ',date(detail.old_end)]);
+ if(typeof detail.new_end==='string')rows.push(['Hạn trả mới',date(detail.new_end)]);
+ if(typeof detail.code==='string')rows.push(['Mã thiết bị mới',<code>{detail.code}</code>]);
+ if(typeof detail.note==='string'&&detail.note.trim())rows.push(['Ghi chú',detail.note]);
+ if(typeof detail.late_fee==='number')rows.push(['Phí quá hạn',money(detail.late_fee)]);
+ if(charges.length)rows.push(['Tình trạng thiết bị trả',<ul className="history-charges">{charges.map((c,idx)=><li key={idx}><strong>{c.name||'Thiết bị'}</strong> — {conditionText(c.condition||'')}{c.amount?` · Bồi thường: ${money(c.amount)}`:''}{c.note?` (${c.note})`:''}</li>)}</ul>]);
+ if(typeof detail.operation_id==='string')rows.push(['Mã thao tác',<code>{detail.operation_id}</code>]);
+ if(!rows.length)return null;
+ return <dl className="history-details">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
 
 function EvidenceImage({id}:{id:string}){
  const [url,setUrl]=useState(''),[error,setError]=useState('');

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import exists, select, text, or_, func
+from sqlalchemy import case, exists, select, text, or_, func
 from sqlalchemy.exc import IntegrityError
 from common.runtime import Session, admin, db, fingerprint, internal, now
 from common.pagination import paginate,search_pattern,sorted_query
@@ -82,20 +82,35 @@ def catalog_stock(session, products):
 
 
 def product_query(category_id, q, public=True):
-    query = select(EquipmentType)
+    query = select(EquipmentType).join(EquipmentCategory)
     if public:
-        query = query.join(EquipmentCategory).where(EquipmentType.active, EquipmentCategory.status == 'ACTIVE')
+        query = query.where(EquipmentCategory.status == 'ACTIVE')
     if category_id:
         query = query.where(EquipmentType.category_id == category_id)
-    if q:
-        pattern = '%' + q.strip().replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_') + '%'
-        query = query.where(EquipmentType.name.ilike(pattern))
+    for term in (q or '').strip().split():
+        pattern = search_pattern(term)
+        query = query.where(or_(
+            EquipmentType.name.ilike(pattern),
+            EquipmentType.brand.ilike(pattern),
+            EquipmentCategory.name.ilike(pattern),
+        ))
     return query.order_by(EquipmentType.name)
 
 
 @app.get('/catalog')
 def catalog(category_id:str|None=None,q:str=Query(default='',max_length=150),search:str=Query(default='',max_length=150),page:int=Query(default=1,ge=1),page_size:int=Query(default=20,ge=1,le=100),sort_by:str='name',sort_order:str='asc',session=Depends(db)):
-    query=sorted_query(product_query(category_id,search or q),{'name':EquipmentType.name,'daily_rate':EquipmentType.daily_rate,'brand':EquipmentType.brand},sort_by,sort_order,EquipmentType.id)
+    term = (search or q).strip()
+    query=sorted_query(product_query(category_id,term),{'name':EquipmentType.name,'daily_rate':EquipmentType.daily_rate,'brand':EquipmentType.brand},sort_by,sort_order,EquipmentType.id)
+    if term and sort_by=='name' and sort_order=='asc':
+        escaped=term.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')
+        prefix=escaped+'%'
+        contains='%'+escaped+'%'
+        relevance=case(
+            (EquipmentType.name.ilike(prefix),0),
+            (EquipmentType.name.ilike(contains),1),
+            else_=2,
+        )
+        query=query.order_by(None).order_by(relevance,EquipmentType.name.asc(),EquipmentType.id.asc())
     return paginate(session,query,page,page_size,batch=lambda rows:catalog_stock(session,[row[0] for row in rows]))
 
 

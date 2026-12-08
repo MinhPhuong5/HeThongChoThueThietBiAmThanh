@@ -68,7 +68,8 @@ describe('Route authorization',()=>{
    fireEvent.click(screen.getByRole('link',{name:/Giỏ thuê/}));
    expect(await screen.findByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
    expect(screen.getByLabelText('Số lượng Giỏ đã lưu')).toHaveValue(2);
-   fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
+   fireEvent.change(screen.getByLabelText('Phường (Hà Nội)'),{target:{value:'dong-da'}});
+   fireEvent.change(screen.getByLabelText('Số nhà, tên phố'),{target:{value:'Số 12 phố Thái Hà'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
@@ -103,7 +104,8 @@ describe('Route authorization',()=>{
    expect(window.location.pathname).toBe('/cart');
    expect(screen.getByLabelText('Số lượng Loa đã chọn')).toHaveValue(2);
    expect(screen.getByLabelText('Ngày nhận')).toHaveValue('2027-01-10');
-   fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
+   fireEvent.change(screen.getByLabelText('Phường (Hà Nội)'),{target:{value:'dong-da'}});
+   fireEvent.change(screen.getByLabelText('Số nhà, tên phố'),{target:{value:'Số 12 phố Thái Hà'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Xác nhận đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
@@ -223,7 +225,8 @@ describe('API and payment display',()=>{
    // Accessibility/autofill can update the DOM value before dispatching input.
    start.value='2027-01-10';fireEvent.input(start);fireEvent.change(screen.getByLabelText('Giờ nhận'),{target:{value:'10:00'}});
    end.value='2027-01-11';fireEvent.input(end);fireEvent.change(screen.getByLabelText('Giờ trả'),{target:{value:'10:00'}});
-   fireEvent.change(screen.getByLabelText('Địa chỉ giao hàng'),{target:{value:'12 Đường Kiểm Thử, TP. Hồ Chí Minh'}});
+   fireEvent.change(screen.getByLabelText('Phường (Hà Nội)'),{target:{value:'dong-da'}});
+   fireEvent.change(screen.getByLabelText('Số nhà, tên phố'),{target:{value:'Số 12 phố Thái Hà'}});
    await waitFor(()=>expect(screen.getByRole('button',{name:'Đăng nhập để đặt thuê'})).toBeEnabled());
    expect(screen.queryByText(/Còn .*thiết bị/)).not.toBeInTheDocument();
  });
@@ -252,5 +255,24 @@ describe('Product category navigation',()=>{
    render(<AppContext.Provider value={context()}><MemoryRouter><Catalog/></MemoryRouter></AppContext.Provider>);
    expect(screen.getByLabelText('Tìm thiết bị')).toHaveValue('micro');
    expect(await screen.findByRole('button',{name:'Micro hội nghị'})).toBeInTheDocument();
+   fireEvent.click(screen.getByRole('button',{name:'Xóa tìm kiếm'}));
+   expect(screen.getByLabelText('Tìm thiết bị')).toHaveValue('');
+   expect(await screen.findByRole('button',{name:'Loa hội trường'})).toBeInTheDocument();
+ });
+ it('shows discontinued products in catalog with description view only and blocks quantity and renting',async()=>{
+   const product={id:'old-speaker',name:'Loa cũ ngừng bán',category_id:'speakers',brand:'Echo',description:'Mô tả chi tiết loa cũ',image_url:'',daily_rate:120000,stock_count:5,active:false};
+   vi.stubGlobal('fetch',vi.fn().mockImplementation(async(url:string)=>({ok:true,json:async()=>url.endsWith('/categories')?[]:[product]})));
+   const setCart=vi.fn();
+   render(<AppContext.Provider value={{...context({id:'1',name:'Customer',email:'c@example.test',role:'CUSTOMER'}),setCart}}><MemoryRouter><Catalog/></MemoryRouter></AppContext.Provider>);
+   expect(await screen.findByText('Sản phẩm ngưng hoạt động')).toBeInTheDocument();
+   expect(screen.getByRole('button',{name:'Thêm Loa cũ ngừng bán vào giỏ'})).toBeDisabled();
+   fireEvent.click(screen.getByRole('button',{name:'Chi tiết Loa cũ ngừng bán'}));
+   expect(screen.getByRole('region',{name:'Mô tả sản phẩm'})).toHaveTextContent('Mô tả chi tiết loa cũ');
+   expect(screen.getByRole('status')).toHaveTextContent('Sản phẩm ngưng hoạt động');
+   expect(screen.getByLabelText('Số lượng')).toBeDisabled();
+   expect(screen.getByRole('button',{name:'Tăng số lượng'})).toBeDisabled();
+   expect(screen.getByRole('button',{name:'Giảm số lượng'})).toBeDisabled();
+   expect(screen.getByRole('button',{name:'Sản phẩm ngưng hoạt động'})).toBeDisabled();
+   expect(setCart).not.toHaveBeenCalled();
  });
 });
