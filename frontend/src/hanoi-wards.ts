@@ -1,25 +1,24 @@
 export type HanoiWard = {
   code: string;
   name: string;
-  distanceKm: number;
 };
 
-// Danh sách 12 phường tiêu biểu của TP. Hà Nội sau sắp xếp đơn vị hành chính 2025 (Nghị quyết 1656/NQ-UBTVQH15).
+// Danh sách 14 phường tiêu biểu của TP. Hà Nội sau sắp xếp đơn vị hành chính 2025 (Nghị quyết 1656/NQ-UBTVQH15).
 export const HANOI_WARDS: HanoiWard[] = [
-  { code: 'hoan-kiem', name: 'Phường Hoàn Kiếm', distanceKm: 3 },
-  { code: 'cua-nam', name: 'Phường Cửa Nam', distanceKm: 3 },
-  { code: 'ba-dinh', name: 'Phường Ba Đình', distanceKm: 4 },
-  { code: 'ngoc-ha', name: 'Phường Ngọc Hà', distanceKm: 5 },
-  { code: 'giang-vo', name: 'Phường Giảng Võ', distanceKm: 4 },
-  { code: 'dong-da', name: 'Phường Đống Đa', distanceKm: 4 },
-  { code: 'kim-lien', name: 'Phường Kim Liên', distanceKm: 5 },
-  { code: 'van-mieu-quoc-tu-giam', name: 'Phường Văn Miếu - Quốc Tử Giám', distanceKm: 4 },
-  { code: 'lang', name: 'Phường Láng', distanceKm: 6 },
-  { code: 'hai-ba-trung', name: 'Phường Hai Bà Trưng', distanceKm: 5 },
-  { code: 'bach-mai', name: 'Phường Bạch Mai', distanceKm: 6 },
-  { code: 'thanh-xuan', name: 'Phường Thanh Xuân', distanceKm: 7 },
-  { code: 'cau-giay', name: 'Phường Cầu Giấy', distanceKm: 8 },
-  { code: 'yen-hoa', name: 'Phường Yên Hòa', distanceKm: 9 },
+  { code: 'hoan-kiem', name: 'Phường Hoàn Kiếm' },
+  { code: 'cua-nam', name: 'Phường Cửa Nam' },
+  { code: 'ba-dinh', name: 'Phường Ba Đình' },
+  { code: 'ngoc-ha', name: 'Phường Ngọc Hà' },
+  { code: 'giang-vo', name: 'Phường Giảng Võ' },
+  { code: 'dong-da', name: 'Phường Đống Đa' },
+  { code: 'kim-lien', name: 'Phường Kim Liên' },
+  { code: 'van-mieu-quoc-tu-giam', name: 'Phường Văn Miếu - Quốc Tử Giám' },
+  { code: 'lang', name: 'Phường Láng' },
+  { code: 'hai-ba-trung', name: 'Phường Hai Bà Trưng' },
+  { code: 'bach-mai', name: 'Phường Bạch Mai' },
+  { code: 'thanh-xuan', name: 'Phường Thanh Xuân' },
+  { code: 'cau-giay', name: 'Phường Cầu Giấy' },
+  { code: 'yen-hoa', name: 'Phường Yên Hòa' },
 ];
 
 export type AddressParts = {
