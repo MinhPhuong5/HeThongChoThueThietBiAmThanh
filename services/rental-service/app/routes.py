@@ -93,6 +93,12 @@ class BookingInput(OperationInput):
         return self
 
 
+def next_order_id(session) -> str:
+    session.execute(text("SELECT pg_advisory_xact_lock(hashtextextended('rental-order-seq', 0))"))
+    last = session.scalar(text("SELECT COALESCE(MAX(CAST(substring(id FROM 4) AS INTEGER)), 0) FROM rental_orders WHERE id ~ '^ER-[0-9]+$'"))
+    return f'ER-{(last or 0) + 1}'
+
+
 @router.post('/rentals', status_code=202)
 def create_order(data: BookingInput, user=Depends(identity), session=Depends(db)):
     old = existing(session, data, user, 'BOOKING')
@@ -115,7 +121,7 @@ def create_order(data: BookingInput, user=Depends(identity), session=Depends(db)
     except ValueError as error:
         raise HTTPException(409,str(error))
     daily_total=sum(rates[i.type_id]*i.quantity for i in data.items)
-    order = Order(daily_total=daily_total,total=daily_total*days(data.start_at,data.end_at)+SHIPPING_FEE,id=uid(), user_id=user['sub'], start_at=data.start_at, end_at=data.end_at,delivery_address=data.delivery_address,shipping_fee=SHIPPING_FEE)
+    order = Order(daily_total=daily_total,total=daily_total*days(data.start_at,data.end_at)+SHIPPING_FEE,id=next_order_id(session), user_id=user['sub'], start_at=data.start_at, end_at=data.end_at,delivery_address=data.delivery_address,shipping_fee=SHIPPING_FEE)
     session.add(order)
     session.flush()
     return enqueue(session, data, user, 'BOOKING', order.id, {**data.model_dump(mode='json', exclude={'operation_id','quote_token'}),'expected_rates':rates})
