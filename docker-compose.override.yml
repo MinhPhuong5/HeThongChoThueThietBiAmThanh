@@ -1,0 +1,10 @@
+services:
+  rental:
+    ports:
+      - "127.0.0.1:8001:8001"
+  equipment:
+    ports:
+      - "127.0.0.1:8002:8002"
+  revenue:
+    ports:
+      - "127.0.0.1:8003:8003"
